@@ -99,24 +99,42 @@ final class AudioEngine {
     func load(_ track: Track, at position: Double) throws {
         finishCrossfade()
         let file = try AVAudioFile(forReading: track.url)
-        for deck in decks { stop(deck) }
-        let deck = decks[activeDeck]
-        prepare(deck, index: activeDeck, file: file, track: track)
-        schedule(deck, index: activeDeck, from: position)
+        let index = activeDeck
+        let deck = decks[index]
+        try guarded {
+            for d in decks { stop(d) }
+            prepare(deck, index: index, file: file, track: track)
+            schedule(deck, index: index, from: position)
+        }
     }
 
-    func play() {
+    /// Devuelve false si el sistema no ha podido reproducir el archivo
+    @discardableResult
+    func play() -> Bool {
         let deck = decks[activeDeck]
-        guard deck.file != nil else { return }
-        if !engine.isRunning {
-            // Tras una interrupción el motor se para: se vuelve a programar desde donde iba
-            let time = deck.lastTime
-            stop(deck)
-            schedule(deck, index: activeDeck, from: time)
-            try? engine.start()
+        guard deck.file != nil else { return false }
+        do {
+            try guarded {
+                if !engine.isRunning {
+                    // Tras una pausa o interrupción el motor está parado: se vuelve a programar desde donde iba
+                    let time = deck.lastTime
+                    stop(deck)
+                    schedule(deck, index: activeDeck, from: time)
+                    try? engine.start()
+                }
+                deck.node.play()
+                if isCrossfading { decks[1 - activeDeck].node.play() }
+            }
+            return true
+        } catch {
+            print("No se pudo reproducir: \(error)")
+            return false
         }
-        deck.node.play()
-        if isCrossfading { decks[1 - activeDeck].node.play() }
+    }
+
+    /// Ejecuta código de audio capturando los errores que, si no, cerrarían la app
+    private func guarded(_ block: () -> Void) throws {
+        try ExceptionCatcher.catchException(block)
     }
 
     func pause() {
@@ -144,11 +162,14 @@ final class AudioEngine {
         let deck = decks[activeDeck]
         guard deck.file != nil else { return }
         let wasPlaying = deck.node.isPlaying
-        stop(deck)
-        schedule(deck, index: activeDeck, from: seconds)
-        if wasPlaying {
-            if !engine.isRunning { try? engine.start() }
-            deck.node.play()
+        let index = activeDeck
+        try? guarded {
+            stop(deck)
+            schedule(deck, index: index, from: seconds)
+            if wasPlaying {
+                if !engine.isRunning { try? engine.start() }
+                deck.node.play()
+            }
         }
     }
 
@@ -180,13 +201,19 @@ final class AudioEngine {
         let gen = deck.generation
         let frames = AVAudioFrameCount(file.length)
         let index = activeDeck
-        deck.preloaded = (file, track.token, track.gainDB, serial, frames)
-        deck.node.scheduleSegment(file, startingFrame: 0, frameCount: frames, at: nil,
-                                  completionCallbackType: .dataPlayedBack) { [weak self] _ in
-            DispatchQueue.main.async {
-                MainActor.assumeIsolated { self?.segmentEnded(deckIndex: index, generation: gen, serial: serial) }
+        do {
+            try guarded {
+                deck.node.scheduleSegment(file, startingFrame: 0, frameCount: frames, at: nil,
+                                          completionCallbackType: .dataPlayedBack) { [weak self] _ in
+                    DispatchQueue.main.async {
+                        MainActor.assumeIsolated { self?.segmentEnded(deckIndex: index, generation: gen, serial: serial) }
+                    }
+                }
             }
+        } catch {
+            return false
         }
+        deck.preloaded = (file, track.token, track.gainDB, serial, frames)
         return true
     }
 
@@ -204,9 +231,11 @@ final class AudioEngine {
         let outgoing = decks[activeDeck]
         let inIndex = 1 - activeDeck
         let incoming = decks[inIndex]
-        stop(incoming)
-        prepare(incoming, index: inIndex, file: file, track: track)
-        schedule(incoming, index: inIndex, from: 0)
+        try guarded {
+            stop(incoming)
+            prepare(incoming, index: inIndex, file: file, track: track)
+            schedule(incoming, index: inIndex, from: 0)
+        }
 
         // La que se apaga ya no debe enlazar con otra canción
         outgoing.preloaded = nil
@@ -215,8 +244,10 @@ final class AudioEngine {
         incoming.fadeVolume = 0
         outgoing.fadeVolume = 1
         applyVolumes()
-        if !engine.isRunning { try? engine.start() }
-        incoming.node.play()
+        try guarded {
+            if !engine.isRunning { try? engine.start() }
+            incoming.node.play()
+        }
 
         let start = Date()
         let timer = Timer(timeInterval: 0.05, repeats: true) { [weak self] _ in

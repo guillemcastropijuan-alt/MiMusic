@@ -48,13 +48,12 @@ struct CustomizeView: View {
             }
 
             Section {
-                Toggle("Deslizar para cambiar de pestaña", isOn: design.binding(\.swipeChangesTab))
-                Toggle("Deslizar a la derecha para volver atrás", isOn: design.binding(\.swipeLeftGoesBack))
-                Toggle("Deslizar hacia abajo para volver", isOn: design.binding(\.swipeDownGoesBack))
+                Toggle("Deslizar a los lados para cambiar de apartado", isOn: design.binding(\.swipeChangesTab))
+                Toggle("Deslizar hacia abajo para volver atrás", isOn: design.binding(\.swipeDownGoesBack))
             } header: {
                 Text("Gestos")
             } footer: {
-                Text("Derecha: vuelve atrás dentro del apartado y, al llegar al principio, pasa al apartado anterior. Izquierda: apartado siguiente. Abajo: funciona en Sonando, Cola y dentro de un álbum (estando arriba del todo).")
+                Text("Hacia abajo vuelve a la pantalla anterior del mismo apartado (por ejemplo, de un álbum a todos los álbumes). Funciona estando arriba del todo de la lista.")
             }
 
             Section("Reproductor") {

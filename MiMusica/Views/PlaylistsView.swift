@@ -53,6 +53,7 @@ struct PlaylistDetailView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.bottom, 8)
                 .listRowSeparator(.hidden)
+                .reportsScrollTop()
 
                 ForEach(Array(songs.enumerated()), id: \.element.id) { index, song in
                     Button { player.play(songs, startAt: index, from: playlist.name) } label: {

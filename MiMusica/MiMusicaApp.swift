@@ -121,40 +121,26 @@ struct RootView: View {
         }
     }
 
-    /// Deslizar: derecha = atrás dentro del apartado (y, al llegar al principio, apartado anterior);
-    /// izquierda = apartado siguiente; abajo = volver (Sonando, Cola, Álbumes).
+    /// Deslizar a los lados = cambiar de apartado.
+    /// Deslizar hacia abajo (estando arriba del todo) = volver atrás dentro del mismo apartado.
     /// Hace falta un gesto claro: largo, rápido y bastante recto.
     private func handleSwipe(_ value: DragGesture.Value, tabs: [AppTab]) {
         guard !router.isDraggingControl else { return }
-        // Desde el borde izquierdo ya actúa el "atrás" del propio iPhone
-        guard value.startLocation.x > 30 else { return }
         let prefs = settings.prefs
         let dx = value.translation.width, dy = value.translation.height
         let px = value.predictedEndTranslation.width, py = value.predictedEndTranslation.height
 
         let horizontal = abs(dx) > 120 && abs(px) > 200 && abs(dx) > abs(dy) * 2.5
-        let down = dy > 160 && py > 260 && dy > abs(dx) * 2.5
+        let down = dy > 140 && py > 220 && dy > abs(dx) * 2.5
 
-        if horizontal {
+        if horizontal, prefs.swipeChangesTab {
+            // Desde el borde izquierdo actúa el "atrás" del propio iPhone
+            guard value.startLocation.x > 30 else { return }
             withAnimation(.easeInOut(duration: 0.2)) {
-                if dx > 0 {
-                    if prefs.swipeLeftGoesBack, router.popTop(router.tab) { return }
-                    if prefs.swipeChangesTab { router.moveTab(by: -1, in: tabs) }
-                } else if prefs.swipeChangesTab {
-                    router.moveTab(by: 1, in: tabs)
-                }
+                router.moveTab(by: dx > 0 ? -1 : 1, in: tabs)
             }
-        } else if prefs.swipeDownGoesBack, down {
-            switch router.tab {
-            case .nowPlaying:
-                if !showLyrics { withAnimation { router.goBackTab(visible: tabs) } }
-            case .queue:
-                if router.atTop[.queue] ?? true { withAnimation { router.goBackTab(visible: tabs) } }
-            case .albums:
-                if router.atTop[.albums] ?? false { router.popTop(.albums) }
-            default:
-                break
-            }
+        } else if down, prefs.swipeDownGoesBack, router.atTop[router.tab] ?? true {
+            withAnimation { _ = router.popTop(router.tab) }
         }
     }
 

@@ -16,7 +16,6 @@ extension EnvironmentValues {
 /// para que deslizar hacia la izquierda (o hacia abajo en Álbumes) las cierre.
 private struct SwipeBackModifier: ViewModifier {
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.isPresented) private var isPresented
     @Environment(\.appTab) private var tab
     @Environment(Router.self) private var router
     @State private var id = UUID()
@@ -24,8 +23,6 @@ private struct SwipeBackModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .onAppear {
-                // La pantalla principal de una pestaña no se "cierra"
-                guard isPresented else { return }
                 router.registerPop(tab, id: id) { dismiss() }
             }
             .onDisappear {
@@ -55,13 +52,16 @@ private struct TopSentinel: View {
         GeometryReader { geo in
             let y = geo.frame(in: .global).minY
             Color.clear
-                .onChange(of: y, initial: true) { _, newY in
-                    if baseline == nil || newY > (baseline ?? newY) { baseline = newY }
-                    router.atTop[tab] = newY >= (baseline ?? newY) - 6
-                }
+                .onChange(of: y, initial: true) { _, newY in report(newY) }
+                .onAppear { report(y) }
                 .onDisappear { router.atTop[tab] = nil }
         }
         .frame(height: 1)
         .allowsHitTesting(false)
+    }
+
+    private func report(_ y: CGFloat) {
+        if baseline == nil || y > (baseline ?? y) { baseline = y }
+        router.atTop[tab] = y >= (baseline ?? y) - 6
     }
 }

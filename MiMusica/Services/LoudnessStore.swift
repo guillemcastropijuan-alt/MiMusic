@@ -61,6 +61,8 @@ final class LoudnessStore: @unchecked Sendable {
               let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: capacity) else { return nil }
 
         var blockLevels: [Float] = []
+        // Si el archivo da un error del sistema, se deja sin medir (en vez de cerrar la app)
+        let ok = (try? ExceptionCatcher.catchException {
         while file.framePosition < file.length {
             do { try file.read(into: buffer, frameCount: capacity) } catch { break }
             let n = Int(buffer.frameLength)
@@ -78,7 +80,8 @@ final class LoudnessStore: @unchecked Sendable {
                 start += blockSize
             }
         }
-        guard blockLevels.count > 20 else { return nil }
+        }) != nil
+        guard ok, blockLevels.count > 20 else { return nil }
         blockLevels.sort()
         let loud = Double(blockLevels[Int(Double(blockLevels.count - 1) * 0.95)])
         let gain = target - loud

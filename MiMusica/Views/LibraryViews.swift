@@ -17,6 +17,7 @@ struct GroupListView: View {
         }
 
         List(groups) { group in
+            let isFirst = group.id == groups.first?.id
             NavigationLink {
                 GroupSongsView(title: group.title, songs: group.songs)
             } label: {
@@ -30,6 +31,7 @@ struct GroupListView: View {
                     }
                 }
             }
+            .overlay(alignment: .top) { if isFirst { Color.clear.frame(height: 1).reportsScrollTop() } }
         }
         .listStyle(.plain)
         .navigationTitle(kind.title)

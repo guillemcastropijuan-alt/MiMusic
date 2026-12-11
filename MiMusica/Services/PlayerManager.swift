@@ -382,7 +382,15 @@ final class PlayerManager {
         guard current != nil else { return }
         if !audio.hasTrack { loadCurrent(autoplay: true, at: currentTime); return }
         try? AVAudioSession.sharedInstance().setActive(true)
-        audio.play()
+        guard audio.play() else {
+            // Este archivo da problemas: se salta a la siguiente en vez de cerrarse la app
+            isPlaying = false
+            if index + 1 < queue.count {
+                index += 1
+                loadCurrent(autoplay: true)
+            }
+            return
+        }
         isPlaying = true
         updateNowPlaying()
     }

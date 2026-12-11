@@ -176,6 +176,7 @@ struct SongListView: View {
             if !songs.isEmpty {
                 PlayShuffleButtons(songs: songs, name: title)
                     .listRowSeparator(.hidden)
+                    .reportsScrollTop()
             }
             ForEach(Array(songs.enumerated()), id: \.element.id) { index, song in
                 Button { player.play(songs, startAt: index, from: title) } label: {

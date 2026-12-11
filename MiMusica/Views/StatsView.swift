@@ -32,6 +32,7 @@ struct StatsView: View {
                 }
                 .pickerStyle(.segmented)
                 .listRowSeparator(.hidden)
+                .reportsScrollTop()
 
                 HStack {
                     if range.kind != .all {

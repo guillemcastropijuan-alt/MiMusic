@@ -24,6 +24,7 @@ struct ArtistsView: View {
             }
             .pickerStyle(.segmented)
             .listRowSeparator(.hidden)
+            .reportsScrollTop()
 
             ForEach(artists) { artist in
                 NavigationLink {
@@ -101,6 +102,7 @@ struct ArtistDetailView: View {
                         .frame(height: 320)
                         .opacity(0.7)
                 }
+                .reportsScrollTop()
                 .listRowInsets(EdgeInsets())
                 .listRowSeparator(.hidden)
 
