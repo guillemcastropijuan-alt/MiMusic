@@ -56,8 +56,6 @@ struct RootView: View {
     var body: some View {
         @Bindable var router = router
         VStack(spacing: 0) {
-            TopTabBar()
-
             if library.isScanning && library.scanTotal > 0 {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Leyendo canciones… \(library.scanDone) de \(library.scanTotal)")
@@ -73,6 +71,7 @@ struct RootView: View {
                 ForEach(AppTab.allCases) { tab in
                     if visited.contains(tab) {
                         content(for: tab)
+                            .id(router.resetTokens[tab, default: 0])
                             .opacity(router.tab == tab ? 1 : 0)
                             .allowsHitTesting(router.tab == tab)
                             .accessibilityHidden(router.tab != tab)
@@ -82,7 +81,10 @@ struct RootView: View {
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if router.tab != .nowPlaying { MiniPlayerView() }
             }
+
+            TabBarView()
         }
+        .ignoresSafeArea(.keyboard, edges: .bottom)
         .onChange(of: router.tab) { _, tab in visited.insert(tab) }
         .sheet(item: $router.tagEditor) { selection in
             TagEditorSheet(songs: selection.songs)
@@ -104,7 +106,8 @@ struct RootView: View {
     }
 }
 
-struct TopTabBar: View {
+/// Barra de pestañas (abajo). Tocar la pestaña en la que ya estás vuelve a su pantalla principal.
+struct TabBarView: View {
     @Environment(Router.self) private var router
     @Namespace private var indicator
 
@@ -113,14 +116,9 @@ struct TopTabBar: View {
             ForEach(AppTab.allCases) { tab in
                 let selected = router.tab == tab
                 Button {
-                    withAnimation(.spring(duration: 0.35, bounce: 0.25)) { router.tab = tab }
+                    withAnimation(.spring(duration: 0.35, bounce: 0.25)) { router.select(tab) }
                 } label: {
-                    VStack(spacing: 7) {
-                        Image(systemName: tab.icon)
-                            .font(.system(size: 19, weight: selected ? .bold : .medium))
-                            .foregroundStyle(selected ? Color.pink : Color.secondary)
-                            .scaleEffect(selected ? 1.1 : 1)
-                            .frame(height: 24)
+                    VStack(spacing: 6) {
                         ZStack {
                             Capsule().fill(Color.clear).frame(height: 3)
                             if selected {
@@ -130,6 +128,11 @@ struct TopTabBar: View {
                                     .matchedGeometryEffect(id: "indicador", in: indicator)
                             }
                         }
+                        Image(systemName: tab.icon)
+                            .font(.system(size: 19, weight: selected ? .bold : .medium))
+                            .foregroundStyle(selected ? Color.pink : Color.secondary)
+                            .scaleEffect(selected ? 1.1 : 1)
+                            .frame(height: 26)
                     }
                     .frame(maxWidth: .infinity)
                     .contentShape(Rectangle())
@@ -138,9 +141,10 @@ struct TopTabBar: View {
                 .accessibilityLabel(tab.title)
             }
         }
-        .padding(.top, 8)
-        .background(.bar)
-        .overlay(alignment: .bottom) { Divider() }
+        .padding(.bottom, 6)
+        .background(.bar, ignoresSafeAreaEdges: .bottom)
+        .overlay(alignment: .top) { Divider() }
         .sensoryFeedback(.selection, trigger: router.tab)
+        .sensoryFeedback(.impact(weight: .light), trigger: router.resetTokens)
     }
 }

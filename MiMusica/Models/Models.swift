@@ -117,6 +117,17 @@ enum AppTab: String, CaseIterable, Identifiable {
 @Observable
 final class Router {
     var tab: AppTab = .albums
+    /// Al cambiar, la pestaña vuelve a su pantalla principal
+    var resetTokens: [AppTab: Int] = [:]
+
+    /// Toca un icono: si ya estás en esa pestaña, vuelve a su pantalla principal
+    func select(_ newTab: AppTab) {
+        if newTab == tab {
+            resetTokens[newTab, default: 0] += 1
+        } else {
+            tab = newTab
+        }
+    }
     /// Canciones abiertas en el editor de etiquetas
     var tagEditor: SongSelection?
 
