@@ -93,8 +93,8 @@ struct RootView: View {
             }
             .frame(maxHeight: .infinity)
             .simultaneousGesture(
-                DragGesture(minimumDistance: 30, coordinateSpace: .global)
-                    .onEnded { value in handleSwipe(value.translation, tabs: tabs) },
+                DragGesture(minimumDistance: 45, coordinateSpace: .global)
+                    .onEnded { value in handleSwipe(value, tabs: tabs) },
                 including: router.tab == .settings ? .subviews : .all
             )
 
@@ -121,20 +121,30 @@ struct RootView: View {
         }
     }
 
-    private func handleSwipe(_ t: CGSize, tabs: [AppTab]) {
+    /// Deslizar: derecha = atrás dentro del apartado (y, al llegar al principio, apartado anterior);
+    /// izquierda = apartado siguiente; abajo = volver (Sonando, Cola, Álbumes).
+    /// Hace falta un gesto claro: largo, rápido y bastante recto.
+    private func handleSwipe(_ value: DragGesture.Value, tabs: [AppTab]) {
         guard !router.isDraggingControl else { return }
+        // Desde el borde izquierdo ya actúa el "atrás" del propio iPhone
+        guard value.startLocation.x > 30 else { return }
         let prefs = settings.prefs
-        let dx = t.width, dy = t.height
-        if abs(dx) > 70, abs(dx) > abs(dy) * 1.6 {
+        let dx = value.translation.width, dy = value.translation.height
+        let px = value.predictedEndTranslation.width, py = value.predictedEndTranslation.height
+
+        let horizontal = abs(dx) > 120 && abs(px) > 200 && abs(dx) > abs(dy) * 2.5
+        let down = dy > 160 && py > 260 && dy > abs(dx) * 2.5
+
+        if horizontal {
             withAnimation(.easeInOut(duration: 0.2)) {
-                if dx < 0 {
+                if dx > 0 {
                     if prefs.swipeLeftGoesBack, router.popTop(router.tab) { return }
-                    if prefs.swipeChangesTab { router.moveTab(by: 1, in: tabs) }
+                    if prefs.swipeChangesTab { router.moveTab(by: -1, in: tabs) }
                 } else if prefs.swipeChangesTab {
-                    router.moveTab(by: -1, in: tabs)
+                    router.moveTab(by: 1, in: tabs)
                 }
             }
-        } else if prefs.swipeDownGoesBack, dy > 110, dy > abs(dx) * 2 {
+        } else if prefs.swipeDownGoesBack, down {
             switch router.tab {
             case .nowPlaying:
                 if !showLyrics { withAnimation { router.goBackTab(visible: tabs) } }

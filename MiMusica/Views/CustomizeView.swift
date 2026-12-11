@@ -49,12 +49,12 @@ struct CustomizeView: View {
 
             Section {
                 Toggle("Deslizar para cambiar de pestaña", isOn: design.binding(\.swipeChangesTab))
-                Toggle("Deslizar a la izquierda para volver atrás", isOn: design.binding(\.swipeLeftGoesBack))
+                Toggle("Deslizar a la derecha para volver atrás", isOn: design.binding(\.swipeLeftGoesBack))
                 Toggle("Deslizar hacia abajo para volver", isOn: design.binding(\.swipeDownGoesBack))
             } header: {
                 Text("Gestos")
             } footer: {
-                Text("Hacia abajo funciona en Sonando, Cola y dentro de un álbum (estando arriba del todo).")
+                Text("Derecha: vuelve atrás dentro del apartado y, al llegar al principio, pasa al apartado anterior. Izquierda: apartado siguiente. Abajo: funciona en Sonando, Cola y dentro de un álbum (estando arriba del todo).")
             }
 
             Section("Reproductor") {
