@@ -59,6 +59,10 @@ struct RootView: View {
     @Environment(AppSettings.self) private var settings
     @State private var visited: Set<AppTab> = []
     @AppStorage("showLyrics") private var showLyrics = false
+    /// Desplazamiento mientras arrastras a los lados (la pestaña sigue al dedo)
+    @State private var dragX: CGFloat = 0
+    /// Dirección del gesto, decidida al empezar a mover el dedo
+    @State private var dragAxis: Axis?
 
     var body: some View {
         @Bindable var router = router
@@ -79,24 +83,36 @@ struct RootView: View {
                 .padding(.vertical, 6)
             }
 
-            ZStack {
-                ForEach(tabs) { tab in
-                    if visited.contains(tab) || router.tab == tab {
-                        content(for: tab)
-                            .environment(\.appTab, tab)
-                            .id(router.resetTokens[tab, default: 0])
-                            .opacity(router.tab == tab ? 1 : 0)
-                            .allowsHitTesting(router.tab == tab)
-                            .accessibilityHidden(router.tab != tab)
+            GeometryReader { geo in
+                let width = geo.size.width
+                let index = tabs.firstIndex(of: router.tab) ?? 0
+                let neighbor: AppTab? = dragX < 0 ? tabs[safe: index + 1] : (dragX > 0 ? tabs[safe: index - 1] : nil)
+
+                ZStack {
+                    ForEach(tabs) { tab in
+                        let isCurrent = tab == router.tab
+                        let isNeighbor = tab == neighbor
+                        if visited.contains(tab) || isCurrent || isNeighbor {
+                            content(for: tab)
+                                .environment(\.appTab, tab)
+                                .id(router.resetTokens[tab, default: 0])
+                                .offset(x: isCurrent ? dragX : (isNeighbor ? (dragX < 0 ? dragX + width : dragX - width) : 0))
+                                .opacity(isCurrent || isNeighbor ? 1 : 0)
+                                .allowsHitTesting(isCurrent && dragX == 0)
+                                .accessibilityHidden(!isCurrent)
+                        }
                     }
                 }
+                .frame(width: width, height: geo.size.height)
+                .clipped()
+                .simultaneousGesture(
+                    DragGesture(minimumDistance: 15, coordinateSpace: .global)
+                        .onChanged { value in dragChanged(value, tabs: tabs) }
+                        .onEnded { value in dragEnded(value, tabs: tabs, width: width) },
+                    including: router.tab == .settings ? .subviews : .all
+                )
             }
             .frame(maxHeight: .infinity)
-            .simultaneousGesture(
-                DragGesture(minimumDistance: 45, coordinateSpace: .global)
-                    .onEnded { value in handleSwipe(value, tabs: tabs) },
-                including: router.tab == .settings ? .subviews : .all
-            )
 
             // El mini reproductor va en su propio hueco: nunca tapa el contenido
             if prefs.showMiniPlayer && router.tab != .nowPlaying {
@@ -121,25 +137,60 @@ struct RootView: View {
         }
     }
 
-    /// Deslizar a los lados = cambiar de apartado.
-    /// Deslizar hacia abajo (estando arriba del todo) = volver atrás dentro del mismo apartado.
-    /// Hace falta un gesto claro: largo, rápido y bastante recto.
-    private func handleSwipe(_ value: DragGesture.Value, tabs: [AppTab]) {
-        guard !router.isDraggingControl else { return }
-        let prefs = settings.prefs
+    /// Mientras mueves el dedo a los lados, el apartado sigue al dedo y asoma el de al lado
+    private func dragChanged(_ value: DragGesture.Value, tabs: [AppTab]) {
+        // Si estás moviendo la barra de tiempo u otro control, no cuenta
+        if router.isDraggingControl {
+            if dragX != 0 { withAnimation(.spring(duration: 0.3)) { dragX = 0 } }
+            dragAxis = .vertical
+            return
+        }
+        guard settings.prefs.swipeChangesTab else { return }
+        let dx = value.translation.width, dy = value.translation.height
+        if dragAxis == nil {
+            guard abs(dx) > 18 || abs(dy) > 18 else { return }
+            // Desde el borde izquierdo actúa el "atrás" del propio iPhone
+            if value.startLocation.x < 30 { dragAxis = .vertical; return }
+            dragAxis = abs(dx) > abs(dy) * 1.8 ? .horizontal : .vertical
+        }
+        guard dragAxis == .horizontal else { return }
+        let index = tabs.firstIndex(of: router.tab) ?? 0
+        let hasNeighbor = dx < 0 ? index + 1 < tabs.count : index > 0
+        // Sin apartado a ese lado: solo cede un poco (efecto goma)
+        dragX = hasNeighbor ? dx : dx * 0.25
+    }
+
+    /// Al soltar: cambia de apartado si has arrastrado lo suficiente; si no, vuelve a su sitio.
+    /// Deslizar hacia abajo (claro y estando arriba del todo) vuelve atrás en el mismo apartado.
+    private func dragEnded(_ value: DragGesture.Value, tabs: [AppTab], width: CGFloat) {
+        let axis = dragAxis
+        dragAxis = nil
         let dx = value.translation.width, dy = value.translation.height
         let px = value.predictedEndTranslation.width, py = value.predictedEndTranslation.height
 
-        let horizontal = abs(dx) > 120 && abs(px) > 200 && abs(dx) > abs(dy) * 2.5
-        let down = dy > 140 && py > 220 && dy > abs(dx) * 2.5
-
-        if horizontal, prefs.swipeChangesTab {
-            // Desde el borde izquierdo actúa el "atrás" del propio iPhone
-            guard value.startLocation.x > 30 else { return }
-            withAnimation(.easeInOut(duration: 0.2)) {
-                router.moveTab(by: dx > 0 ? -1 : 1, in: tabs)
+        if axis == .horizontal {
+            let index = tabs.firstIndex(of: router.tab) ?? 0
+            let target = dx < 0 ? tabs[safe: index + 1] : tabs[safe: index - 1]
+            if let target, abs(dx) > width * 0.3 || abs(px) > width * 0.6 {
+                withAnimation(.spring(duration: 0.28)) {
+                    dragX = dx < 0 ? -width : width
+                } completion: {
+                    var t = Transaction()
+                    t.disablesAnimations = true
+                    withTransaction(t) {
+                        router.select(target)
+                        dragX = 0
+                    }
+                }
+            } else {
+                withAnimation(.spring(duration: 0.3)) { dragX = 0 }
             }
-        } else if down, prefs.swipeDownGoesBack, router.atTop[router.tab] ?? true {
+            return
+        }
+
+        guard !router.isDraggingControl, settings.prefs.swipeDownGoesBack else { return }
+        let down = dy > 220 && py > 340 && dy > abs(dx) * 3
+        if down, router.atTop[router.tab] ?? true {
             withAnimation { _ = router.popTop(router.tab) }
         }
     }
@@ -202,5 +253,11 @@ struct TabBarView: View {
         .overlay(alignment: atTop ? .bottom : .top) { Divider() }
         .sensoryFeedback(.selection, trigger: router.tab)
         .sensoryFeedback(.impact(weight: .light), trigger: router.resetTokens)
+    }
+}
+
+extension Array {
+    subscript(safe index: Int) -> Element? {
+        indices.contains(index) ? self[index] : nil
     }
 }

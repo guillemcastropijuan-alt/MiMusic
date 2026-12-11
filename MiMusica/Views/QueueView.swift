@@ -40,7 +40,9 @@ struct QueueView: View {
                             }
                         } label: {
                             HStack(spacing: 6) {
-                                Text("\(player.activeQueueNumber ?? 1). \(player.activeQueueName)")
+                                Text(player.queues.count > 1
+                                     ? "\(player.activeQueueNumber ?? 1). \(player.activeQueueName)"
+                                     : player.activeQueueName)
                                     .font(.title3.bold())
                                     .lineLimit(1)
                                 Image(systemName: "chevron.down").font(.subheadline.weight(.bold))

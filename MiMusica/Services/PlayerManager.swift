@@ -29,7 +29,7 @@ private struct SavedPlayerState: Codable {
 final class PlayerManager {
     enum RepeatMode: String, Codable { case off, all, one }
 
-    static let maxQueues = 20
+    static let maxQueues = 10
 
     // Cola que suena ahora
     private(set) var queue: [Song] = []
@@ -113,6 +113,11 @@ final class PlayerManager {
         queues = saved.queues
         repeatMode = saved.repeatMode
         activeQueueID = saved.activeQueueID ?? queues.first?.id
+        // Solo se guardan las 10 más recientes
+        while queues.count > Self.maxQueues,
+              let oldest = queues.firstIndex(where: { $0.id != activeQueueID }) {
+            queues.remove(at: oldest)
+        }
         loadActiveRecord(autoplay: false)
     }
 
@@ -165,7 +170,7 @@ final class PlayerManager {
 
     // MARK: - Colas
 
-    /// Crea una cola nueva (si hay 20, se borra la más antigua que no esté sonando)
+    /// Crea una cola nueva (si ya hay 10, se borra la más antigua que no esté sonando)
     private func createQueue(named name: String) {
         syncActiveRecord()
         if queues.count >= Self.maxQueues,
