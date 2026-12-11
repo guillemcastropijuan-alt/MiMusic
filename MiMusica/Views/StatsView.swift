@@ -11,6 +11,11 @@ struct StatsView: View {
     @State private var songForPlaylist: Song?
 
     var body: some View {
+        bodyContent.swipeBackEnabled()
+    }
+
+    @ViewBuilder
+    private var bodyContent: some View {
         let range = selected ?? stats.range(kind: .month)
         let summary = stats.summary(range: range, songs: library.songs)
         let topSongs = summary.topSongs.map(\.song)

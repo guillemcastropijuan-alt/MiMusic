@@ -65,7 +65,7 @@ struct SearchView: View {
         }
         .listStyle(.plain)
         .navigationTitle("Buscar")
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarTitleDisplayMode(.large)
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
                     prompt: "Canciones, álbumes o artistas")
         .sheet(item: $songForPlaylist) { song in

@@ -90,22 +90,37 @@ struct PlayingIndicator: View {
     }
 }
 
-/// Botones con forma de píldora (Reproducir / Aleatorio)
+/// Botones al estilo Apple Music (Reproducir / Aleatorio)
 struct PillButtonStyle: ButtonStyle {
     var filled: Bool
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline)
-            .padding(.vertical, 12)
+            .lineLimit(1)
+            .padding(.vertical, 13)
+            .padding(.horizontal, 8)
             .frame(maxWidth: .infinity)
-            .foregroundStyle(filled ? AnyShapeStyle(.white) : AnyShapeStyle(.tint))
+            .foregroundStyle(filled ? Color.white : Color.brand)
             .background(
-                Capsule().fill(filled ? AnyShapeStyle(.tint) : AnyShapeStyle(Color.pink.opacity(0.15)))
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(filled ? Color.brand : Color(uiColor: .secondarySystemFill))
             )
-            .scaleEffect(configuration.isPressed ? 0.96 : 1)
-            .opacity(configuration.isPressed ? 0.85 : 1)
-            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+            .opacity(configuration.isPressed ? 0.6 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
+/// Texto completo si cabe; si no, solo el icono (nunca "Repro-ducir")
+private struct FittingLabel: View {
+    let title: String
+    let icon: String
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            Label(title, systemImage: icon).fixedSize()
+            Image(systemName: icon)
+        }
     }
 }
 
@@ -118,11 +133,11 @@ struct PlayShuffleButtons: View {
     var body: some View {
         HStack(spacing: 10) {
             Button { player.playInOrder(songs, from: name) } label: {
-                Label("Reproducir", systemImage: "play.fill")
+                FittingLabel(title: "Reproducir", icon: "play.fill")
             }
-            .buttonStyle(PillButtonStyle(filled: true))
+            .buttonStyle(PillButtonStyle(filled: false))
             Button { player.shufflePlay(songs, from: name) } label: {
-                Label("Aleatorio", systemImage: "shuffle")
+                FittingLabel(title: "Aleatorio", icon: "shuffle")
             }
             .buttonStyle(PillButtonStyle(filled: false))
             Menu {
@@ -135,12 +150,52 @@ struct PlayShuffleButtons: View {
             } label: {
                 Image(systemName: "ellipsis")
                     .font(.headline)
-                    .frame(width: 46, height: 46)
-                    .background(Circle().fill(Color.pink.opacity(0.15)))
+                    .foregroundStyle(Color.brand)
+                    .frame(width: 46, height: 47)
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(Color(uiColor: .secondarySystemFill)))
             }
         }
         .disabled(songs.isEmpty)
         .opacity(songs.isEmpty ? 0.5 : 1)
+    }
+}
+
+/// Foto de una playlist: la que elijas o, si no, un mosaico con sus carátulas
+struct PlaylistCoverView: View {
+    let playlist: Playlist
+    let size: CGFloat
+    @Environment(LibraryStore.self) private var library
+
+    var body: some View {
+        let radius = max(6, size * 0.08)
+        Group {
+            if let image = library.playlistCover(for: playlist.id) {
+                Image(uiImage: image).resizable().scaledToFill()
+            } else {
+                let covers = Array(library.songs(in: playlist).filter(\.hasArtwork)
+                    .reduce(into: [Song]()) { acc, song in
+                        if !acc.contains(where: { $0.album == song.album }) { acc.append(song) }
+                    }
+                    .prefix(4))
+                if covers.count >= 4 {
+                    VStack(spacing: 0) {
+                        HStack(spacing: 0) {
+                            ArtworkView(song: covers[0], size: size / 2, cornerRadius: 0)
+                            ArtworkView(song: covers[1], size: size / 2, cornerRadius: 0)
+                        }
+                        HStack(spacing: 0) {
+                            ArtworkView(song: covers[2], size: size / 2, cornerRadius: 0)
+                            ArtworkView(song: covers[3], size: size / 2, cornerRadius: 0)
+                        }
+                    }
+                } else {
+                    ArtworkView(song: covers.first, size: size, cornerRadius: 0)
+                }
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
     }
 }
 

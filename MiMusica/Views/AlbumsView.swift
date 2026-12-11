@@ -23,7 +23,7 @@ struct AlbumsView: View {
                 .padding(10)
         }
         .navigationTitle("Álbumes")
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarTitleDisplayMode(.large)
         .searchable(text: $searchText, prompt: "Buscar álbum")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -119,6 +119,11 @@ struct AlbumDetailView: View {
     @State private var songForPlaylist: Song?
 
     var body: some View {
+        bodyContent.swipeBackEnabled()
+    }
+
+    @ViewBuilder
+    private var bodyContent: some View {
         if let album = library.album(withID: albumID) {
             let totalMinutes = Int(album.songs.reduce(0) { $0 + $1.duration } / 60)
             let genre = album.songs.compactMap(\.genre).first
@@ -151,6 +156,7 @@ struct AlbumDetailView: View {
                         .frame(height: 340)
                         .opacity(0.7)
                 }
+                .reportsScrollTop()
                 .listRowInsets(EdgeInsets())
                 .listRowSeparator(.hidden)
 

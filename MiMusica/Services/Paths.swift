@@ -25,6 +25,16 @@ enum Paths {
 
     static let audioExtensions: Set<String> = ["mp3", "m4a", "m4b", "aac", "wav", "aif", "aiff", "caf", "flac", "mp4"]
 
+    static let playlistCovers: URL = {
+        let url = support.appendingPathComponent("PlaylistCovers", isDirectory: true)
+        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        return url
+    }()
+
+    static func playlistCover(for id: UUID) -> URL {
+        playlistCovers.appendingPathComponent(id.uuidString + ".jpg")
+    }
+
     static func artworkFile(for songID: String) -> URL {
         let digest = Insecure.SHA1.hash(data: Data(songID.utf8))
         let name = digest.map { String(format: "%02x", $0) }.joined()

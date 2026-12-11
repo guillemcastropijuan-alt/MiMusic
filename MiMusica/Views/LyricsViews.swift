@@ -58,12 +58,14 @@ struct LyricsPanel: View {
         .overlay(alignment: .topTrailing) {
             if !loading && lyrics != nil {
                 Button { showEditor = true } label: {
-                    Image(systemName: "square.and.pencil")
-                        .font(.title3)
-                        .padding(8)
+                    Image(systemName: "pencil")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 26, height: 26)
                         .background(.ultraThinMaterial, in: Circle())
                 }
                 .buttonStyle(.plain)
+                .offset(y: -10)
             }
         }
         .task(id: "\(song.id)#\(reloadToken)") {

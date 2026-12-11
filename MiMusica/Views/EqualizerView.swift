@@ -124,7 +124,7 @@ struct VerticalSlider: View {
                     .frame(maxHeight: .infinity)
                 // Relleno desde el 0 hasta el valor
                 Rectangle()
-                    .fill(Color.pink)
+                    .fill(Color.brand)
                     .frame(width: 5, height: abs(knobY - zeroY))
                     .offset(y: min(knobY, zeroY))
                 Circle()

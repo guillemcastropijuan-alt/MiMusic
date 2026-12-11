@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import UIKit
 
 /// Biblioteca: canciones (leídas de la carpeta Documentos), playlists y favoritas
 @MainActor
@@ -16,6 +17,8 @@ final class LibraryStore {
     /// Correcciones de etiquetas hechas en la app (por canción)
     private(set) var tagOverrides: [String: TagOverride] = [:]
     private(set) var smartLists: [SmartList] = []
+    /// Cambia cuando cambia la foto de alguna playlist (para refrescar las vistas)
+    private(set) var coversVersion = 0
 
     private(set) var isScanning = false
     /// Progreso del escaneo cuando hay canciones nuevas que leer
@@ -488,8 +491,39 @@ final class LibraryStore {
     }
 
     func deletePlaylists(at offsets: IndexSet) {
+        for i in offsets { try? FileManager.default.removeItem(at: Paths.playlistCover(for: playlists[i].id)) }
         playlists.remove(atOffsets: offsets)
         savePlaylists()
+    }
+
+    // MARK: - Fotos de playlist
+
+    func playlistCover(for id: UUID) -> UIImage? {
+        _ = coversVersion
+        return UIImage(contentsOfFile: Paths.playlistCover(for: id).path)
+    }
+
+    func setPlaylistCover(_ data: Data, for id: UUID) {
+        guard let image = UIImage(data: data) else { return }
+        let side: CGFloat = 600
+        let scale = side / max(1, min(image.size.width, image.size.height))
+        let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        // Recorte cuadrado centrado
+        let square = UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { _ in
+            image.draw(in: CGRect(x: (side - size.width) / 2, y: (side - size.height) / 2,
+                                  width: size.width, height: size.height))
+        }
+        if let jpeg = square.jpegData(compressionQuality: 0.85) {
+            try? jpeg.write(to: Paths.playlistCover(for: id), options: .atomic)
+            coversVersion += 1
+        }
+    }
+
+    func removePlaylistCover(for id: UUID) {
+        try? FileManager.default.removeItem(at: Paths.playlistCover(for: id))
+        coversVersion += 1
     }
 
     func add(_ songIDs: [String], to id: UUID) {

@@ -57,6 +57,7 @@ struct QueueView: View {
                     }
                     .buttonStyle(.borderless)
                     .listRowSeparator(.hidden)
+                    .reportsScrollTop()
                 }
 
                 if !queue.isEmpty {
@@ -88,16 +89,20 @@ struct QueueView: View {
                         SongRow(song: item.song)
                     }
                     .buttonStyle(.plain)
-                    .listRowBackground(isCurrent ? Color.pink.opacity(0.15) : Color.clear)
+                    .listRowBackground(isCurrent ? Color.brand.opacity(0.12) : Color.clear)
+                    .contextMenu {
+                        Button(role: .destructive) {
+                            player.removeFromQueue(at: IndexSet(integer: item.position))
+                        } label: {
+                            Label("Quitar de la cola", systemImage: "minus.circle")
+                        }
+                    }
                     .id(item.position)
                 }
                 .onMove { source, destination in
                     player.moveInQueue(from: source, to: destination)
                 }
-                .onDelete { offsets in
-                    let positions = IndexSet(offsets.map { visible[$0].position })
-                    player.removeFromQueue(at: positions)
-                }
+                .onDelete(perform: deleteAction(visible))
                 .moveDisabled(filtering)
             }
             .listStyle(.plain)
@@ -151,6 +156,15 @@ struct QueueView: View {
                         .buttonStyle(.borderedProminent)
                 }
             }
+        }
+    }
+
+    /// Borrar deslizando solo mientras ordenas (si no, deslizar cambia de pestaña)
+    private func deleteAction(_ visible: [(position: Int, song: Song)]) -> ((IndexSet) -> Void)? {
+        guard editMode.isEditing else { return nil }
+        return { offsets in
+            let positions = IndexSet(offsets.map { visible[$0].position })
+            player.removeFromQueue(at: positions)
         }
     }
 }

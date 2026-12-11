@@ -144,7 +144,7 @@ struct NowPlayingView: View {
                 Button { library.toggleFavorite(song) } label: {
                     Image(systemName: isFavorite ? "heart.fill" : "heart")
                         .font(.title2)
-                        .foregroundStyle(isFavorite ? Color.pink : Color.white.opacity(0.85))
+                        .foregroundStyle(isFavorite ? Color.brand : Color.white.opacity(0.85))
                         .contentTransition(.symbolEffect(.replace))
                         .frame(width: 44, height: 44)
                         .background(Circle().fill(Color.white.opacity(0.12)))
@@ -168,12 +168,9 @@ struct NowPlayingView: View {
                 Spacer()
                 Button { player.togglePlayPause() } label: {
                     Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-                        .font(.system(size: 34, weight: .semibold))
-                        .foregroundStyle(tint)
+                        .font(.system(size: 48))
                         .contentTransition(.symbolEffect(.replace))
-                        .frame(width: 78, height: 78)
-                        .background(Circle().fill(Color.white))
-                        .shadow(color: .black.opacity(0.25), radius: 10, y: 4)
+                        .frame(width: 80, height: 80)
                 }
                 Spacer()
                 Button { player.next() } label: {
@@ -186,7 +183,7 @@ struct NowPlayingView: View {
             .buttonStyle(PressableStyle())
             .padding(.top, 6)
 
-            // Acciones secundarias
+            // Acciones secundarias (el temporizador y lo demás, dentro de ⋯)
             HStack {
                 actionButton(player.isShuffled ? "shuffle.circle.fill" : "shuffle", active: player.isShuffled) {
                     player.toggleShuffle()
@@ -204,16 +201,32 @@ struct NowPlayingView: View {
                 Spacer()
                 RoutePicker().frame(width: 34, height: 34)
                 Spacer()
-                actionButton(player.sleepTimerActive ? "moon.zzz.fill" : "moon.zzz", active: player.sleepTimerActive) {
-                    showSleepTimer = true
+                Menu {
+                    Button { showAddToPlaylist = true } label: {
+                        Label("Añadir a una lista", systemImage: "text.badge.plus")
+                    }
+                    Button { router.editTags([song]) } label: {
+                        Label("Editar etiquetas", systemImage: "pencil")
+                    }
+                    Divider()
+                    Button { showSleepTimer = true } label: {
+                        Label(player.sleepTimerActive ? "Temporizador (activo)" : "Temporizador",
+                              systemImage: player.sleepTimerActive ? "moon.zzz.fill" : "moon.zzz")
+                    }
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(Color.white.opacity(0.75))
+                        .frame(width: 34, height: 34)
+                        .overlay(alignment: .topTrailing) {
+                            if player.sleepTimerActive {
+                                Circle().fill(Color.brand).frame(width: 7, height: 7)
+                            }
+                        }
                 }
-                Spacer()
-                actionButton("text.badge.plus", active: false) { showAddToPlaylist = true }
-                Spacer()
-                actionButton("list.bullet", active: false) { router.tab = .queue }
             }
-            .padding(.top, 10)
-            .padding(.bottom, 6)
+            .padding(.top, 14)
+            .padding(.bottom, 8)
         }
         .foregroundStyle(.white)
         .padding(.horizontal, 24)
@@ -238,11 +251,11 @@ struct NowPlayingView: View {
         .tint(.white)
         .sheet(isPresented: $showAddToPlaylist) {
             AddToPlaylistSheet(songIDs: [song.id])
-                .tint(.pink)
+                .tint(Color.brand)
         }
         .sheet(isPresented: $showSleepTimer) {
             SleepTimerSheet()
-                .tint(.pink)
+                .tint(Color.brand)
         }
     }
 
@@ -263,6 +276,7 @@ struct ScrubBar: View {
     let time: Double
     let total: Double
     let onSeek: (Double) -> Void
+    @Environment(Router.self) private var router
     @State private var dragging = false
     @State private var dragValue: Double = 0
 
@@ -283,6 +297,7 @@ struct ScrubBar: View {
                 .gesture(
                     DragGesture(minimumDistance: 0)
                         .onChanged { value in
+                            router.isDraggingControl = true
                             if !dragging { dragging = true }
                             let x = min(max(0, value.location.x), geo.size.width)
                             dragValue = Double(x / max(geo.size.width, 1)) * safeTotal
@@ -290,6 +305,10 @@ struct ScrubBar: View {
                         .onEnded { _ in
                             onSeek(dragValue)
                             dragging = false
+                            Task { @MainActor in
+                                try? await Task.sleep(for: .milliseconds(300))
+                                router.isDraggingControl = false
+                            }
                         }
                 )
             }

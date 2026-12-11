@@ -141,7 +141,7 @@ struct SettingsView: View {
             }
         }
         .navigationTitle("Ajustes")
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarTitleDisplayMode(.large)
         .fileImporter(isPresented: $showImporter,
                       allowedContentTypes: [.audio],
                       allowsMultipleSelection: true) { result in

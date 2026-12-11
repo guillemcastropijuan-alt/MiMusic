@@ -26,7 +26,7 @@ struct MiMusicaApp: App {
                 .environment(stats)
                 .environment(player)
                 .environment(router)
-                .tint(.pink)
+                .tint(Color.brand)
                 .task { await library.rescan() }
                 .onChange(of: library.isScanning) { _, scanning in
                     if !scanning { player.updateLibrary(library.songs) }
@@ -46,12 +46,15 @@ struct MiMusicaApp: App {
     }
 }
 
-/// Pantalla principal: barra de pestañas arriba (como Musicolet) y el contenido debajo.
+/// Pantalla principal: contenido, mini reproductor y barra de pestañas abajo.
 /// Cada pestaña conserva su estado (lo que habías abierto) al cambiar de una a otra.
+/// Deslizar: izquierda = atrás (o pestaña siguiente si ya estás al principio), derecha = pestaña anterior,
+/// abajo = atrás en Cola, Sonando y Álbumes.
 struct RootView: View {
     @Environment(Router.self) private var router
     @Environment(LibraryStore.self) private var library
     @State private var visited: Set<AppTab> = [.albums]
+    @AppStorage("showLyrics") private var showLyrics = false
 
     var body: some View {
         @Bindable var router = router
@@ -71,6 +74,7 @@ struct RootView: View {
                 ForEach(AppTab.allCases) { tab in
                     if visited.contains(tab) {
                         content(for: tab)
+                            .environment(\.appTab, tab)
                             .id(router.resetTokens[tab, default: 0])
                             .opacity(router.tab == tab ? 1 : 0)
                             .allowsHitTesting(router.tab == tab)
@@ -78,8 +82,16 @@ struct RootView: View {
                     }
                 }
             }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                if router.tab != .nowPlaying { MiniPlayerView() }
+            .frame(maxHeight: .infinity)
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 30, coordinateSpace: .global)
+                    .onEnded { value in handleSwipe(value.translation) },
+                including: router.tab == .settings ? .subviews : .all
+            )
+
+            // El mini reproductor va en su propio hueco: nunca tapa el contenido
+            if router.tab != .nowPlaying {
+                MiniPlayerView()
             }
 
             TabBarView()
@@ -91,14 +103,37 @@ struct RootView: View {
         }
     }
 
+    private func handleSwipe(_ t: CGSize) {
+        guard !router.isDraggingControl else { return }
+        let dx = t.width, dy = t.height
+        if abs(dx) > 70, abs(dx) > abs(dy) * 1.6 {
+            withAnimation(.easeInOut(duration: 0.2)) {
+                if dx < 0 {
+                    if !router.popTop(router.tab) { router.moveTab(by: 1) }
+                } else {
+                    router.moveTab(by: -1)
+                }
+            }
+        } else if dy > 110, dy > abs(dx) * 2 {
+            switch router.tab {
+            case .nowPlaying:
+                if !showLyrics { withAnimation { router.goBackTab() } }
+            case .queue:
+                if router.atTop[.queue] ?? true { withAnimation { router.goBackTab() } }
+            case .albums:
+                if router.atTop[.albums] ?? false { router.popTop(.albums) }
+            default:
+                break
+            }
+        }
+    }
+
     @ViewBuilder
     private func content(for tab: AppTab) -> some View {
         switch tab {
         case .queue: NavigationStack { QueueView() }
         case .nowPlaying: NowPlayingView()
         case .albums: NavigationStack { AlbumsView() }
-        case .artists: NavigationStack { ArtistsView() }
-        case .genres: NavigationStack { GroupListView(kind: .genre) }
         case .lists: NavigationStack { ListsView() }
         case .search: NavigationStack { SearchView() }
         case .settings: NavigationStack { SettingsView() }
@@ -106,42 +141,35 @@ struct RootView: View {
     }
 }
 
-/// Barra de pestañas (abajo). Tocar la pestaña en la que ya estás vuelve a su pantalla principal.
+/// Barra de pestañas (abajo), al estilo de iOS. Tocar la pestaña en la que ya estás vuelve a su pantalla principal.
 struct TabBarView: View {
     @Environment(Router.self) private var router
-    @Namespace private var indicator
 
     var body: some View {
         HStack(spacing: 0) {
             ForEach(AppTab.allCases) { tab in
                 let selected = router.tab == tab
                 Button {
-                    withAnimation(.spring(duration: 0.35, bounce: 0.25)) { router.select(tab) }
+                    withAnimation(.easeInOut(duration: 0.2)) { router.select(tab) }
                 } label: {
-                    VStack(spacing: 6) {
-                        ZStack {
-                            Capsule().fill(Color.clear).frame(height: 3)
-                            if selected {
-                                Capsule()
-                                    .fill(Color.pink)
-                                    .frame(width: 22, height: 3)
-                                    .matchedGeometryEffect(id: "indicador", in: indicator)
-                            }
-                        }
+                    VStack(spacing: 3) {
                         Image(systemName: tab.icon)
-                            .font(.system(size: 19, weight: selected ? .bold : .medium))
-                            .foregroundStyle(selected ? Color.pink : Color.secondary)
-                            .scaleEffect(selected ? 1.1 : 1)
-                            .frame(height: 26)
+                            .font(.system(size: 23, weight: .medium))
+                            .symbolEffect(.bounce, value: selected)
+                            .frame(height: 28)
+                        Text(tab.title)
+                            .font(.system(size: 10, weight: .medium))
+                            .lineLimit(1)
                     }
+                    .foregroundStyle(selected ? Color.brand : Color.secondary)
                     .frame(maxWidth: .infinity)
+                    .padding(.top, 7)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(tab.title)
             }
         }
-        .padding(.bottom, 6)
+        .padding(.bottom, 2)
         .background(.bar, ignoresSafeAreaEdges: .bottom)
         .overlay(alignment: .top) { Divider() }
         .sensoryFeedback(.selection, trigger: router.tab)

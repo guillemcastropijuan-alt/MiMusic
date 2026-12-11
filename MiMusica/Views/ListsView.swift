@@ -11,8 +11,30 @@ struct ListsView: View {
     var body: some View {
         List {
             Section {
+                NavigationLink { ArtistsView() } label: {
+                    ListRow(title: "Artistas", icon: "music.mic", color: .pink)
+                }
+                NavigationLink { GroupListView(kind: .genre) } label: {
+                    ListRow(title: "Géneros", icon: "guitars.fill", color: .mint)
+                }
+                NavigationLink { GroupListView(kind: .year) } label: {
+                    ListRow(title: "Por año", icon: "calendar", color: .green)
+                }
+                if library.hideSingles {
+                    NavigationLink {
+                        SongListView(title: library.singlesName, songs: library.singles,
+                                     emptyText: "No hay canciones con el álbum «\(library.singlesName)».")
+                    } label: {
+                        ListRow(title: library.singlesName, icon: "music.note", color: .teal)
+                    }
+                }
+            } header: {
+                Text("Explorar")
+            }
+
+            Section {
                 NavigationLink { SongsView() } label: {
-                    ListRow(title: "Todas las canciones", icon: "music.note.list", color: .pink)
+                    ListRow(title: "Todas las canciones", icon: "music.note.list", color: .red)
                 }
                 NavigationLink {
                     SongListView(title: "Favoritas", songs: library.favoriteSongs,
@@ -42,17 +64,8 @@ struct ListsView: View {
                 } label: {
                     ListRow(title: "No reproducidas", icon: "nosign", color: .gray)
                 }
-                if library.hideSingles {
-                    NavigationLink {
-                        SongListView(title: library.singlesName, songs: library.singles,
-                                     emptyText: "No hay canciones con el álbum «\(library.singlesName)».")
-                    } label: {
-                        ListRow(title: library.singlesName, icon: "music.note", color: .teal)
-                    }
-                }
-                NavigationLink { GroupListView(kind: .year) } label: {
-                    ListRow(title: "Por año", icon: "calendar", color: .green)
-                }
+            } header: {
+                Text("Canciones")
             }
 
             Section {
@@ -66,14 +79,22 @@ struct ListsView: View {
                         }
                         .padding(.vertical, 3)
                     }
+                    .contextMenu {
+                        Button(role: .destructive) {
+                            if let i = library.smartLists.firstIndex(where: { $0.id == list.id }) {
+                                library.deleteSmartLists(at: IndexSet(integer: i))
+                            }
+                        } label: {
+                            Label("Borrar lista", systemImage: "trash")
+                        }
+                    }
                 }
-                .onDelete { library.deleteSmartLists(at: $0) }
 
                 Button { newSmartList = SmartList() } label: {
                     Label("Nueva lista inteligente", systemImage: "plus")
                 }
             } header: {
-                Text("Listas inteligentes").foregroundStyle(.tint)
+                Text("Listas inteligentes")
             }
 
             Section {
@@ -82,9 +103,7 @@ struct ListsView: View {
                         PlaylistDetailView(playlistID: playlist.id)
                     } label: {
                         HStack(spacing: 14) {
-                            let playlistSongs = library.songs(in: playlist)
-                            ArtworkView(song: playlistSongs.first(where: \.hasArtwork) ?? playlistSongs.first,
-                                        size: 48, cornerRadius: 8)
+                            PlaylistCoverView(playlist: playlist, size: 48)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(playlist.name).font(.body.weight(.medium))
                                 Text("\(library.songs(in: playlist).count) canciones")
@@ -92,19 +111,27 @@ struct ListsView: View {
                             }
                         }
                     }
+                    .contextMenu {
+                        Button(role: .destructive) {
+                            if let i = library.playlists.firstIndex(where: { $0.id == playlist.id }) {
+                                library.deletePlaylists(at: IndexSet(integer: i))
+                            }
+                        } label: {
+                            Label("Borrar lista", systemImage: "trash")
+                        }
+                    }
                 }
-                .onDelete { library.deletePlaylists(at: $0) }
 
                 Button { showNew = true } label: {
                     Label("Nueva lista", systemImage: "plus")
                 }
             } header: {
-                Text("Tus listas de reproducción").foregroundStyle(.tint)
+                Text("Tus listas")
             }
         }
         .listStyle(.insetGrouped)
-        .navigationTitle("Listas")
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationTitle("Biblioteca")
+        .navigationBarTitleDisplayMode(.large)
         .sheet(item: $newSmartList) { list in
             SmartListEditor(list: list)
         }
@@ -139,6 +166,11 @@ struct SongListView: View {
     @State private var songForPlaylist: Song?
 
     var body: some View {
+        bodyContent.swipeBackEnabled()
+    }
+
+    @ViewBuilder
+    private var bodyContent: some View {
         List {
             if !songs.isEmpty {
                 PlayShuffleButtons(songs: songs, name: title)

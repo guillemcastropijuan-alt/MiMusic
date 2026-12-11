@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import SwiftUI
 
 struct Song: Identifiable, Codable, Hashable, Sendable {
     /// Ruta relativa dentro de la carpeta Documentos de la app
@@ -79,62 +80,103 @@ struct PlayEvent: Sendable {
     let seconds: Double
 }
 
-/// Pestañas de la barra superior
+/// Pestañas de la barra de abajo
 enum AppTab: String, CaseIterable, Identifiable {
-    case queue, nowPlaying, albums, artists, genres, lists, search, settings
+    case queue, nowPlaying, albums, lists, search, settings
 
     var id: String { rawValue }
 
     var icon: String {
         switch self {
-        case .queue: return "list.bullet.indent"
+        case .queue: return "list.bullet"
         case .nowPlaying: return "play.circle.fill"
-        case .albums: return "opticaldisc"
-        case .artists: return "person.fill"
-        case .genres: return "tag.fill"
+        case .albums: return "square.stack.fill"
         case .lists: return "music.note.list"
         case .search: return "magnifyingglass"
-        case .settings: return "ellipsis"
+        case .settings: return "gearshape.fill"
         }
     }
 
     var title: String {
         switch self {
         case .queue: return "Cola"
-        case .nowPlaying: return "Reproduciendo"
+        case .nowPlaying: return "Sonando"
         case .albums: return "Álbumes"
-        case .artists: return "Artistas"
-        case .genres: return "Géneros"
-        case .lists: return "Listas"
+        case .lists: return "Biblioteca"
         case .search: return "Buscar"
         case .settings: return "Ajustes"
         }
     }
 }
 
-/// Pestaña activa (para poder saltar de una a otra desde cualquier pantalla)
+/// Pestaña activa, gestos de deslizar y "volver atrás" de cada pestaña
 @MainActor
 @Observable
 final class Router {
     var tab: AppTab = .albums
     /// Al cambiar, la pestaña vuelve a su pantalla principal
     var resetTokens: [AppTab: Int] = [:]
+    /// Canciones abiertas en el editor de etiquetas
+    var tagEditor: SongSelection?
+
+    @ObservationIgnored private(set) var previousTab: AppTab = .albums
+    /// Cómo volver atrás en cada pestaña (lo registra la pantalla que está encima)
+    @ObservationIgnored private var popHandlers: [AppTab: (id: UUID, pop: () -> Void)] = [:]
+    /// Si la lista de esa pestaña está arriba del todo (para deslizar hacia abajo)
+    @ObservationIgnored var atTop: [AppTab: Bool] = [:]
+    /// Mientras arrastras la barra de tiempo u otro control, los gestos de pestaña no cuentan
+    @ObservationIgnored var isDraggingControl = false
 
     /// Toca un icono: si ya estás en esa pestaña, vuelve a su pantalla principal
     func select(_ newTab: AppTab) {
         if newTab == tab {
             resetTokens[newTab, default: 0] += 1
         } else {
+            previousTab = tab
             tab = newTab
         }
     }
-    /// Canciones abiertas en el editor de etiquetas
-    var tagEditor: SongSelection?
+
+    /// Pasa a la pestaña de al lado (-1 izquierda, +1 derecha)
+    func moveTab(by delta: Int) {
+        let all = AppTab.allCases
+        guard let i = all.firstIndex(of: tab) else { return }
+        let j = i + delta
+        guard all.indices.contains(j) else { return }
+        select(all[j])
+    }
+
+    func goBackTab() {
+        let target = previousTab == tab ? AppTab.albums : previousTab
+        select(target)
+    }
+
+    func registerPop(_ tab: AppTab, id: UUID, pop: @escaping () -> Void) {
+        popHandlers[tab] = (id, pop)
+    }
+
+    func unregisterPop(_ tab: AppTab, id: UUID) {
+        if popHandlers[tab]?.id == id { popHandlers[tab] = nil }
+    }
+
+    /// Vuelve atrás dentro de la pestaña. false si ya estás al principio.
+    @discardableResult
+    func popTop(_ tab: AppTab) -> Bool {
+        guard let handler = popHandlers[tab] else { return false }
+        popHandlers[tab] = nil
+        handler.pop()
+        return true
+    }
 
     func editTags(_ songs: [Song]) {
         guard !songs.isEmpty else { return }
         tagEditor = SongSelection(songs: songs)
     }
+}
+
+extension Color {
+    /// Color principal de la app (rosa-rojo, como Apple Music)
+    static let brand = Color(red: 0.98, green: 0.18, blue: 0.33)
 }
 
 extension Array where Element == Song {

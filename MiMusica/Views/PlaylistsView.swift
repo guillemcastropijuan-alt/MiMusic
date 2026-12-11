@@ -1,3 +1,4 @@
+import PhotosUI
 import SwiftUI
 
 struct PlaylistDetailView: View {
@@ -8,25 +9,62 @@ struct PlaylistDetailView: View {
     @State private var showRename = false
     @State private var newName = ""
     @State private var editMode: EditMode = .inactive
+    @State private var photoItem: PhotosPickerItem?
+    @State private var showPhotoPicker = false
 
     var body: some View {
+        bodyContent.swipeBackEnabled()
+    }
+
+    @ViewBuilder
+    private var bodyContent: some View {
         if let playlist = library.playlists.first(where: { $0.id == playlistID }) {
             let songs = library.songs(in: playlist)
             List {
-                if !songs.isEmpty {
-                    PlayShuffleButtons(songs: songs, name: playlist.name).listRowSeparator(.hidden)
+                // Cabecera con la foto de la playlist (tócala para cambiarla)
+                VStack(spacing: 10) {
+                    PlaylistCoverView(playlist: playlist, size: 200)
+                        .shadow(color: .black.opacity(0.25), radius: 16, y: 8)
+                        .overlay(alignment: .bottomTrailing) {
+                            Image(systemName: "camera.fill")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(.white)
+                                .padding(8)
+                                .background(Circle().fill(.black.opacity(0.55)))
+                                .padding(8)
+                        }
+                        .onTapGesture { showPhotoPicker = true }
+                        .padding(.top, 8)
+                    Text(playlist.name).font(.title2.bold()).multilineTextAlignment(.center)
+                    Text("\(songs.count) canciones · \(Int(songs.reduce(0) { $0 + $1.duration } / 60)) min")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    if songs.isEmpty {
+                        Button { showPicker = true } label: {
+                            Label("Añadir canciones", systemImage: "plus")
+                        }
+                        .buttonStyle(PillButtonStyle(filled: true))
+                        .padding(.top, 6)
+                    } else {
+                        PlayShuffleButtons(songs: songs, name: playlist.name)
+                            .padding(.top, 6)
+                    }
                 }
+                .frame(maxWidth: .infinity)
+                .padding(.bottom, 8)
+                .listRowSeparator(.hidden)
+
                 ForEach(Array(songs.enumerated()), id: \.element.id) { index, song in
                     Button { player.play(songs, startAt: index, from: playlist.name) } label: {
                         SongRow(song: song)
                     }
                     .buttonStyle(.plain)
                 }
-                .onDelete { offsets in
+                .onDelete(perform: editMode.isEditing ? { (offsets: IndexSet) -> Void in
                     var updated = songs
                     updated.remove(atOffsets: offsets)
                     library.setSongs(updated, for: playlistID)
-                }
+                } : nil)
                 .onMove { from, to in
                     var updated = songs
                     updated.move(fromOffsets: from, toOffset: to)
@@ -36,6 +74,17 @@ struct PlaylistDetailView: View {
             .listStyle(.plain)
             .environment(\.editMode, $editMode)
             .navigationTitle(playlist.name)
+            .navigationBarTitleDisplayMode(.inline)
+            .photosPicker(isPresented: $showPhotoPicker, selection: $photoItem, matching: .images)
+            .onChange(of: photoItem) { _, item in
+                guard let item else { return }
+                Task {
+                    if let data = try? await item.loadTransferable(type: Data.self) {
+                        library.setPlaylistCover(data, for: playlistID)
+                    }
+                    photoItem = nil
+                }
+            }
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     if !songs.isEmpty {
@@ -48,6 +97,14 @@ struct PlaylistDetailView: View {
                         Button { newName = playlist.name; showRename = true } label: {
                             Label("Cambiar nombre", systemImage: "pencil")
                         }
+                        Button { showPhotoPicker = true } label: {
+                            Label("Cambiar foto", systemImage: "photo")
+                        }
+                        if library.playlistCover(for: playlistID) != nil {
+                            Button(role: .destructive) { library.removePlaylistCover(for: playlistID) } label: {
+                                Label("Quitar foto", systemImage: "photo.badge.minus")
+                            }
+                        }
                     } label: {
                         Image(systemName: "ellipsis.circle")
                     }
@@ -58,15 +115,6 @@ struct PlaylistDetailView: View {
                 TextField("Nombre", text: $newName)
                 Button("Guardar") { library.renamePlaylist(playlistID, to: newName) }
                 Button("Cancelar", role: .cancel) {}
-            }
-            .overlay {
-                if songs.isEmpty {
-                    ContentUnavailableView {
-                        Label("Playlist vacía", systemImage: "music.note.list")
-                    } actions: {
-                        Button("Añadir canciones") { showPicker = true }.buttonStyle(.borderedProminent)
-                    }
-                }
             }
         } else {
             ContentUnavailableView("Playlist borrada", systemImage: "music.note.list")

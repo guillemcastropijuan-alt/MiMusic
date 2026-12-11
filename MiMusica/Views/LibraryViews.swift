@@ -7,6 +7,11 @@ struct GroupListView: View {
     @State private var searchText = ""
 
     var body: some View {
+        bodyContent.swipeBackEnabled()
+    }
+
+    @ViewBuilder
+    private var bodyContent: some View {
         let groups = library.groups(for: kind).filter {
             searchText.isEmpty || $0.title.localizedStandardContains(searchText)
         }

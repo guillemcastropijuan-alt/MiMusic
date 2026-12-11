@@ -10,6 +10,11 @@ struct SongsView: View {
     @State private var songToDelete: Song?
 
     var body: some View {
+        bodyContent.swipeBackEnabled()
+    }
+
+    @ViewBuilder
+    private var bodyContent: some View {
         let songs = library.search(searchText)
 
         List {
@@ -26,16 +31,6 @@ struct SongsView: View {
                     SongMenuItems(song: song,
                                   onAddToPlaylist: { songForPlaylist = song },
                                   onDelete: { songToDelete = song })
-                }
-                .swipeActions(edge: .trailing) {
-                    Button { songToDelete = song } label: {
-                        Label("Borrar", systemImage: "trash")
-                    }
-                    .tint(.red)
-                    Button { songForPlaylist = song } label: {
-                        Label("Playlist", systemImage: "text.badge.plus")
-                    }
-                    .tint(.indigo)
                 }
             }
         }

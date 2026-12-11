@@ -8,6 +8,11 @@ struct ArtistsView: View {
     @State private var searchText = ""
 
     var body: some View {
+        bodyContent.swipeBackEnabled()
+    }
+
+    @ViewBuilder
+    private var bodyContent: some View {
         let artists = library.artists(albumArtists: albumArtists).filter {
             searchText.isEmpty || $0.name.localizedStandardContains(searchText)
         }
@@ -64,6 +69,11 @@ struct ArtistDetailView: View {
     @State private var songForPlaylist: Song?
 
     var body: some View {
+        bodyContent.swipeBackEnabled()
+    }
+
+    @ViewBuilder
+    private var bodyContent: some View {
         if let artist = library.artists(albumArtists: albumArtists).first(where: { $0.id == artistID }) {
             List {
                 // Cabecera
@@ -96,20 +106,9 @@ struct ArtistDetailView: View {
 
                 if !artist.albums.isEmpty {
                     Section("Álbumes") {
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            LazyHStack(alignment: .top, spacing: 12) {
-                                ForEach(artist.albums) { album in
-                                    NavigationLink {
-                                        AlbumDetailView(albumID: album.id)
-                                    } label: {
-                                        AlbumCell(album: album).frame(width: 120)
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-                            }
-                            .padding(.vertical, 4)
-                        }
-                        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                        AlbumGrid(albums: artist.albums)
+                            .padding(.vertical, 6)
+                            .listRowSeparator(.hidden)
                     }
                 }
 

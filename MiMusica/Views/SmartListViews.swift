@@ -8,6 +8,11 @@ struct SmartListDetailView: View {
     @State private var editing: SmartList?
 
     var body: some View {
+        bodyContent.swipeBackEnabled()
+    }
+
+    @ViewBuilder
+    private var bodyContent: some View {
         if let list = library.smartLists.first(where: { $0.id == listID }) {
             let songs = library.songs(for: list,
                                       playCounts: stats.playCounts(),
