@@ -25,7 +25,7 @@ struct ArtistsView: View {
                     ArtistDetailView(artistID: artist.id, albumArtists: albumArtists)
                 } label: {
                     HStack(spacing: 12) {
-                        ArtworkView(song: artist.coverSong, size: 48, cornerRadius: 24)
+                        ArtworkView(song: artist.coverSong, size: 52, cornerRadius: 26)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(artist.name).font(.headline).lineLimit(1)
                             Text(subtitle(artist))
@@ -66,6 +66,34 @@ struct ArtistDetailView: View {
     var body: some View {
         if let artist = library.artists(albumArtists: albumArtists).first(where: { $0.id == artistID }) {
             List {
+                // Cabecera
+                VStack(spacing: 8) {
+                    ArtworkView(song: artist.coverSong, size: 170, cornerRadius: 85)
+                        .shadow(color: .black.opacity(0.35), radius: 20, y: 10)
+                        .padding(.top, 24)
+                        .padding(.bottom, 6)
+                    Text(artist.name)
+                        .font(.largeTitle.bold())
+                        .multilineTextAlignment(.center)
+                        .minimumScaleFactor(0.6)
+                        .lineLimit(2)
+                    Text("\(artist.albums.count) \(artist.albums.count == 1 ? "álbum" : "álbumes") · \(artist.songs.count) canciones")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    PlayShuffleButtons(songs: artist.songs, name: artist.name)
+                        .padding(.top, 10)
+                        .padding(.bottom, 8)
+                }
+                .padding(.horizontal, 20)
+                .frame(maxWidth: .infinity)
+                .background(alignment: .top) {
+                    ArtworkBackdrop(song: artist.coverSong)
+                        .frame(height: 320)
+                        .opacity(0.7)
+                }
+                .listRowInsets(EdgeInsets())
+                .listRowSeparator(.hidden)
+
                 if !artist.albums.isEmpty {
                     Section("Álbumes") {
                         ScrollView(.horizontal, showsIndicators: false) {
@@ -86,8 +114,6 @@ struct ArtistDetailView: View {
                 }
 
                 Section("Canciones") {
-                    PlayShuffleButtons(songs: artist.songs, name: artist.name)
-                        .listRowSeparator(.hidden)
                     ForEach(Array(artist.songs.enumerated()), id: \.element.id) { index, song in
                         Button { player.play(artist.songs, startAt: index, from: artist.name) } label: {
                             SongRow(song: song)
@@ -101,6 +127,7 @@ struct ArtistDetailView: View {
             }
             .listStyle(.plain)
             .navigationTitle(artist.name)
+            .navigationBarTitleDisplayMode(.inline)
             .sheet(item: $songForPlaylist) { song in
                 AddToPlaylistSheet(songIDs: [song.id])
             }

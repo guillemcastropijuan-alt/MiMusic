@@ -52,12 +52,38 @@ struct StatsView: View {
                 }
                 .buttonStyle(.borderless)
 
-                HStack(spacing: 10) {
-                    StatTile(value: "\(summary.plays)", label: "escuchas")
-                    StatTile(value: "\(summary.minutes)", label: "minutos")
-                    StatTile(value: "\(summary.uniqueSongs)", label: "canciones")
+                // Tarjeta resumen (estilo "wrapped")
+                VStack(alignment: .leading, spacing: 14) {
+                    Text(stats.title(range).uppercased())
+                        .font(.caption.weight(.heavy))
+                        .foregroundStyle(.white.opacity(0.75))
+                    HStack(alignment: .top, spacing: 0) {
+                        StatTile(value: "\(summary.minutes)", label: "minutos")
+                        StatTile(value: "\(summary.plays)", label: "escuchas")
+                        StatTile(value: "\(summary.uniqueSongs)", label: "canciones")
+                    }
+                    if let top = summary.topSongs.first {
+                        HStack(spacing: 10) {
+                            ArtworkView(song: top.song, size: 44, cornerRadius: 8)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text("Tu canción nº 1").font(.caption2.weight(.semibold)).foregroundStyle(.white.opacity(0.75))
+                                Text(top.song.title).font(.subheadline.bold()).lineLimit(1)
+                            }
+                            Spacer(minLength: 0)
+                            Text("\(top.count)×").font(.headline.monospacedDigit())
+                        }
+                        .padding(10)
+                        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white.opacity(0.15)))
+                    }
                 }
+                .foregroundStyle(.white)
+                .padding(16)
+                .background(
+                    LinearGradient(colors: [.pink, .purple, .indigo], startPoint: .topLeading, endPoint: .bottomTrailing),
+                    in: RoundedRectangle(cornerRadius: 20, style: .continuous)
+                )
                 .listRowSeparator(.hidden)
+                .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
             }
 
             if summary.plays == 0 {
@@ -71,11 +97,8 @@ struct StatsView: View {
                     Section("Artistas más escuchados") {
                         ForEach(Array(summary.topArtists.prefix(5).enumerated()), id: \.element.id) { i, artist in
                             HStack {
-                                Text("\(i + 1)")
-                                    .font(.headline.monospacedDigit())
-                                    .foregroundStyle(.tint)
-                                    .frame(width: 28, alignment: .leading)
-                                Text(artist.name).lineLimit(1)
+                                RankBadge(rank: i + 1)
+                                Text(artist.name).font(.body.weight(.medium)).lineLimit(1)
                                 Spacer()
                                 Text("\(artist.count) escuchas").font(.subheadline).foregroundStyle(.secondary)
                             }
@@ -89,10 +112,7 @@ struct StatsView: View {
                     ForEach(Array(summary.topSongs.enumerated()), id: \.element.id) { i, item in
                         Button { player.play(topSongs, startAt: i, from: "Más reproducidas") } label: {
                             HStack(spacing: 10) {
-                                Text("\(i + 1)")
-                                    .font(.subheadline.monospacedDigit().weight(.semibold))
-                                    .foregroundStyle(.secondary)
-                                    .frame(width: 28, alignment: .leading)
+                                RankBadge(rank: i + 1)
                                 SongRow(song: item.song)
                                 Text("\(item.count)×")
                                     .font(.subheadline.monospacedDigit())
@@ -256,12 +276,27 @@ struct StatTile: View {
     let label: String
 
     var body: some View {
-        VStack(spacing: 2) {
-            Text(value).font(.title2.bold().monospacedDigit()).lineLimit(1).minimumScaleFactor(0.6)
-            Text(label).font(.caption).foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 0) {
+            Text(value)
+                .font(.system(size: 30, weight: .heavy, design: .rounded).monospacedDigit())
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+            Text(label).font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.75))
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 10)
-        .background(Color.pink.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Número de puesto (oro, plata y bronce para los tres primeros)
+struct RankBadge: View {
+    let rank: Int
+
+    var body: some View {
+        let color: Color = rank == 1 ? .yellow : rank == 2 ? Color(white: 0.7) : rank == 3 ? .orange : .clear
+        Text("\(rank)")
+            .font(.subheadline.weight(.bold).monospacedDigit())
+            .foregroundStyle(rank <= 3 ? Color.black.opacity(0.75) : Color.secondary)
+            .frame(width: 28, height: 28)
+            .background(Circle().fill(color.opacity(rank <= 3 ? 0.9 : 0)))
     }
 }

@@ -106,24 +106,31 @@ struct RootView: View {
 
 struct TopTabBar: View {
     @Environment(Router.self) private var router
+    @Namespace private var indicator
 
     var body: some View {
         HStack(spacing: 0) {
             ForEach(AppTab.allCases) { tab in
                 let selected = router.tab == tab
                 Button {
-                    router.tab = tab
+                    withAnimation(.spring(duration: 0.35, bounce: 0.25)) { router.tab = tab }
                 } label: {
-                    VStack(spacing: 8) {
+                    VStack(spacing: 7) {
                         Image(systemName: tab.icon)
-                            .font(.system(size: 19, weight: .semibold))
+                            .font(.system(size: 19, weight: selected ? .bold : .medium))
+                            .foregroundStyle(selected ? Color.pink : Color.secondary)
+                            .scaleEffect(selected ? 1.1 : 1)
                             .frame(height: 24)
-                        Capsule()
-                            .fill(selected ? Color.pink : Color.clear)
-                            .frame(height: 3)
-                            .padding(.horizontal, 6)
+                        ZStack {
+                            Capsule().fill(Color.clear).frame(height: 3)
+                            if selected {
+                                Capsule()
+                                    .fill(Color.pink)
+                                    .frame(width: 22, height: 3)
+                                    .matchedGeometryEffect(id: "indicador", in: indicator)
+                            }
+                        }
                     }
-                    .foregroundStyle(selected ? Color.primary : Color.secondary)
                     .frame(maxWidth: .infinity)
                     .contentShape(Rectangle())
                 }
@@ -134,5 +141,6 @@ struct TopTabBar: View {
         .padding(.top, 8)
         .background(.bar)
         .overlay(alignment: .bottom) { Divider() }
+        .sensoryFeedback(.selection, trigger: router.tab)
     }
 }

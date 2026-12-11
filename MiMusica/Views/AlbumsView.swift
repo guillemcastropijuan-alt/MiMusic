@@ -63,20 +63,23 @@ struct AlbumGrid: View {
     @Environment(LibraryStore.self) private var library
 
     var body: some View {
-        LazyVGrid(columns: columns, spacing: 14) {
+        LazyVGrid(columns: columns, spacing: 18) {
             if !singles.isEmpty {
                 NavigationLink {
                     SongListView(title: library.singlesName, songs: singles)
                 } label: {
-                    VStack(alignment: .leading, spacing: 3) {
-                        ArtworkView(song: singles.first(where: \.hasArtwork) ?? singles.first, cornerRadius: 8)
-                            .overlay(alignment: .bottomLeading) {
-                                Image(systemName: "music.note.list")
-                                    .font(.caption.weight(.bold))
-                                    .padding(6)
-                                    .background(.ultraThinMaterial, in: Circle())
-                                    .padding(6)
+                    VStack(alignment: .leading, spacing: 4) {
+                        ZStack {
+                            LinearGradient(colors: [.pink, .orange], startPoint: .topLeading, endPoint: .bottomTrailing)
+                            VStack(spacing: 4) {
+                                Image(systemName: "music.note.list").font(.title.weight(.bold))
+                                Text(library.singlesName).font(.caption.weight(.heavy))
                             }
+                            .foregroundStyle(.white)
+                        }
+                        .aspectRatio(1, contentMode: .fit)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .shadow(color: .black.opacity(0.15), radius: 6, y: 3)
                         Text(library.singlesName).font(.footnote.weight(.semibold)).lineLimit(1)
                         Text("\(singles.count) canciones").font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                     }
@@ -99,8 +102,9 @@ struct AlbumCell: View {
     let album: Album
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            ArtworkView(song: album.coverSong, cornerRadius: 8)
+        VStack(alignment: .leading, spacing: 4) {
+            ArtworkView(song: album.coverSong, cornerRadius: 10)
+                .shadow(color: .black.opacity(0.15), radius: 6, y: 3)
             Text(album.name).font(.footnote.weight(.semibold)).lineLimit(1)
             Text(album.artist).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
         }
@@ -116,30 +120,57 @@ struct AlbumDetailView: View {
 
     var body: some View {
         if let album = library.album(withID: albumID) {
+            let totalMinutes = Int(album.songs.reduce(0) { $0 + $1.duration } / 60)
+            let genre = album.songs.compactMap(\.genre).first
             List {
-                VStack(spacing: 10) {
-                    ArtworkView(song: album.coverSong, size: 220, cornerRadius: 12)
-                        .shadow(color: .black.opacity(0.2), radius: 12, y: 6)
-                    Text(album.name).font(.title2.bold()).multilineTextAlignment(.center)
-                    Text(album.artist).font(.title3).foregroundStyle(.tint)
-                    if let year = album.year {
-                        Text("\(String(year)) · \(album.songs.count) canciones")
-                            .font(.subheadline).foregroundStyle(.secondary)
-                    }
-                    PlayShuffleButtons(songs: album.songs, name: album.name).padding(.top, 6)
+                // Cabecera con la carátula difuminada de fondo
+                VStack(spacing: 8) {
+                    ArtworkView(song: album.coverSong, size: 230, cornerRadius: 14)
+                        .shadow(color: .black.opacity(0.35), radius: 22, y: 12)
+                        .padding(.top, 20)
+                        .padding(.bottom, 8)
+                    Text(album.name)
+                        .font(.title2.bold())
+                        .multilineTextAlignment(.center)
+                    Text(album.artist)
+                        .font(.title3.weight(.medium))
+                        .foregroundStyle(.tint)
+                    Text([album.year.map { String($0) }, genre,
+                          "\(album.songs.count) canciones", "\(totalMinutes) min"]
+                        .compactMap { $0 }.joined(separator: " · "))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    PlayShuffleButtons(songs: album.songs, name: album.name)
+                        .padding(.top, 10)
+                        .padding(.bottom, 8)
                 }
+                .padding(.horizontal, 20)
                 .frame(maxWidth: .infinity)
+                .background(alignment: .top) {
+                    ArtworkBackdrop(song: album.coverSong)
+                        .frame(height: 340)
+                        .opacity(0.7)
+                }
+                .listRowInsets(EdgeInsets())
                 .listRowSeparator(.hidden)
 
                 ForEach(Array(album.songs.enumerated()), id: \.element.id) { index, song in
                     Button { player.play(album.songs, startAt: index, from: album.name) } label: {
                         HStack(spacing: 12) {
-                            Text(song.trackNumber.map { "\($0)" } ?? "–")
-                                .foregroundStyle(.secondary)
-                                .frame(width: 24)
+                            Group {
+                                if player.current?.id == song.id {
+                                    PlayingIndicator(isPlaying: player.isPlaying).foregroundStyle(.tint)
+                                } else {
+                                    Text(song.trackNumber.map { "\($0)" } ?? "–")
+                                        .font(.subheadline.monospacedDigit())
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                            .frame(width: 26)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(song.title)
                                     .lineLimit(1)
+                                    .fontWeight(player.current?.id == song.id ? .semibold : .regular)
                                     .foregroundStyle(player.current?.id == song.id ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
                                 if song.artist != album.artist {
                                     Text(song.artist).font(.caption).foregroundStyle(.secondary).lineLimit(1)
@@ -150,6 +181,7 @@ struct AlbumDetailView: View {
                                 .font(.subheadline.monospacedDigit())
                                 .foregroundStyle(.secondary)
                         }
+                        .padding(.vertical, 4)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)

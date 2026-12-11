@@ -7,8 +7,12 @@ struct MiniPlayerView: View {
 
     var body: some View {
         if let song = player.current {
+            let tint = ArtworkColors.shared.color(for: song)
+            let progress = player.duration > 0 ? min(1, player.currentTime / player.duration) : 0
+
             HStack(spacing: 12) {
-                ArtworkView(song: song, size: 42, cornerRadius: 6)
+                ArtworkView(song: song, size: 44, cornerRadius: 8)
+                    .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(song.title).font(.subheadline.weight(.semibold)).lineLimit(1)
                     Text(song.artist).font(.caption).foregroundStyle(.secondary).lineLimit(1)
@@ -17,20 +21,39 @@ struct MiniPlayerView: View {
                 Button { player.togglePlayPause() } label: {
                     Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
                         .font(.title2)
-                        .frame(width: 40, height: 40)
+                        .contentTransition(.symbolEffect(.replace))
+                        .frame(width: 42, height: 42)
                 }
                 Button { player.next() } label: {
                     Image(systemName: "forward.fill")
                         .font(.title3)
-                        .frame(width: 36, height: 40)
+                        .frame(width: 36, height: 42)
                 }
             }
             .buttonStyle(.plain)
-            .padding(.horizontal, 12)
+            .padding(.leading, 8)
+            .padding(.trailing, 10)
             .padding(.vertical, 8)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .shadow(color: .black.opacity(0.12), radius: 8, y: 2)
-            .padding(.horizontal, 8)
+            .background {
+                ZStack {
+                    Rectangle().fill(.regularMaterial)
+                    tint.opacity(0.28)
+                }
+            }
+            .overlay(alignment: .bottom) {
+                // Progreso de la canción
+                GeometryReader { geo in
+                    Capsule()
+                        .fill(Color.primary.opacity(0.7))
+                        .frame(width: geo.size.width * progress, height: 2)
+                }
+                .frame(height: 2)
+                .padding(.horizontal, 14)
+                .padding(.bottom, 3)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .shadow(color: .black.opacity(0.18), radius: 12, y: 4)
+            .padding(.horizontal, 10)
             .padding(.bottom, 6)
             .contentShape(Rectangle())
             .onTapGesture { router.tab = .nowPlaying }
@@ -38,13 +61,11 @@ struct MiniPlayerView: View {
     }
 }
 
-/// Pestaña Reproduciendo. Toca la carátula para ver la letra (y vuelve tocando el botón de letra).
+/// Pestaña Reproduciendo. Toca la carátula para ver la letra (y el botón de letra para volver).
 struct NowPlayingView: View {
     @Environment(PlayerManager.self) private var player
     @Environment(LibraryStore.self) private var library
     @Environment(Router.self) private var router
-    @State private var scrubValue: Double = 0
-    @State private var isScrubbing = false
     @State private var showAddToPlaylist = false
     @State private var showSleepTimer = false
     @AppStorage("showLyrics") private var showLyrics = false
@@ -65,142 +86,232 @@ struct NowPlayingView: View {
     }
 
     private func toggleLyrics() {
-        withAnimation(.easeInOut(duration: 0.25)) { showLyrics.toggle() }
+        withAnimation(.spring(duration: 0.4)) { showLyrics.toggle() }
     }
 
     @ViewBuilder
     private func playerBody(_ song: Song) -> some View {
-        let time = player.currentTime
-        let total = max(player.duration, 1)
-        let shown = isScrubbing ? scrubValue : min(time, total)
+        let tint = ArtworkColors.shared.color(for: song)
         let isFavorite = library.isFavorite(song)
 
-        VStack(spacing: 18) {
+        VStack(spacing: 0) {
+            // De dónde viene la música
+            VStack(spacing: 1) {
+                Text("REPRODUCIENDO DESDE")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.6))
+                Text(player.activeQueueName)
+                    .font(.footnote.weight(.semibold))
+                    .lineLimit(1)
+            }
+            .padding(.top, 10)
+            .onTapGesture { router.tab = .queue }
+
             // Carátula o letra
             Group {
                 if showLyrics {
                     LyricsPanel(song: song, onTapBackground: toggleLyrics)
+                        .padding(.top, 12)
+                        .transition(.opacity)
                 } else {
-                    VStack {
-                        Spacer(minLength: 0)
-                        ArtworkView(song: song, cornerRadius: 14)
-                            .frame(maxWidth: 360)
-                            .shadow(color: .black.opacity(0.3), radius: 24, y: 12)
-                            .scaleEffect(player.isPlaying ? 1 : 0.9)
-                            .animation(.spring(duration: 0.45), value: player.isPlaying)
+                    GeometryReader { geo in
+                        let side = min(geo.size.width, geo.size.height)
+                        ArtworkView(song: song, size: side, cornerRadius: 16)
+                            .shadow(color: .black.opacity(0.45), radius: 30, y: 16)
+                            .scaleEffect(player.isPlaying ? 1 : 0.86)
+                            .animation(.spring(duration: 0.5, bounce: 0.3), value: player.isPlaying)
+                            .frame(width: geo.size.width, height: geo.size.height)
                             .onTapGesture { toggleLyrics() }
-                        Spacer(minLength: 0)
                     }
+                    .padding(.vertical, 22)
+                    .transition(.opacity)
                 }
             }
             .frame(maxHeight: .infinity)
 
-            // Título
-            VStack(spacing: 4) {
-                Text(song.title).font(.title2.bold()).lineLimit(1)
-                Text(song.artist).font(.body).foregroundStyle(.secondary).lineLimit(1)
-                Text(song.album).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
-            }
-            .multilineTextAlignment(.center)
-
-            // Acciones (como Musicolet)
-            HStack(spacing: 22) {
+            // Título y favorita
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(song.title)
+                        .font(.title2.bold())
+                        .lineLimit(1)
+                    Text(song.artist)
+                        .font(.title3)
+                        .foregroundStyle(.white.opacity(0.7))
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
                 Button { library.toggleFavorite(song) } label: {
                     Image(systemName: isFavorite ? "heart.fill" : "heart")
-                        .foregroundStyle(isFavorite ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+                        .font(.title2)
+                        .foregroundStyle(isFavorite ? Color.pink : Color.white.opacity(0.85))
+                        .contentTransition(.symbolEffect(.replace))
+                        .frame(width: 44, height: 44)
+                        .background(Circle().fill(Color.white.opacity(0.12)))
                 }
-                Button { toggleLyrics() } label: {
-                    Image(systemName: showLyrics ? "quote.bubble.fill" : "quote.bubble")
-                        .foregroundStyle(showLyrics ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
-                }
-                Button { showAddToPlaylist = true } label: {
-                    Image(systemName: "text.badge.plus")
-                }
-                Button { router.tab = .queue } label: {
-                    Image(systemName: "list.bullet")
-                }
-                Button { showSleepTimer = true } label: {
-                    Image(systemName: player.sleepTimerActive ? "moon.zzz.fill" : "moon.zzz")
-                        .foregroundStyle(player.sleepTimerActive ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
-                }
-                Spacer()
-                Button { player.cycleRepeat() } label: {
-                    Image(systemName: player.repeatMode == .one ? "repeat.1" : "repeat")
-                        .foregroundStyle(player.repeatMode == .off ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tint))
-                }
-                Button { player.toggleShuffle() } label: {
-                    Image(systemName: "shuffle")
-                        .foregroundStyle(player.isShuffled ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                }
+                .buttonStyle(.plain)
+                .sensoryFeedback(.impact(weight: .light), trigger: isFavorite)
             }
-            .font(.title3)
-            .buttonStyle(.plain)
 
             // Barra de tiempo
-            VStack(spacing: 4) {
-                Slider(value: Binding(get: { shown }, set: { scrubValue = $0 }),
-                       in: 0...total,
-                       onEditingChanged: { editing in
-                           if editing {
-                               scrubValue = time
-                               isScrubbing = true
-                           } else {
-                               player.seek(to: scrubValue)
-                               isScrubbing = false
-                           }
-                       })
-                HStack {
-                    Text(shown.mmss)
-                    Spacer()
-                    Text(total.mmss)
-                }
-                .font(.caption.monospacedDigit())
-                .foregroundStyle(.secondary)
-            }
+            ScrubBar(time: player.currentTime, total: player.duration) { player.seek(to: $0) }
+                .padding(.top, 18)
 
-            // Controles
+            // Controles principales
             HStack {
-                RoutePicker().frame(width: 36, height: 36)
                 Spacer()
                 Button { player.previous() } label: {
-                    Image(systemName: "backward.end.fill").font(.largeTitle)
+                    Image(systemName: "backward.fill")
+                        .font(.system(size: 30))
+                        .frame(width: 64, height: 64)
                 }
                 Spacer()
                 Button { player.togglePlayPause() } label: {
                     Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-                        .font(.system(size: 52))
-                        .frame(width: 70, height: 70)
+                        .font(.system(size: 34, weight: .semibold))
+                        .foregroundStyle(tint)
+                        .contentTransition(.symbolEffect(.replace))
+                        .frame(width: 78, height: 78)
+                        .background(Circle().fill(Color.white))
+                        .shadow(color: .black.opacity(0.25), radius: 10, y: 4)
                 }
                 Spacer()
                 Button { player.next() } label: {
-                    Image(systemName: "forward.end.fill").font(.largeTitle)
+                    Image(systemName: "forward.fill")
+                        .font(.system(size: 30))
+                        .frame(width: 64, height: 64)
                 }
                 Spacer()
-                Color.clear.frame(width: 36, height: 36)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressableStyle())
+            .padding(.top, 6)
+
+            // Acciones secundarias
+            HStack {
+                actionButton(player.isShuffled ? "shuffle.circle.fill" : "shuffle", active: player.isShuffled) {
+                    player.toggleShuffle()
+                }
+                Spacer()
+                actionButton(player.repeatMode == .one ? "repeat.1.circle.fill"
+                             : player.repeatMode == .all ? "repeat.circle.fill" : "repeat",
+                             active: player.repeatMode != .off) {
+                    player.cycleRepeat()
+                }
+                Spacer()
+                actionButton(showLyrics ? "quote.bubble.fill" : "quote.bubble", active: showLyrics) {
+                    toggleLyrics()
+                }
+                Spacer()
+                RoutePicker().frame(width: 34, height: 34)
+                Spacer()
+                actionButton(player.sleepTimerActive ? "moon.zzz.fill" : "moon.zzz", active: player.sleepTimerActive) {
+                    showSleepTimer = true
+                }
+                Spacer()
+                actionButton("text.badge.plus", active: false) { showAddToPlaylist = true }
+                Spacer()
+                actionButton("list.bullet", active: false) { router.tab = .queue }
+            }
+            .padding(.top, 10)
+            .padding(.bottom, 6)
         }
+        .foregroundStyle(.white)
         .padding(.horizontal, 24)
-        .padding(.top, 16)
-        .padding(.bottom, 12)
+        .padding(.bottom, 8)
         .background {
             ZStack {
+                LinearGradient(colors: [tint, tint.opacity(0.75), .black],
+                               startPoint: .top, endPoint: .bottom)
                 if let image = ArtworkCache.shared.image(for: song) {
                     Image(uiImage: image)
                         .resizable()
                         .scaledToFill()
-                        .blur(radius: 60)
-                        .opacity(0.7)
+                        .blur(radius: 80)
+                        .opacity(0.35)
                 }
-                Rectangle().fill(.ultraThinMaterial)
+                Color.black.opacity(0.15)
             }
             .ignoresSafeArea()
+            .animation(.easeInOut(duration: 0.6), value: song.id)
         }
+        .environment(\.colorScheme, .dark)
+        .tint(.white)
         .sheet(isPresented: $showAddToPlaylist) {
             AddToPlaylistSheet(songIDs: [song.id])
+                .tint(.pink)
         }
         .sheet(isPresented: $showSleepTimer) {
             SleepTimerSheet()
+                .tint(.pink)
         }
+    }
+
+    private func actionButton(_ icon: String, active: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.title3)
+                .foregroundStyle(active ? Color.white : Color.white.opacity(0.6))
+                .contentTransition(.symbolEffect(.replace))
+                .frame(width: 34, height: 34)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Barra de tiempo que se ensancha al arrastrarla (como en Apple Music)
+struct ScrubBar: View {
+    let time: Double
+    let total: Double
+    let onSeek: (Double) -> Void
+    @State private var dragging = false
+    @State private var dragValue: Double = 0
+
+    var body: some View {
+        let safeTotal = max(total, 1)
+        let shown = dragging ? dragValue : min(time, safeTotal)
+        let fraction = CGFloat(shown / safeTotal)
+
+        VStack(spacing: 6) {
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.white.opacity(0.25))
+                    Capsule().fill(Color.white).frame(width: max(0, geo.size.width * fraction))
+                }
+                .frame(height: dragging ? 10 : 5)
+                .frame(maxHeight: .infinity)
+                .contentShape(Rectangle())
+                .gesture(
+                    DragGesture(minimumDistance: 0)
+                        .onChanged { value in
+                            if !dragging { dragging = true }
+                            let x = min(max(0, value.location.x), geo.size.width)
+                            dragValue = Double(x / max(geo.size.width, 1)) * safeTotal
+                        }
+                        .onEnded { _ in
+                            onSeek(dragValue)
+                            dragging = false
+                        }
+                )
+            }
+            .frame(height: 22)
+            .animation(.spring(duration: 0.25), value: dragging)
+
+            HStack {
+                Text(shown.mmss)
+                Spacer()
+                Text("-" + max(0, safeTotal - shown).mmss)
+            }
+            .font(.caption.monospacedDigit().weight(.medium))
+            .foregroundStyle(Color.white.opacity(dragging ? 0.95 : 0.6))
+        }
+    }
+}
+
+/// Botón que se encoge un poco al pulsarlo
+struct PressableStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.88 : 1)
+            .animation(.spring(duration: 0.2), value: configuration.isPressed)
     }
 }

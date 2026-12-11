@@ -12,46 +12,46 @@ struct ListsView: View {
         List {
             Section {
                 NavigationLink { SongsView() } label: {
-                    ListRow(title: "Todas las canciones", icon: "music.note.list")
+                    ListRow(title: "Todas las canciones", icon: "music.note.list", color: .pink)
                 }
                 NavigationLink {
                     SongListView(title: "Favoritas", songs: library.favoriteSongs,
                                  emptyText: "Toca el ❤️ en el reproductor para añadir canciones aquí.")
                 } label: {
-                    ListRow(title: "Favoritas", icon: "heart.fill")
+                    ListRow(title: "Favoritas", icon: "heart.fill", color: .red)
                 }
                 NavigationLink {
                     SongListView(title: "Agregadas recientemente", songs: library.recentlyAdded)
                 } label: {
-                    ListRow(title: "Agregadas recientemente", icon: "clock.badge.plus")
+                    ListRow(title: "Agregadas recientemente", icon: "plus.circle.fill", color: .blue)
                 }
                 NavigationLink {
                     SongListView(title: "Reproducidas recientemente",
                                  songs: library.songs(withIDs: stats.recentlyPlayedIDs()),
                                  emptyText: "Aún no has escuchado nada.")
                 } label: {
-                    ListRow(title: "Reproducidas recientemente", icon: "clock.arrow.circlepath")
+                    ListRow(title: "Reproducidas recientemente", icon: "clock.arrow.circlepath", color: .orange)
                 }
                 NavigationLink { StatsView() } label: {
-                    ListRow(title: "Más reproducidas", icon: "flame.fill")
+                    ListRow(title: "Más reproducidas", icon: "flame.fill", color: .purple)
                 }
                 NavigationLink {
                     let played = stats.playedIDs()
                     SongListView(title: "No reproducidas",
                                  songs: library.songs.filter { !played.contains($0.id) })
                 } label: {
-                    ListRow(title: "No reproducidas", icon: "nosign")
+                    ListRow(title: "No reproducidas", icon: "nosign", color: .gray)
                 }
                 if library.hideSingles {
                     NavigationLink {
                         SongListView(title: library.singlesName, songs: library.singles,
                                      emptyText: "No hay canciones con el álbum «\(library.singlesName)».")
                     } label: {
-                        ListRow(title: library.singlesName, icon: "music.note")
+                        ListRow(title: library.singlesName, icon: "music.note", color: .teal)
                     }
                 }
                 NavigationLink { GroupListView(kind: .year) } label: {
-                    ListRow(title: "Por año", icon: "calendar")
+                    ListRow(title: "Por año", icon: "calendar", color: .green)
                 }
             }
 
@@ -61,11 +61,10 @@ struct ListsView: View {
                         SmartListDetailView(listID: list.id)
                     } label: {
                         HStack(spacing: 14) {
-                            Image(systemName: "wand.and.stars")
-                                .font(.title3)
-                                .frame(width: 30)
-                            Text(list.name).font(.title3)
+                            IconTile(systemName: "wand.and.stars", color: .indigo, size: 34)
+                            Text(list.name).font(.body.weight(.medium))
                         }
+                        .padding(.vertical, 3)
                     }
                 }
                 .onDelete { library.deleteSmartLists(at: $0) }
@@ -83,11 +82,11 @@ struct ListsView: View {
                         PlaylistDetailView(playlistID: playlist.id)
                     } label: {
                         HStack(spacing: 14) {
-                            Image(systemName: "list.bullet")
-                                .font(.title3)
-                                .frame(width: 30)
+                            let playlistSongs = library.songs(in: playlist)
+                            ArtworkView(song: playlistSongs.first(where: \.hasArtwork) ?? playlistSongs.first,
+                                        size: 48, cornerRadius: 8)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(playlist.name).font(.title3)
+                                Text(playlist.name).font(.body.weight(.medium))
                                 Text("\(library.songs(in: playlist).count) canciones")
                                     .font(.caption).foregroundStyle(.secondary)
                             }
@@ -103,7 +102,7 @@ struct ListsView: View {
                 Text("Tus listas de reproducción").foregroundStyle(.tint)
             }
         }
-        .listStyle(.plain)
+        .listStyle(.insetGrouped)
         .navigationTitle("Listas")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $newSmartList) { list in
@@ -120,15 +119,14 @@ struct ListsView: View {
 private struct ListRow: View {
     let title: String
     let icon: String
+    let color: Color
 
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: icon)
-                .font(.title3)
-                .frame(width: 30)
-            Text(title).font(.title3)
+            IconTile(systemName: icon, color: color, size: 34)
+            Text(title).font(.body.weight(.medium))
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 3)
     }
 }
 

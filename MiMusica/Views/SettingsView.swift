@@ -17,7 +17,7 @@ struct SettingsView: View {
             Section {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Text("Fundido entre canciones")
+                        SettingLabel(title: "Fundido entre canciones", icon: "arrow.triangle.merge", color: .pink)
                         Spacer()
                         Text(fade == 0 ? "Desactivado" : "\(Int(fade)) s")
                             .foregroundStyle(.secondary)
@@ -26,14 +26,21 @@ struct SettingsView: View {
                     Slider(value: Binding(get: { fade }, set: { player.setCrossfade($0) }),
                            in: 0...12, step: 1)
                 }
-                Toggle("Sin cortes entre canciones", isOn: Binding(
+                Toggle(isOn: Binding(
                     get: { player.gapless },
                     set: { player.setGapless($0) }
-                ))
+                )) {
+                    SettingLabel(title: "Sin cortes entre canciones", icon: "waveform", color: .blue)
+                }
                 NavigationLink {
                     EqualizerView()
                 } label: {
-                    LabeledContent("Ecualizador", value: player.eqSettings.enabled ? player.eqSettings.preset : "Desactivado")
+                    HStack {
+                        SettingLabel(title: "Ecualizador", icon: "slider.vertical.3", color: .purple)
+                        Spacer()
+                        Text(player.eqSettings.enabled ? player.eqSettings.preset : "Desactivado")
+                            .foregroundStyle(.secondary)
+                    }
                 }
             } header: {
                 Text("Reproducción")
@@ -42,10 +49,12 @@ struct SettingsView: View {
             }
 
             Section {
-                Toggle("Igualar volumen", isOn: Binding(
+                Toggle(isOn: Binding(
                     get: { player.normalizeVolume },
                     set: { player.setNormalizeVolume($0) }
-                ))
+                )) {
+                    SettingLabel(title: "Igualar volumen", icon: "speaker.wave.2.fill", color: .orange)
+                }
                 if player.normalizeVolume {
                     Button {
                         Task { await analyzeLibrary() }
@@ -69,10 +78,12 @@ struct SettingsView: View {
             }
 
             Section {
-                Toggle("Separar los singles de Álbumes", isOn: Binding(
+                Toggle(isOn: Binding(
                     get: { library.hideSingles },
                     set: { library.setHideSingles($0) }
-                ))
+                )) {
+                    SettingLabel(title: "Separar los singles de Álbumes", icon: "square.stack.fill", color: .teal)
+                }
                 if library.hideSingles {
                     LabeledContent("Nombre del álbum") {
                         TextField("Singles", text: $singlesDraft)
@@ -93,7 +104,11 @@ struct SettingsView: View {
                 NavigationLink {
                     ArtistExceptionsView()
                 } label: {
-                    LabeledContent("Nombres que no se separan", value: "\(library.artistExceptions.count)")
+                    HStack {
+                        SettingLabel(title: "Nombres que no se separan", icon: "person.2.fill", color: .indigo)
+                        Spacer()
+                        Text("\(library.artistExceptions.count)").foregroundStyle(.secondary)
+                    }
                 }
             } header: {
                 Text("Artistas")
@@ -197,5 +212,19 @@ struct ArtistExceptionsView: View {
             library.setArtistExceptions(list)
         }
         newName = ""
+    }
+}
+
+/// Etiqueta de ajuste con icono de color
+struct SettingLabel: View {
+    let title: String
+    let icon: String
+    let color: Color
+
+    var body: some View {
+        HStack(spacing: 12) {
+            IconTile(systemName: icon, color: color, size: 29)
+            Text(title)
+        }
     }
 }

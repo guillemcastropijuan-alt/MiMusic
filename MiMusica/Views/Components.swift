@@ -29,19 +29,35 @@ struct ArtworkView: View {
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5)
+            }
     }
 }
 
 struct SongRow: View {
     let song: Song
+    var showArtwork = true
     @Environment(PlayerManager.self) private var player
 
     var body: some View {
         let isCurrent = player.current?.id == song.id
         HStack(spacing: 12) {
-            ArtworkView(song: song, size: 48, cornerRadius: 6)
-            VStack(alignment: .leading, spacing: 2) {
+            if showArtwork {
+                ArtworkView(song: song, size: 48, cornerRadius: 8)
+                    .overlay {
+                        if isCurrent {
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .fill(.black.opacity(0.45))
+                            PlayingIndicator(isPlaying: player.isPlaying)
+                                .foregroundStyle(.white)
+                        }
+                    }
+            }
+            VStack(alignment: .leading, spacing: 3) {
                 Text(song.title)
+                    .font(.body.weight(isCurrent ? .semibold : .regular))
                     .lineLimit(1)
                     .foregroundStyle(isCurrent ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
                 Text("\(song.artist) · \(song.album)")
@@ -50,12 +66,46 @@ struct SongRow: View {
                     .lineLimit(1)
             }
             Spacer(minLength: 0)
-            if isCurrent {
-                Image(systemName: player.isPlaying ? "speaker.wave.2.fill" : "speaker.fill")
-                    .foregroundStyle(.tint)
+            if isCurrent && !showArtwork {
+                PlayingIndicator(isPlaying: player.isPlaying).foregroundStyle(.tint)
+            } else {
+                Text(song.duration.mmss)
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.tertiary)
             }
         }
+        .padding(.vertical, 2)
         .contentShape(Rectangle())
+    }
+}
+
+/// Ondas animadas de "sonando ahora"
+struct PlayingIndicator: View {
+    let isPlaying: Bool
+
+    var body: some View {
+        Image(systemName: "waveform")
+            .font(.system(size: 16, weight: .bold))
+            .symbolEffect(.variableColor.iterative.dimInactiveLayers, isActive: isPlaying)
+    }
+}
+
+/// Botones con forma de píldora (Reproducir / Aleatorio)
+struct PillButtonStyle: ButtonStyle {
+    var filled: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.headline)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity)
+            .foregroundStyle(filled ? AnyShapeStyle(.white) : AnyShapeStyle(.tint))
+            .background(
+                Capsule().fill(filled ? AnyShapeStyle(.tint) : AnyShapeStyle(Color.pink.opacity(0.15)))
+            )
+            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+            .opacity(configuration.isPressed ? 0.85 : 1)
+            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
     }
 }
 
@@ -68,11 +118,13 @@ struct PlayShuffleButtons: View {
     var body: some View {
         HStack(spacing: 10) {
             Button { player.playInOrder(songs, from: name) } label: {
-                Label("Reproducir", systemImage: "play.fill").frame(maxWidth: .infinity)
+                Label("Reproducir", systemImage: "play.fill")
             }
+            .buttonStyle(PillButtonStyle(filled: true))
             Button { player.shufflePlay(songs, from: name) } label: {
-                Label("Aleatorio", systemImage: "shuffle").frame(maxWidth: .infinity)
+                Label("Aleatorio", systemImage: "shuffle")
             }
+            .buttonStyle(PillButtonStyle(filled: false))
             Menu {
                 Button { player.playInNewQueue(songs, from: name) } label: {
                     Label("Reproducir en una cola nueva", systemImage: "plus.square.on.square")
@@ -81,12 +133,50 @@ struct PlayShuffleButtons: View {
                     Label("Aleatorio en una cola nueva", systemImage: "shuffle")
                 }
             } label: {
-                Image(systemName: "ellipsis").frame(height: 20)
+                Image(systemName: "ellipsis")
+                    .font(.headline)
+                    .frame(width: 46, height: 46)
+                    .background(Circle().fill(Color.pink.opacity(0.15)))
             }
         }
-        .buttonStyle(.bordered)
-        .controlSize(.large)
         .disabled(songs.isEmpty)
+        .opacity(songs.isEmpty ? 0.5 : 1)
+    }
+}
+
+/// Icono en un cuadrado de color (como en Ajustes del iPhone)
+struct IconTile: View {
+    let systemName: String
+    let color: Color
+    var size: CGFloat = 30
+
+    var body: some View {
+        Image(systemName: systemName)
+            .font(.system(size: size * 0.5, weight: .semibold))
+            .foregroundStyle(.white)
+            .frame(width: size, height: size)
+            .background(RoundedRectangle(cornerRadius: size * 0.24, style: .continuous).fill(color.gradient))
+    }
+}
+
+/// Fondo con la carátula difuminada (cabeceras de álbum y artista)
+struct ArtworkBackdrop: View {
+    let song: Song?
+
+    var body: some View {
+        ZStack {
+            ArtworkColors.shared.color(for: song)
+            if let song, let image = ArtworkCache.shared.image(for: song) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+                    .blur(radius: 50)
+                    .opacity(0.8)
+            }
+            LinearGradient(colors: [.clear, Color(uiColor: .systemBackground)],
+                           startPoint: .center, endPoint: .bottom)
+        }
+        .clipped()
     }
 }
 
