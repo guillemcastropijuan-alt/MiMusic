@@ -6,6 +6,9 @@ struct SettingsView: View {
     @Environment(LibraryStore.self) private var library
     @Environment(StatsStore.self) private var stats
     @State private var showImporter = false
+    @State private var singlesDraft = ""
+    @State private var analyzing = false
+    @State private var analyzedNow = 0
 
     var body: some View {
         let fade = player.crossfadeSeconds
@@ -23,10 +26,67 @@ struct SettingsView: View {
                     Slider(value: Binding(get: { fade }, set: { player.setCrossfade($0) }),
                            in: 0...12, step: 1)
                 }
+                Toggle("Sin cortes entre canciones", isOn: Binding(
+                    get: { player.gapless },
+                    set: { player.setGapless($0) }
+                ))
+                NavigationLink {
+                    EqualizerView()
+                } label: {
+                    LabeledContent("Ecualizador", value: player.eqSettings.enabled ? player.eqSettings.preset : "Desactivado")
+                }
             } header: {
                 Text("Reproducción")
             } footer: {
-                Text("Cuando una canción está acabando, va bajando de volumen mientras la siguiente empieza a sonar.")
+                Text("Fundido: cuando una canción está acabando, baja de volumen mientras empieza la siguiente. «Sin cortes» enlaza las canciones sin silencio (álbumes en directo, mezclas); solo funciona con el fundido desactivado.")
+            }
+
+            Section {
+                Toggle("Igualar volumen", isOn: Binding(
+                    get: { player.normalizeVolume },
+                    set: { player.setNormalizeVolume($0) }
+                ))
+                if player.normalizeVolume {
+                    Button {
+                        Task { await analyzeLibrary() }
+                    } label: {
+                        if analyzing {
+                            HStack {
+                                Text("Midiendo… \(analyzedNow) de \(library.songs.count)")
+                                Spacer()
+                                ProgressView()
+                            }
+                        } else {
+                            Text("Medir ya toda la biblioteca")
+                        }
+                    }
+                    .disabled(analyzing)
+                }
+            } header: {
+                Text("Volumen")
+            } footer: {
+                Text("Cada canción se mide una vez y se sube o baja para que todas suenen parecido. Si no mides la biblioteca entera, se va midiendo sola mientras escuchas.")
+            }
+
+            Section {
+                Toggle("Separar los singles de Álbumes", isOn: Binding(
+                    get: { library.hideSingles },
+                    set: { library.setHideSingles($0) }
+                ))
+                if library.hideSingles {
+                    LabeledContent("Nombre del álbum") {
+                        TextField("Singles", text: $singlesDraft)
+                            .multilineTextAlignment(.trailing)
+                            .autocorrectionDisabled()
+                            .submitLabel(.done)
+                            .onSubmit { library.setSinglesName(singlesDraft) }
+                            .onAppear { singlesDraft = library.singlesName }
+                    }
+                }
+            } header: {
+                Text("Singles")
+            } footer: {
+                Text("Las canciones cuyo álbum se llama así no salen en Álbumes: tienen su propio apartado (primera casilla de Álbumes y en Listas).")
             }
 
             Section {
@@ -74,6 +134,16 @@ struct SettingsView: View {
                 Task { await library.importFiles(urls) }
             }
         }
+    }
+
+    private func analyzeLibrary() async {
+        analyzing = true
+        analyzedNow = 0
+        for song in library.songs {
+            await LoudnessStore.shared.analyze(songID: song.id, url: song.url)
+            analyzedNow += 1
+        }
+        analyzing = false
     }
 }
 

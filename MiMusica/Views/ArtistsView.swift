@@ -86,10 +86,10 @@ struct ArtistDetailView: View {
                 }
 
                 Section("Canciones") {
-                    PlayShuffleButtons(songs: artist.songs)
+                    PlayShuffleButtons(songs: artist.songs, name: artist.name)
                         .listRowSeparator(.hidden)
                     ForEach(Array(artist.songs.enumerated()), id: \.element.id) { index, song in
-                        Button { player.play(artist.songs, startAt: index) } label: {
+                        Button { player.play(artist.songs, startAt: index, from: artist.name) } label: {
                             SongRow(song: song)
                         }
                         .buttonStyle(.plain)

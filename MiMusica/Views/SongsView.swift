@@ -14,11 +14,11 @@ struct SongsView: View {
 
         List {
             if !songs.isEmpty && searchText.isEmpty {
-                PlayShuffleButtons(songs: songs)
+                PlayShuffleButtons(songs: songs, name: "Todas las canciones")
                     .listRowSeparator(.hidden)
             }
             ForEach(Array(songs.enumerated()), id: \.element.id) { index, song in
-                Button { player.play(songs, startAt: index) } label: {
+                Button { player.play(songs, startAt: index, from: "Todas las canciones") } label: {
                     SongRow(song: song)
                 }
                 .buttonStyle(.plain)

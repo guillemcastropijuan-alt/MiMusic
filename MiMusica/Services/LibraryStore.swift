@@ -10,6 +10,12 @@ final class LibraryStore {
     private(set) var favorites: Set<String> = []
     /// Nombres de artista que no se separan (Tyler, The Creator…)
     private(set) var artistExceptions: [String] = []
+    /// Canciones sueltas agrupadas con el álbum "Singles": se apartan de Álbumes
+    private(set) var hideSingles = true
+    private(set) var singlesName = "Singles"
+    /// Correcciones de etiquetas hechas en la app (por canción)
+    private(set) var tagOverrides: [String: TagOverride] = [:]
+    private(set) var smartLists: [SmartList] = []
 
     private(set) var isScanning = false
     /// Progreso del escaneo cuando hay canciones nuevas que leer
@@ -31,6 +37,10 @@ final class LibraryStore {
         favorites = Set(Self.loadJSON([String].self, from: Paths.favoritesFile) ?? [])
         artistExceptions = UserDefaults.standard.stringArray(forKey: "artistExceptions")
             ?? ArtistSplitter.defaultExceptions
+        hideSingles = UserDefaults.standard.object(forKey: "hideSingles") as? Bool ?? true
+        singlesName = UserDefaults.standard.string(forKey: "singlesName") ?? "Singles"
+        tagOverrides = Self.loadJSON([String: TagOverride].self, from: Paths.tagOverridesFile) ?? [:]
+        smartLists = Self.loadJSON([SmartList].self, from: Paths.smartListsFile) ?? []
     }
 
     // MARK: - Escaneo
@@ -76,6 +86,7 @@ final class LibraryStore {
         for file in toRead {
             ArtworkCache.shared.remove(file.relativePath)
             var song = await MetadataReader.read(file)
+            if let override = tagOverrides[song.id] { song = override.apply(to: song) }
             if let old = known[song.id] {
                 song.addedAt = old.addedAt ?? old.modified
             } else {
@@ -157,6 +168,174 @@ final class LibraryStore {
 
     var favoriteSongs: [Song] { songs.filter { favorites.contains($0.id) } }
 
+    // MARK: - Editor de etiquetas
+
+    /// Cambia campos en varias canciones. Un valor vacío vuelve a lo que pone el archivo.
+    func updateTags(_ changes: [TagField: String], for ids: [String]) async {
+        guard !changes.isEmpty else { return }
+        for id in ids {
+            var o = tagOverrides[id] ?? TagOverride()
+            for (field, raw) in changes {
+                let v = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+                o[field] = v.isEmpty ? nil : v
+            }
+            tagOverrides[id] = o.isEmpty ? nil : o
+        }
+        Self.writeJSON(tagOverrides, to: Paths.tagOverridesFile)
+
+        // Vuelve a leer esas canciones del archivo y aplica las correcciones
+        var list = songs
+        let positions = Dictionary(list.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { a, _ in a })
+        for id in ids {
+            guard let i = positions[id] else { continue }
+            let old = list[i]
+            let file = Paths.AudioFile(relativePath: id, size: old.fileSize, modified: old.modified)
+            var fresh = await MetadataReader.read(file)
+            ArtworkCache.shared.remove(id)
+            fresh.addedAt = old.addedAt
+            if let o = tagOverrides[id] { fresh = o.apply(to: fresh) }
+            list[i] = fresh
+        }
+        publish(list)
+    }
+
+    func hasTagEdits(_ song: Song) -> Bool { tagOverrides[song.id] != nil }
+
+    // MARK: - Listas inteligentes
+
+    func saveSmartList(_ list: SmartList) {
+        if let i = smartLists.firstIndex(where: { $0.id == list.id }) {
+            smartLists[i] = list
+        } else {
+            smartLists.append(list)
+        }
+        Self.writeJSON(smartLists, to: Paths.smartListsFile)
+    }
+
+    func deleteSmartLists(at offsets: IndexSet) {
+        smartLists.remove(atOffsets: offsets)
+        Self.writeJSON(smartLists, to: Paths.smartListsFile)
+    }
+
+    /// Canciones que cumplen las reglas, ordenadas y limitadas
+    func songs(for list: SmartList, playCounts: [String: Int], lastPlayed: [String: Date]) -> [Song] {
+        let now = Date()
+        let activeRules = list.rules.filter { !$0.field.needsValue || !$0.value.trimmingCharacters(in: .whitespaces).isEmpty }
+
+        func number(_ field: SmartField, _ song: Song) -> Double? {
+            switch field {
+            case .year: return song.year.map(Double.init)
+            case .plays: return Double(playCounts[song.id] ?? 0)
+            case .addedDays: return now.timeIntervalSince1970 / 86400 - (song.addedAt ?? song.modified) / 86400
+            case .playedDays: return lastPlayed[song.id].map { now.timeIntervalSince($0) / 86400 }
+            case .minutes: return song.duration / 60
+            default: return nil
+            }
+        }
+
+        func text(_ field: SmartField, _ song: Song) -> [String] {
+            switch field {
+            case .title: return [song.title]
+            case .artist: return [song.artist] + splitArtists(song.artist)
+            case .albumArtist:
+                let raw = song.albumArtist ?? song.artist
+                return [raw] + splitArtists(raw)
+            case .album: return [song.album]
+            case .genre:
+                let g = song.genre ?? ""
+                return [g] + ArtistSplitter.splitGenres(g)
+            default: return []
+            }
+        }
+
+        func matches(_ rule: SmartRule, _ song: Song) -> Bool {
+            let q = rule.value.trimmingCharacters(in: .whitespaces)
+            if rule.field == .favorite {
+                let fav = favorites.contains(song.id)
+                return rule.op == .isNot ? !fav : fav
+            }
+            if rule.field.isNumeric {
+                guard let target = Double(q.replacingOccurrences(of: ",", with: ".")) else { return true }
+                guard let n = number(rule.field, song) else {
+                    // Nunca escuchada: cuenta como "hace muchísimo"
+                    return rule.field == .playedDays && (rule.op == .greater || rule.op == .isNot)
+                }
+                switch rule.op {
+                case .greater: return n > target
+                case .less: return n < target
+                case .is: return Int(n) == Int(target)
+                case .isNot: return Int(n) != Int(target)
+                default: return true
+                }
+            }
+            let values = text(rule.field, song)
+            let same = values.contains { $0.compare(q, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame }
+            let contains = values.contains { $0.localizedStandardContains(q) }
+            switch rule.op {
+            case .contains: return contains
+            case .notContains: return !contains
+            case .is: return same
+            case .isNot: return !same
+            default: return true
+            }
+        }
+
+        var result = songs.filter { song in
+            guard !activeRules.isEmpty else { return true }
+            return list.matchAll
+                ? activeRules.allSatisfy { matches($0, song) }
+                : activeRules.contains { matches($0, song) }
+        }
+
+        switch list.sort {
+        case .plays:
+            result.sort { (playCounts[$0.id] ?? 0) > (playCounts[$1.id] ?? 0) }
+        case .lastPlayed:
+            result.sort { (lastPlayed[$0.id] ?? .distantPast) > (lastPlayed[$1.id] ?? .distantPast) }
+        case .added:
+            result.sort { ($0.addedAt ?? $0.modified) > ($1.addedAt ?? $1.modified) }
+        case .title:
+            break // ya vienen por título
+        case .artist:
+            result.sort { $0.artist.localizedStandardCompare($1.artist) == .orderedAscending }
+        case .album:
+            result = result.sortedForBrowsing()
+        case .year:
+            result.sort { ($0.year ?? 0) > ($1.year ?? 0) }
+        case .random:
+            result.shuffle()
+        }
+        if let limit = list.limit { result = Array(result.prefix(limit)) }
+        return result
+    }
+
+    // MARK: - Singles
+
+    func setHideSingles(_ value: Bool) {
+        hideSingles = value
+        UserDefaults.standard.set(value, forKey: "hideSingles")
+        cacheVersion += 1
+    }
+
+    func setSinglesName(_ name: String) {
+        let trimmed = name.trimmingCharacters(in: .whitespaces)
+        singlesName = trimmed.isEmpty ? "Singles" : trimmed
+        UserDefaults.standard.set(singlesName, forKey: "singlesName")
+        cacheVersion += 1
+    }
+
+    func isSingle(_ song: Song) -> Bool {
+        song.album.caseInsensitiveCompare(singlesName) == .orderedSame
+    }
+
+    var singles: [Song] { songs.filter { isSingle($0) } }
+
+    /// Quita el "álbum" Singles si está activada la opción
+    private func withoutSingles(_ albums: [Album]) -> [Album] {
+        guard hideSingles else { return albums }
+        return albums.filter { $0.name.caseInsensitiveCompare(singlesName) != .orderedSame }
+    }
+
     // MARK: - Excepciones de artistas
 
     func setArtistExceptions(_ list: [String]) {
@@ -187,8 +366,10 @@ final class LibraryStore {
 
     var albums: [Album] {
         _ = songs.count // para que las vistas se actualicen cuando cambian las canciones
+        _ = hideSingles
+        _ = singlesName
         if let c = albumsCache, c.version == cacheVersion { return c.value }
-        let value = Self.buildAlbums(from: songs)
+        let value = withoutSingles(Self.buildAlbums(from: songs))
         albumsCache = (cacheVersion, value)
         return value
     }
@@ -217,6 +398,8 @@ final class LibraryStore {
     func artists(albumArtists: Bool) -> [ArtistEntry] {
         _ = songs.count
         _ = artistExceptions.count
+        _ = hideSingles
+        _ = singlesName
         if albumArtists, let c = albumArtistsCache, c.version == cacheVersion { return c.value }
         if !albumArtists, let c = artistsCache, c.version == cacheVersion { return c.value }
 
@@ -234,7 +417,7 @@ final class LibraryStore {
             ArtistEntry(id: key,
                         name: names[key] ?? key,
                         songs: list.sortedForBrowsing(),
-                        albums: Self.buildAlbums(from: list))
+                        albums: withoutSingles(Self.buildAlbums(from: list)))
         }
         .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
 

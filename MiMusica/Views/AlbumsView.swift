@@ -14,8 +14,12 @@ struct AlbumsView: View {
             $0.artist.localizedStandardContains(searchText)
         }
 
+        let showSinglesTile = library.hideSingles && !library.singles.isEmpty
+            && (searchText.isEmpty || library.singlesName.localizedStandardContains(searchText))
+
         ScrollView {
-            AlbumGrid(albums: albums, columns: columns)
+            AlbumGrid(albums: albums, columns: columns,
+                      singles: showSinglesTile ? library.singles : [])
                 .padding(10)
         }
         .navigationTitle("Álbumes")
@@ -43,7 +47,7 @@ struct AlbumsView: View {
                     Button("Importar canciones") { showImporter = true }
                         .buttonStyle(.borderedProminent)
                 }
-            } else if albums.isEmpty {
+            } else if albums.isEmpty && !showSinglesTile {
                 ContentUnavailableView.search(text: searchText)
             }
         }
@@ -54,9 +58,31 @@ struct AlbumsView: View {
 struct AlbumGrid: View {
     let albums: [Album]
     var columns: [GridItem] = Array(repeating: GridItem(.flexible(), spacing: 10), count: 3)
+    /// Si no está vacío, primera casilla "Singles"
+    var singles: [Song] = []
+    @Environment(LibraryStore.self) private var library
 
     var body: some View {
         LazyVGrid(columns: columns, spacing: 14) {
+            if !singles.isEmpty {
+                NavigationLink {
+                    SongListView(title: library.singlesName, songs: singles)
+                } label: {
+                    VStack(alignment: .leading, spacing: 3) {
+                        ArtworkView(song: singles.first(where: \.hasArtwork) ?? singles.first, cornerRadius: 8)
+                            .overlay(alignment: .bottomLeading) {
+                                Image(systemName: "music.note.list")
+                                    .font(.caption.weight(.bold))
+                                    .padding(6)
+                                    .background(.ultraThinMaterial, in: Circle())
+                                    .padding(6)
+                            }
+                        Text(library.singlesName).font(.footnote.weight(.semibold)).lineLimit(1)
+                        Text("\(singles.count) canciones").font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                }
+                .buttonStyle(.plain)
+            }
             ForEach(albums) { album in
                 NavigationLink {
                     AlbumDetailView(albumID: album.id)
@@ -85,6 +111,7 @@ struct AlbumDetailView: View {
     let albumID: String
     @Environment(LibraryStore.self) private var library
     @Environment(PlayerManager.self) private var player
+    @Environment(Router.self) private var router
     @State private var songForPlaylist: Song?
 
     var body: some View {
@@ -99,13 +126,13 @@ struct AlbumDetailView: View {
                         Text("\(String(year)) · \(album.songs.count) canciones")
                             .font(.subheadline).foregroundStyle(.secondary)
                     }
-                    PlayShuffleButtons(songs: album.songs).padding(.top, 6)
+                    PlayShuffleButtons(songs: album.songs, name: album.name).padding(.top, 6)
                 }
                 .frame(maxWidth: .infinity)
                 .listRowSeparator(.hidden)
 
                 ForEach(Array(album.songs.enumerated()), id: \.element.id) { index, song in
-                    Button { player.play(album.songs, startAt: index) } label: {
+                    Button { player.play(album.songs, startAt: index, from: album.name) } label: {
                         HStack(spacing: 12) {
                             Text(song.trackNumber.map { "\($0)" } ?? "–")
                                 .foregroundStyle(.secondary)
@@ -133,6 +160,13 @@ struct AlbumDetailView: View {
             }
             .listStyle(.plain)
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { router.editTags(album.songs) } label: {
+                        Label("Editar álbum", systemImage: "pencil")
+                    }
+                }
+            }
             .sheet(item: $songForPlaylist) { song in
                 AddToPlaylistSheet(songIDs: [song.id])
             }

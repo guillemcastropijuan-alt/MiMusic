@@ -61,15 +61,27 @@ struct SongRow: View {
 
 struct PlayShuffleButtons: View {
     let songs: [Song]
+    /// Nombre que tomará la cola (álbum, artista, lista…)
+    var name: String = "Cola"
     @Environment(PlayerManager.self) private var player
 
     var body: some View {
-        HStack(spacing: 12) {
-            Button { player.playInOrder(songs) } label: {
+        HStack(spacing: 10) {
+            Button { player.playInOrder(songs, from: name) } label: {
                 Label("Reproducir", systemImage: "play.fill").frame(maxWidth: .infinity)
             }
-            Button { player.shufflePlay(songs) } label: {
+            Button { player.shufflePlay(songs, from: name) } label: {
                 Label("Aleatorio", systemImage: "shuffle").frame(maxWidth: .infinity)
+            }
+            Menu {
+                Button { player.playInNewQueue(songs, from: name) } label: {
+                    Label("Reproducir en una cola nueva", systemImage: "plus.square.on.square")
+                }
+                Button { player.playInNewQueue(songs, from: name, shuffle: true) } label: {
+                    Label("Aleatorio en una cola nueva", systemImage: "shuffle")
+                }
+            } label: {
+                Image(systemName: "ellipsis").frame(height: 20)
             }
         }
         .buttonStyle(.bordered)
@@ -85,6 +97,7 @@ struct SongMenuItems: View {
     var onDelete: (() -> Void)? = nil
     @Environment(PlayerManager.self) private var player
     @Environment(LibraryStore.self) private var library
+    @Environment(Router.self) private var router
 
     var body: some View {
         Button { library.toggleFavorite(song) } label: {
@@ -102,6 +115,9 @@ struct SongMenuItems: View {
         }
         Button(action: onAddToPlaylist) {
             Label("Añadir a playlist", systemImage: "text.badge.plus")
+        }
+        Button { router.editTags([song]) } label: {
+            Label("Editar etiquetas", systemImage: "pencil")
         }
         if let onDelete {
             Button(role: .destructive, action: onDelete) {

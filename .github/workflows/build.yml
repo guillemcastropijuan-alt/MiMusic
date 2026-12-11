@@ -35,6 +35,12 @@ jobs:
         run: |
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/MiMusica.app Payload/
+          # Firma provisional con los permisos (grupo de apps para el widget);
+          # Sideloadly la sustituye por la tuya al instalar
+          if [ -d Payload/MiMusica.app/PlugIns/MiMusicaWidget.appex ]; then
+            codesign -f -s - --entitlements MiMusicaWidget/MiMusicaWidget.entitlements Payload/MiMusica.app/PlugIns/MiMusicaWidget.appex
+          fi
+          codesign -f -s - --entitlements MiMusica/MiMusica.entitlements Payload/MiMusica.app
           zip -qry MiMusica.ipa Payload
 
       - name: Subir .ipa

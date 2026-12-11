@@ -117,6 +117,13 @@ enum AppTab: String, CaseIterable, Identifiable {
 @Observable
 final class Router {
     var tab: AppTab = .albums
+    /// Canciones abiertas en el editor de etiquetas
+    var tagEditor: SongSelection?
+
+    func editTags(_ songs: [Song]) {
+        guard !songs.isEmpty else { return }
+        tagEditor = SongSelection(songs: songs)
+    }
 }
 
 extension Array where Element == Song {

@@ -7,8 +7,10 @@ targets:
   MiMusica:
     type: application
     platform: iOS
-    sources: [MiMusica]
+    sources: [MiMusica, Shared]
     scheme: {}
+    dependencies:
+      - target: MiMusicaWidget
     info:
       path: MiMusica/Info.plist
       properties:
@@ -23,6 +25,10 @@ targets:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
+    entitlements:
+      path: MiMusica/MiMusica.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.guillem.mimusica]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.guillem.mimusica
@@ -30,5 +36,30 @@ targets:
         CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: NO
+
+  MiMusicaWidget:
+    type: app-extension
+    platform: iOS
+    sources: [MiMusicaWidget, Shared]
+    info:
+      path: MiMusicaWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Mi Música
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: MiMusicaWidget/MiMusicaWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.guillem.mimusica]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.guillem.mimusica.widget
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
         SWIFT_VERSION: "5.0"
         GENERATE_INFOPLIST_FILE: NO

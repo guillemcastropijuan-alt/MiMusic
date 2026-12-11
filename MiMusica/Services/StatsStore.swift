@@ -59,49 +59,141 @@ final class StatsStore {
         Self.append(event)
     }
 
-    // MARK: - Consultas
+    // MARK: - Periodos
 
-    func interval(for period: Period, offset: Int) -> DateInterval? {
-        let component: Calendar.Component
-        switch period {
-        case .week: component = .weekOfYear
-        case .month: component = .month
-        case .year: component = .year
+    /// Un periodo concreto: una semana, un mes, un año o desde siempre
+    struct StatsRange: Equatable {
+        let kind: Period
+        let start: Date
+    }
+
+    struct PeriodCount: Identifiable {
+        let range: StatsRange
+        let count: Int
+        var id: Date { range.start }
+    }
+
+    private func component(for kind: Period) -> Calendar.Component? {
+        switch kind {
+        case .week: return .weekOfYear
+        case .month: return .month
+        case .year: return .year
         case .all: return nil
         }
-        guard let reference = calendar.date(byAdding: component, value: -offset, to: Date()) else { return nil }
-        return calendar.dateInterval(of: component, for: reference)
     }
 
-    func title(for period: Period, offset: Int) -> String {
-        if period == .all { return "Desde siempre" }
-        if offset == 0 {
-            switch period {
-            case .week: return "Esta semana"
-            case .month: return "Este mes"
-            case .year: return "Este año"
-            case .all: break
-            }
+    /// El periodo de ese tipo que contiene la fecha (por defecto, hoy)
+    func range(kind: Period, containing date: Date = Date()) -> StatsRange {
+        guard let comp = component(for: kind),
+              let interval = calendar.dateInterval(of: comp, for: date) else {
+            return StatsRange(kind: .all, start: .distantPast)
         }
-        guard let interval = interval(for: period, offset: offset) else { return "" }
+        return StatsRange(kind: kind, start: interval.start)
+    }
+
+    func interval(_ r: StatsRange) -> DateInterval? {
+        guard let comp = component(for: r.kind) else { return nil }
+        return calendar.dateInterval(of: comp, for: r.start)
+    }
+
+    /// Periodo anterior (-1) o siguiente (+1)
+    func shifted(_ r: StatsRange, by n: Int) -> StatsRange {
+        guard let comp = component(for: r.kind),
+              let date = calendar.date(byAdding: comp, value: n, to: r.start) else { return r }
+        return range(kind: r.kind, containing: date)
+    }
+
+    func isCurrentOrFuture(_ r: StatsRange) -> Bool {
+        guard let i = interval(r) else { return true }
+        return i.end > Date()
+    }
+
+    func title(_ r: StatsRange) -> String {
+        let now = Date()
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "es_ES")
-        switch period {
+        switch r.kind {
+        case .all:
+            return "Desde siempre"
         case .week:
+            if r == range(kind: .week, containing: now) { return "Esta semana" }
             formatter.dateFormat = "d MMM yyyy"
-            return "Semana del " + formatter.string(from: interval.start)
+            return "Semana del " + formatter.string(from: r.start)
         case .month:
             formatter.dateFormat = "LLLL yyyy"
-            return formatter.string(from: interval.start).capitalized
-        default:
+            return formatter.string(from: r.start).capitalized
+        case .year:
             formatter.dateFormat = "yyyy"
-            return formatter.string(from: interval.start)
+            return formatter.string(from: r.start)
         }
     }
 
-    func summary(period: Period, offset: Int, songs: [Song]) -> Summary {
-        let range = interval(for: period, offset: offset)
-        let filtered = range.map { r in events.filter { r.contains($0.date) } } ?? events
+    /// Nombre corto para el selector ("Diciembre", "1 – 7 dic")
+    func shortTitle(_ r: StatsRange) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "es_ES")
+        switch r.kind {
+        case .month:
+            formatter.dateFormat = "LLLL"
+            return formatter.string(from: r.start).capitalized
+        case .week:
+            guard let i = interval(r),
+                  let last = calendar.date(byAdding: .day, value: -1, to: i.end) else { return title(r) }
+            formatter.dateFormat = "d MMM"
+            return formatter.string(from: r.start) + " – " + formatter.string(from: last)
+        default:
+            return title(r)
+        }
+    }
+
+    // MARK: - Selector año → meses → semanas
+
+    func years() -> [PeriodCount] {
+        var counts: [Int: Int] = [:]
+        for e in events { counts[calendar.component(.year, from: e.date), default: 0] += 1 }
+        let thisYear = calendar.component(.year, from: Date())
+        if counts[thisYear] == nil { counts[thisYear] = 0 }
+        return counts.keys.sorted(by: >).compactMap { year in
+            guard let date = calendar.date(from: DateComponents(year: year, month: 1, day: 1)) else { return nil }
+            return PeriodCount(range: range(kind: .year, containing: date), count: counts[year] ?? 0)
+        }
+    }
+
+    func months(in year: StatsRange) -> [PeriodCount] {
+        guard let yearInterval = interval(year) else { return [] }
+        var result: [PeriodCount] = []
+        var date = yearInterval.start
+        while date < yearInterval.end && date <= Date() {
+            let r = range(kind: .month, containing: date)
+            result.append(PeriodCount(range: r, count: count(in: r)))
+            guard let next = calendar.date(byAdding: .month, value: 1, to: date) else { break }
+            date = next
+        }
+        return result.reversed()
+    }
+
+    /// Semanas (de lunes a domingo) que tocan ese mes
+    func weeks(in month: StatsRange) -> [PeriodCount] {
+        guard let monthInterval = interval(month) else { return [] }
+        var result: [PeriodCount] = []
+        var r = range(kind: .week, containing: monthInterval.start)
+        while r.start < monthInterval.end && r.start <= Date() {
+            result.append(PeriodCount(range: r, count: count(in: r)))
+            r = shifted(r, by: 1)
+        }
+        return result.reversed()
+    }
+
+    private func count(in r: StatsRange) -> Int {
+        guard let i = interval(r) else { return events.count }
+        return events.reduce(0) { $0 + (i.contains($1.date) ? 1 : 0) }
+    }
+
+    // MARK: - Resumen
+
+    func summary(range r: StatsRange, songs: [Song]) -> Summary {
+        let span = interval(r)
+        let filtered = span.map { i in events.filter { i.contains($0.date) } } ?? events
         let byID = Dictionary(songs.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
 
         var songCounts: [String: Int] = [:]
@@ -145,6 +237,20 @@ final class StatsStore {
             if result.count >= limit { break }
         }
         return result
+    }
+
+    /// Escuchas por canción (desde siempre)
+    func playCounts() -> [String: Int] {
+        var counts: [String: Int] = [:]
+        for e in events { counts[e.songID, default: 0] += 1 }
+        return counts
+    }
+
+    /// Última vez que se escuchó cada canción
+    func lastPlayedDates() -> [String: Date] {
+        var dates: [String: Date] = [:]
+        for e in events { dates[e.songID] = e.date }
+        return dates
     }
 
     func playedIDs() -> Set<String> {

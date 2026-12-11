@@ -52,7 +52,7 @@ struct SearchView: View {
             if !songs.isEmpty {
                 Section("Canciones") {
                     ForEach(Array(songs.enumerated()), id: \.element.id) { index, song in
-                        Button { player.play(songs, startAt: index) } label: {
+                        Button { player.play(songs, startAt: index, from: "Búsqueda: \(q)") } label: {
                             SongRow(song: song)
                         }
                         .buttonStyle(.plain)

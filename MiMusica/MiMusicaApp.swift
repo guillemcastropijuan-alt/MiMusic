@@ -10,9 +10,13 @@ struct MiMusicaApp: App {
 
     init() {
         let stats = StatsStore()
-        _library = State(initialValue: LibraryStore())
+        let library = LibraryStore()
+        let player = PlayerManager(stats: stats)
+        // Recupera las colas y la canción donde lo dejaste (también si la abre el widget)
+        player.restore(songs: library.songs)
+        _library = State(initialValue: library)
         _stats = State(initialValue: stats)
-        _player = State(initialValue: PlayerManager(stats: stats))
+        _player = State(initialValue: player)
     }
 
     var body: some Scene {
@@ -24,9 +28,19 @@ struct MiMusicaApp: App {
                 .environment(router)
                 .tint(.pink)
                 .task { await library.rescan() }
+                .onChange(of: library.isScanning) { _, scanning in
+                    if !scanning { player.updateLibrary(library.songs) }
+                }
                 .onChange(of: scenePhase) { _, phase in
-                    // Al volver a la app, detecta canciones nuevas pasadas desde el ordenador o Archivos
-                    if phase == .active { Task { await library.rescan() } }
+                    switch phase {
+                    case .active:
+                        // Detecta canciones nuevas pasadas desde el ordenador o Archivos
+                        Task { await library.rescan() }
+                    case .background, .inactive:
+                        player.saveState()
+                    @unknown default:
+                        break
+                    }
                 }
         }
     }
@@ -40,6 +54,7 @@ struct RootView: View {
     @State private var visited: Set<AppTab> = [.albums]
 
     var body: some View {
+        @Bindable var router = router
         VStack(spacing: 0) {
             TopTabBar()
 
@@ -69,6 +84,9 @@ struct RootView: View {
             }
         }
         .onChange(of: router.tab) { _, tab in visited.insert(tab) }
+        .sheet(item: $router.tagEditor) { selection in
+            TagEditorSheet(songs: selection.songs)
+        }
     }
 
     @ViewBuilder

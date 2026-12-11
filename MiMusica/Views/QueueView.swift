@@ -7,6 +7,8 @@ struct QueueView: View {
     @Environment(Router.self) private var router
     @State private var editMode: EditMode = .inactive
     @State private var searchText = ""
+    @State private var showRename = false
+    @State private var newName = ""
 
     var body: some View {
         let queue = player.queue
@@ -23,6 +25,40 @@ struct QueueView: View {
 
         ScrollViewReader { proxy in
             List {
+                if !player.queues.isEmpty {
+                    // Selector de colas (como "3. Bruno Mars ⌄" en Musicolet)
+                    HStack {
+                        Menu {
+                            ForEach(Array(player.queues.enumerated()), id: \.element.id) { i, record in
+                                Button {
+                                    player.switchToQueue(record.id)
+                                } label: {
+                                    let isActive = record.id == player.activeQueueID
+                                    Text("\(i + 1). \(record.name)")
+                                    Text(isActive ? "Sonando · \(queue.count) canciones" : "\(record.songIDs.count) canciones")
+                                }
+                            }
+                        } label: {
+                            HStack(spacing: 6) {
+                                Text("\(player.activeQueueNumber ?? 1). \(player.activeQueueName)")
+                                    .font(.title3.bold())
+                                    .lineLimit(1)
+                                Image(systemName: "chevron.down").font(.subheadline.weight(.bold))
+                            }
+                            .foregroundStyle(.primary)
+                        }
+                        Spacer()
+                        Button(role: .destructive) {
+                            if let id = player.activeQueueID { player.closeQueue(id) }
+                        } label: {
+                            Image(systemName: "xmark").font(.title3.weight(.semibold))
+                        }
+                        .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.borderless)
+                    .listRowSeparator(.hidden)
+                }
+
                 if !queue.isEmpty {
                     HStack {
                         Button { player.togglePlayPause() } label: {
@@ -82,14 +118,27 @@ struct QueueView: View {
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
+                    Button {
+                        newName = player.activeQueueName
+                        showRename = true
+                    } label: {
+                        Label("Cambiar nombre", systemImage: "pencil")
+                    }
                     Button(role: .destructive) { player.stop() } label: {
-                        Label("Vaciar cola", systemImage: "trash")
+                        Label("Cerrar esta cola", systemImage: "xmark")
                     }
                 } label: {
                     Image(systemName: "ellipsis.circle")
                 }
                 .disabled(queue.isEmpty)
             }
+        }
+        .alert("Nombre de la cola", isPresented: $showRename) {
+            TextField("Nombre", text: $newName)
+            Button("Guardar") {
+                if let id = player.activeQueueID { player.renameQueue(id, to: newName) }
+            }
+            Button("Cancelar", role: .cancel) {}
         }
         .overlay {
             if queue.isEmpty {

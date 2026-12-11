@@ -6,6 +6,7 @@ struct ListsView: View {
     @Environment(StatsStore.self) private var stats
     @State private var showNew = false
     @State private var newName = ""
+    @State private var newSmartList: SmartList?
 
     var body: some View {
         List {
@@ -41,9 +42,39 @@ struct ListsView: View {
                 } label: {
                     ListRow(title: "No reproducidas", icon: "nosign")
                 }
+                if library.hideSingles {
+                    NavigationLink {
+                        SongListView(title: library.singlesName, songs: library.singles,
+                                     emptyText: "No hay canciones con el álbum «\(library.singlesName)».")
+                    } label: {
+                        ListRow(title: library.singlesName, icon: "music.note")
+                    }
+                }
                 NavigationLink { GroupListView(kind: .year) } label: {
                     ListRow(title: "Por año", icon: "calendar")
                 }
+            }
+
+            Section {
+                ForEach(library.smartLists) { list in
+                    NavigationLink {
+                        SmartListDetailView(listID: list.id)
+                    } label: {
+                        HStack(spacing: 14) {
+                            Image(systemName: "wand.and.stars")
+                                .font(.title3)
+                                .frame(width: 30)
+                            Text(list.name).font(.title3)
+                        }
+                    }
+                }
+                .onDelete { library.deleteSmartLists(at: $0) }
+
+                Button { newSmartList = SmartList() } label: {
+                    Label("Nueva lista inteligente", systemImage: "plus")
+                }
+            } header: {
+                Text("Listas inteligentes").foregroundStyle(.tint)
             }
 
             Section {
@@ -75,6 +106,9 @@ struct ListsView: View {
         .listStyle(.plain)
         .navigationTitle("Listas")
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $newSmartList) { list in
+            SmartListEditor(list: list)
+        }
         .alert("Nueva lista", isPresented: $showNew) {
             TextField("Nombre", text: $newName)
             Button("Crear") { library.createPlaylist(named: newName); newName = "" }
@@ -109,11 +143,11 @@ struct SongListView: View {
     var body: some View {
         List {
             if !songs.isEmpty {
-                PlayShuffleButtons(songs: songs)
+                PlayShuffleButtons(songs: songs, name: title)
                     .listRowSeparator(.hidden)
             }
             ForEach(Array(songs.enumerated()), id: \.element.id) { index, song in
-                Button { player.play(songs, startAt: index) } label: {
+                Button { player.play(songs, startAt: index, from: title) } label: {
                     SongRow(song: song)
                 }
                 .buttonStyle(.plain)

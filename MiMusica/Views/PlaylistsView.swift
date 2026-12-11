@@ -14,10 +14,10 @@ struct PlaylistDetailView: View {
             let songs = library.songs(in: playlist)
             List {
                 if !songs.isEmpty {
-                    PlayShuffleButtons(songs: songs).listRowSeparator(.hidden)
+                    PlayShuffleButtons(songs: songs, name: playlist.name).listRowSeparator(.hidden)
                 }
                 ForEach(Array(songs.enumerated()), id: \.element.id) { index, song in
-                    Button { player.play(songs, startAt: index) } label: {
+                    Button { player.play(songs, startAt: index, from: playlist.name) } label: {
                         SongRow(song: song)
                     }
                     .buttonStyle(.plain)

@@ -46,6 +46,7 @@ struct NowPlayingView: View {
     @State private var scrubValue: Double = 0
     @State private var isScrubbing = false
     @State private var showAddToPlaylist = false
+    @State private var showSleepTimer = false
     @AppStorage("showLyrics") private var showLyrics = false
 
     var body: some View {
@@ -103,7 +104,7 @@ struct NowPlayingView: View {
             .multilineTextAlignment(.center)
 
             // Acciones (como Musicolet)
-            HStack(spacing: 26) {
+            HStack(spacing: 22) {
                 Button { library.toggleFavorite(song) } label: {
                     Image(systemName: isFavorite ? "heart.fill" : "heart")
                         .foregroundStyle(isFavorite ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
@@ -117,6 +118,10 @@ struct NowPlayingView: View {
                 }
                 Button { router.tab = .queue } label: {
                     Image(systemName: "list.bullet")
+                }
+                Button { showSleepTimer = true } label: {
+                    Image(systemName: player.sleepTimerActive ? "moon.zzz.fill" : "moon.zzz")
+                        .foregroundStyle(player.sleepTimerActive ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
                 }
                 Spacer()
                 Button { player.cycleRepeat() } label: {
@@ -193,6 +198,9 @@ struct NowPlayingView: View {
         }
         .sheet(isPresented: $showAddToPlaylist) {
             AddToPlaylistSheet(songIDs: [song.id])
+        }
+        .sheet(isPresented: $showSleepTimer) {
+            SleepTimerSheet()
         }
     }
 }
