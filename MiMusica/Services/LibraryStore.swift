@@ -185,8 +185,27 @@ final class LibraryStore {
             tagOverrides[id] = o.isEmpty ? nil : o
         }
         Self.writeJSON(tagOverrides, to: Paths.tagOverridesFile)
+        await reload(ids)
+    }
 
-        // Vuelve a leer esas canciones del archivo y aplica las correcciones
+    /// Datos encontrados en internet: solo rellena los campos que faltan
+    func fillMissing(_ perSong: [String: [TagField: String]], reloading extra: Set<String> = []) async {
+        var touched = extra
+        for (id, fields) in perSong {
+            var o = tagOverrides[id] ?? TagOverride()
+            for (field, value) in fields where o[field] == nil && !value.isEmpty {
+                o[field] = value
+            }
+            tagOverrides[id] = o.isEmpty ? nil : o
+            touched.insert(id)
+        }
+        guard !touched.isEmpty else { return }
+        Self.writeJSON(tagOverrides, to: Paths.tagOverridesFile)
+        await reload(Array(touched))
+    }
+
+    /// Vuelve a leer esas canciones del archivo y aplica las correcciones
+    private func reload(_ ids: [String]) async {
         var list = songs
         let positions = Dictionary(list.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { a, _ in a })
         for id in ids {

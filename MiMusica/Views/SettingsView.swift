@@ -26,6 +26,16 @@ struct SettingsView: View {
             }
 
             Section {
+                NavigationLink {
+                    CompleteDataView()
+                } label: {
+                    SettingLabel(title: "Completar con internet", icon: "icloud.and.arrow.down.fill", color: .teal)
+                }
+            } footer: {
+                Text("Busca letras, años, géneros, nº de pista y carátulas que falten. Solo cuando tú lo pidas.")
+            }
+
+            Section {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
                         SettingLabel(title: "Fundido entre canciones", icon: "arrow.triangle.merge", color: .pink)

@@ -17,7 +17,8 @@ struct StatsView: View {
     @ViewBuilder
     private var bodyContent: some View {
         let range = selected ?? stats.range(kind: .month)
-        let summary = stats.summary(range: range, songs: library.songs)
+        let summary = stats.summary(range: range, songs: library.songs,
+                                    splitArtists: library.splitArtists)
         let topSongs = summary.topSongs.map(\.song)
 
         List {

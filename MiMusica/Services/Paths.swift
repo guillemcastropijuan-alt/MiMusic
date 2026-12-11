@@ -41,6 +41,19 @@ enum Paths {
         return artwork.appendingPathComponent(name + ".jpg")
     }
 
+    /// Carátulas descargadas de internet para canciones que no traen una
+    static let onlineArtwork: URL = {
+        let url = support.appendingPathComponent("ArtworkOnline", isDirectory: true)
+        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        return url
+    }()
+
+    static func onlineArtworkFile(for songID: String) -> URL {
+        let digest = Insecure.SHA1.hash(data: Data(songID.utf8))
+        let name = digest.map { String(format: "%02x", $0) }.joined()
+        return onlineArtwork.appendingPathComponent(name + ".jpg")
+    }
+
     struct AudioFile: Sendable {
         let relativePath: String
         let size: Int64

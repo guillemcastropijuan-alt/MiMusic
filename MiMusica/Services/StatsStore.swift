@@ -191,7 +191,8 @@ final class StatsStore {
 
     // MARK: - Resumen
 
-    func summary(range r: StatsRange, songs: [Song]) -> Summary {
+    func summary(range r: StatsRange, songs: [Song],
+                 splitArtists: (String) -> [String] = { [$0] }) -> Summary {
         let span = interval(r)
         let filtered = span.map { i in events.filter { i.contains($0.date) } } ?? events
         let byID = Dictionary(songs.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
@@ -205,8 +206,11 @@ final class StatsStore {
             songCounts[e.songID, default: 0] += 1
             lastPlayed[e.songID] = max(lastPlayed[e.songID] ?? .distantPast, e.date)
             seconds += e.seconds
-            if let artist = byID[e.songID]?.artist {
-                artistCounts[artist, default: 0] += 1
+            // Cada artista de una colaboración suma por separado
+            if let raw = byID[e.songID]?.artist {
+                for artist in Set(splitArtists(raw)) {
+                    artistCounts[artist, default: 0] += 1
+                }
             }
         }
 

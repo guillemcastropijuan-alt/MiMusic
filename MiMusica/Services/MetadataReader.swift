@@ -116,6 +116,13 @@ enum MetadataReader {
             }
         }
         artworkData = nil
+        // Sin carátula en el archivo: usa la descargada de internet, si la hay
+        if !hasArtwork {
+            let online = Paths.onlineArtworkFile(for: file.relativePath)
+            if FileManager.default.fileExists(atPath: online.path) {
+                hasArtwork = (try? FileManager.default.copyItem(at: online, to: artURL)) != nil
+            }
+        }
 
         return Song(id: file.relativePath,
                     title: title,

@@ -1,0 +1,115 @@
+import SwiftUI
+
+/// Ajustes › Completar con internet: rellena letras, año, género, nº de pista y carátulas que falten
+struct CompleteDataView: View {
+    @Environment(LibraryStore.self) private var library
+    @State private var filler = OnlineFiller.shared
+    @State private var missing = OnlineFiller.Missing()
+
+    var body: some View {
+        @Bindable var filler = filler
+
+        Form {
+            Section {
+                row("Letras", icon: "quote.bubble.fill", color: .pink,
+                    count: missing.lyrics, isOn: $filler.options.lyrics)
+                row("Año", icon: "calendar", color: .orange,
+                    count: missing.year, isOn: $filler.options.year)
+                row("Género", icon: "guitars.fill", color: .purple,
+                    count: missing.genre, isOn: $filler.options.genre)
+                row("Nº de pista", icon: "number", color: .blue,
+                    count: missing.track, isOn: $filler.options.track)
+                row("Carátula", icon: "photo.fill", color: .green,
+                    count: missing.artwork, isOn: $filler.options.artwork)
+            } header: {
+                Text("Qué buscar")
+            } footer: {
+                Text("El número indica cuántas canciones no lo tienen. Solo se rellena lo que falta: nunca se cambia lo que ya tienes. Si algo sale mal, lo puedes corregir en «Editar etiquetas».")
+            }
+
+            Section {
+                Toggle("Reintentar las no encontradas", isOn: $filler.options.retryNotFound)
+            } footer: {
+                Text("Por defecto se saltan las canciones que ya se buscaron otra vez sin éxito, para que vaya más rápido.")
+            }
+            .disabled(filler.isRunning)
+
+            Section {
+                if filler.isRunning {
+                    VStack(alignment: .leading, spacing: 8) {
+                        ProgressView(value: Double(filler.done), total: Double(max(filler.total, 1)))
+                        HStack {
+                            Text(filler.current).lineLimit(1)
+                            Spacer()
+                            Text("\(filler.done) de \(filler.total)").monospacedDigit()
+                        }
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    }
+                    .padding(.vertical, 4)
+                    Button("Detener", role: .destructive) { filler.stop() }
+                } else {
+                    Button {
+                        filler.start(library: library)
+                    } label: {
+                        Label("Buscar ahora", systemImage: "arrow.down.circle.fill")
+                    }
+                    .disabled(!anythingSelected)
+                }
+            } footer: {
+                if filler.offline {
+                    Text("No hay conexión a internet. Prueba cuando estés conectado.")
+                        .foregroundStyle(.red)
+                } else if filler.isRunning {
+                    Text("Deja la app abierta mientras busca. Con muchos álbumes puede tardar un rato (iTunes solo deja unas 20 consultas por minuto).")
+                } else if filler.finished {
+                    Text(summaryText)
+                } else {
+                    Text("Datos de iTunes y letras de LRCLIB: gratis, sin cuenta y sin anuncios. Sin internet la app funciona igual.")
+                }
+            }
+        }
+        .navigationTitle("Completar con internet")
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear(perform: refresh)
+        .onChange(of: filler.isRunning) { _, running in
+            if !running { refresh() }
+        }
+        .onChange(of: library.songs.count) { _, _ in refresh() }
+        .swipeBackEnabled()
+    }
+
+    private var anythingSelected: Bool {
+        let o = filler.options
+        return o.lyrics || o.year || o.genre || o.track || o.artwork
+    }
+
+    private var summaryText: String {
+        let r = filler.results
+        guard r.total > 0 else { return "Terminado. No se ha encontrado nada nuevo." }
+        var parts: [String] = []
+        if r.lyrics > 0 { parts.append("\(r.lyrics) letras") }
+        if r.year > 0 { parts.append("\(r.year) años") }
+        if r.genre > 0 { parts.append("\(r.genre) géneros") }
+        if r.track > 0 { parts.append("\(r.track) nº de pista") }
+        if r.artwork > 0 { parts.append("\(r.artwork) carátulas") }
+        return "Terminado. Añadido: " + parts.joined(separator: ", ") + "."
+    }
+
+    private func refresh() {
+        missing = filler.missing(in: library.songs)
+    }
+
+    private func row(_ title: String, icon: String, color: Color, count: Int, isOn: Binding<Bool>) -> some View {
+        Toggle(isOn: isOn) {
+            HStack {
+                SettingLabel(title: title, icon: icon, color: color)
+                Spacer()
+                Text(count == 0 ? "Completo" : "\(count)")
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+            }
+        }
+        .disabled(filler.isRunning)
+    }
+}
