@@ -124,6 +124,8 @@ final class Router {
     var resetTokens: [AppTab: Int] = [:]
     /// Canciones abiertas en el editor de etiquetas
     var tagEditor: SongSelection?
+    /// Canción abierta en «Información de canción»
+    var songInfo: Song?
 
     @ObservationIgnored private(set) var previousTab: AppTab = .albums
     /// Cómo volver atrás en cada pestaña (lo registra la pantalla que está encima)

@@ -127,9 +127,7 @@ struct StatsView: View {
                             }
                         }
                         .buttonStyle(.plain)
-                        .contextMenu {
-                            SongMenuItems(song: item.song, onAddToPlaylist: { songForPlaylist = item.song })
-                        }
+                        .songMenu(song: item.song, onAddToPlaylist: { songForPlaylist = item.song })
                     }
                 }
             }

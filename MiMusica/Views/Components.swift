@@ -245,6 +245,9 @@ struct SongMenuItems: View {
     @Environment(Router.self) private var router
 
     var body: some View {
+        Button { router.songInfo = song } label: {
+            Label("Información de canción", systemImage: "info.circle")
+        }
         Button { library.toggleFavorite(song) } label: {
             if library.isFavorite(song) {
                 Label("Quitar de favoritas", systemImage: "heart.slash")
@@ -353,5 +356,117 @@ struct ArtistPhotoView: View {
             }
         }
         .task(id: name) { photos.request(name) }
+    }
+}
+
+/// Botón «⋯» a la derecha de cada canción (mismas opciones que al mantener pulsado)
+struct SongMenuModifier: ViewModifier {
+    let song: Song
+    var onAddToPlaylist: () -> Void
+    var onDelete: (() -> Void)? = nil
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.trailing, 34)
+            .overlay(alignment: .trailing) {
+                Menu {
+                    SongMenuItems(song: song, onAddToPlaylist: onAddToPlaylist, onDelete: onDelete)
+                } label: {
+                    MoreGlyph()
+                }
+                .buttonStyle(.borderless)
+            }
+            .contextMenu {
+                SongMenuItems(song: song, onAddToPlaylist: onAddToPlaylist, onDelete: onDelete)
+            }
+    }
+}
+
+extension View {
+    func songMenu(song: Song, onAddToPlaylist: @escaping () -> Void, onDelete: (() -> Void)? = nil) -> some View {
+        modifier(SongMenuModifier(song: song, onAddToPlaylist: onAddToPlaylist, onDelete: onDelete))
+    }
+}
+
+/// El «⋯» de las filas
+struct MoreGlyph: View {
+    var body: some View {
+        Image(systemName: "ellipsis")
+            .font(.system(size: 17, weight: .bold))
+            .foregroundStyle(.secondary)
+            .frame(width: 34, height: 44)
+            .contentShape(Rectangle())
+    }
+}
+
+/// Información de canción: etiquetas, archivo y escuchas
+struct SongInfoSheet: View {
+    let song: Song
+    @Environment(StatsStore.self) private var stats
+    @Environment(Router.self) private var router
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    HStack(spacing: 14) {
+                        ArtworkView(song: song, size: 72, cornerRadius: 10)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(song.title).font(.headline).lineLimit(2)
+                            Text(song.artist).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+                Section("Etiquetas") {
+                    info("Título", song.title)
+                    info("Artista", song.artist)
+                    if let aa = song.albumArtist { info("Artista del álbum", aa) }
+                    info("Álbum", song.album)
+                    if let d = song.discNumber { info("Disco", "\(d)") }
+                    if let t = song.trackNumber { info("Pista", "\(t)") }
+                    info("Año", song.year.map { "\($0)" } ?? "—")
+                    info("Género", song.genre ?? "—")
+                    info("Duración", song.duration.mmss)
+                }
+                Section("Archivo") {
+                    info("Formato", song.url.pathExtension.uppercased())
+                    info("Tamaño", ByteCountFormatter.string(fromByteCount: song.fileSize, countStyle: .file))
+                    if song.duration > 0 {
+                        info("Calidad aprox.", "\(Int(Double(song.fileSize) * 8 / song.duration / 1000)) kbps")
+                    }
+                    if let added = song.addedAt {
+                        info("Añadida", Date(timeIntervalSince1970: added).formatted(date: .abbreviated, time: .omitted))
+                    }
+                    info("Ruta", song.id)
+                }
+                Section("Escuchas") {
+                    info("Veces escuchada", "\(stats.playCount(for: song.id))")
+                }
+                Section {
+                    Button {
+                        dismiss()
+                        router.editTags([song])
+                    } label: {
+                        Label("Editar etiquetas", systemImage: "pencil")
+                    }
+                }
+            }
+            .navigationTitle("Información")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Hecho") { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    private func info(_ label: String, _ value: String) -> some View {
+        LabeledContent(label) {
+            Text(value).multilineTextAlignment(.trailing).textSelection(.enabled)
+        }
     }
 }

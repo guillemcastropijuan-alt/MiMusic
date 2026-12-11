@@ -136,6 +136,9 @@ struct RootView: View {
         .sheet(item: $router.tagEditor) { selection in
             TagEditorSheet(songs: selection.songs)
         }
+        .sheet(item: $router.songInfo) { song in
+            SongInfoSheet(song: song)
+        }
     }
 
     /// Mientras mueves el dedo a los lados, el apartado sigue al dedo y asoma el de al lado

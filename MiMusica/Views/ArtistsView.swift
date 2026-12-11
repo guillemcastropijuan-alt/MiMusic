@@ -152,9 +152,7 @@ struct ArtistDetailView: View {
                             SongRow(song: song)
                         }
                         .buttonStyle(.plain)
-                        .contextMenu {
-                            SongMenuItems(song: song, onAddToPlaylist: { songForPlaylist = song })
-                        }
+                        .songMenu(song: song, onAddToPlaylist: { songForPlaylist = song })
                     }
                 }
             }

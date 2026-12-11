@@ -244,8 +244,6 @@ struct AlbumDetailView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .contextMenu {
-            SongMenuItems(song: song, onAddToPlaylist: { songForPlaylist = song })
-        }
+        .songMenu(song: song, onAddToPlaylist: { songForPlaylist = song })
     }
 }

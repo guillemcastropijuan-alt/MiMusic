@@ -5,10 +5,14 @@ import SwiftUI
 struct QueueView: View {
     @Environment(PlayerManager.self) private var player
     @Environment(Router.self) private var router
+    @Environment(LibraryStore.self) private var library
     @State private var editMode: EditMode = .inactive
     @State private var searchText = ""
     @State private var showRename = false
     @State private var newName = ""
+    @State private var songForPlaylist: Song?
+    @State private var openAlbumID: String?
+    @State private var openArtistID: String?
 
     var body: some View {
         let queue = player.queue
@@ -87,18 +91,14 @@ struct QueueView: View {
 
                 ForEach(visible, id: \.position) { item in
                     let isCurrent = item.position == currentIndex
-                    Button { player.jump(to: item.position) } label: {
-                        SongRow(song: item.song)
+                    QueueRow(song: item.song, isCurrent: isCurrent,
+                             showHandle: !editMode.isEditing && !filtering,
+                             onTap: { player.jump(to: item.position) }) {
+                        queueMenu(item.song, position: item.position, current: currentIndex)
                     }
-                    .buttonStyle(.plain)
-                    .listRowBackground(isCurrent ? Color.brand.opacity(0.12) : Color.clear)
-                    .contextMenu {
-                        Button(role: .destructive) {
-                            player.removeFromQueue(at: IndexSet(integer: item.position))
-                        } label: {
-                            Label("Quitar de la cola", systemImage: "minus.circle")
-                        }
-                    }
+                    .listRowInsets(EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
                     .id(item.position)
                 }
                 .onMove { source, destination in
@@ -113,6 +113,15 @@ struct QueueView: View {
             .onAppear {
                 proxy.scrollTo(currentIndex, anchor: .center)
             }
+        }
+        .navigationDestination(item: $openAlbumID) { id in
+            AlbumDetailView(albumID: id)
+        }
+        .navigationDestination(item: $openArtistID) { id in
+            ArtistDetailView(artistID: id, albumArtists: false)
+        }
+        .sheet(item: $songForPlaylist) { song in
+            AddToPlaylistSheet(songIDs: [song.id])
         }
         .navigationTitle("Cola")
         .navigationBarTitleDisplayMode(.inline)
@@ -161,6 +170,56 @@ struct QueueView: View {
         }
     }
 
+    /// Opciones del «⋯» de cada canción de la cola (como en Musicolet)
+    @ViewBuilder
+    private func queueMenu(_ song: Song, position: Int, current: Int) -> some View {
+        Section {
+            Button { router.songInfo = song } label: {
+                Label("Información de canción", systemImage: "info.circle")
+            }
+            Button(role: .destructive) {
+                player.removeFromQueue(at: IndexSet(integer: position))
+            } label: {
+                Label("Quitar de esta cola", systemImage: "minus.circle")
+            }
+        }
+        Section {
+            if position != current {
+                Button { player.playNext(song) } label: {
+                    Label("Reproducir después de la actual", systemImage: "text.line.first.and.arrowtriangle.forward")
+                }
+            }
+            Button { songForPlaylist = song } label: {
+                Label("Añadir a playlist", systemImage: "text.badge.plus")
+            }
+            Button { library.toggleFavorite(song) } label: {
+                if library.isFavorite(song) {
+                    Label("Quitar de favoritas", systemImage: "heart.slash")
+                } else {
+                    Label("Añadir a favoritas", systemImage: "heart")
+                }
+            }
+        }
+        Section {
+            if position >= current {
+                Button { player.setSleepAfterSongs(position - current + 1) } label: {
+                    Label("Parar después de esta canción", systemImage: "stop.circle")
+                }
+            }
+            Button { openAlbumID = song.albumKey } label: {
+                Label("Ir al álbum", systemImage: "square.stack")
+            }
+            Button {
+                openArtistID = (library.splitArtists(song.artist).first ?? song.artist).lowercased()
+            } label: {
+                Label("Ir al artista", systemImage: "music.mic")
+            }
+            Button { router.editTags([song]) } label: {
+                Label("Editar etiquetas", systemImage: "pencil")
+            }
+        }
+    }
+
     /// Borrar deslizando solo mientras ordenas (si no, deslizar cambia de pestaña)
     private func deleteAction(_ visible: [(position: Int, song: Song)]) -> ((IndexSet) -> Void)? {
         guard editMode.isEditing else { return nil }
@@ -168,5 +227,71 @@ struct QueueView: View {
             let positions = IndexSet(offsets.map { visible[$0].position })
             player.removeFromQueue(at: positions)
         }
+    }
+}
+
+/// Fila de la cola: ≡ para arrastrar, carátula, título / artista / álbum, duración y «⋯».
+/// La que suena va recuadrada con el color de la app.
+private struct QueueRow<MenuItems: View>: View {
+    let song: Song
+    let isCurrent: Bool
+    let showHandle: Bool
+    let onTap: () -> Void
+    @ViewBuilder let menu: () -> MenuItems
+    @Environment(PlayerManager.self) private var player
+
+    var body: some View {
+        HStack(spacing: 10) {
+            if showHandle {
+                Image(systemName: "line.3.horizontal")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(isCurrent ? AnyShapeStyle(.tint) : AnyShapeStyle(.tertiary))
+                    .frame(width: 22)
+            }
+            Button(action: onTap) {
+                HStack(spacing: 12) {
+                    ArtworkView(song: song, size: 56, cornerRadius: 8)
+                        .overlay {
+                            if isCurrent {
+                                RoundedRectangle(cornerRadius: 8, style: .continuous).fill(.black.opacity(0.4))
+                                PlayingIndicator(isPlaying: player.isPlaying).foregroundStyle(.white)
+                            }
+                        }
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(song.title)
+                            .font(.body.weight(isCurrent ? .semibold : .regular))
+                            .foregroundStyle(isCurrent ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+                        Text(song.artist)
+                            .font(.subheadline)
+                            .foregroundStyle(isCurrent ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                        HStack {
+                            Text(song.album)
+                            Spacer(minLength: 6)
+                            Text(song.duration.mmss).monospacedDigit()
+                        }
+                        .font(.footnote)
+                        .foregroundStyle(isCurrent ? AnyShapeStyle(Color.brand.opacity(0.8)) : AnyShapeStyle(.tertiary))
+                    }
+                    .lineLimit(1)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            Menu(content: menu) { MoreGlyph() }
+                .buttonStyle(.borderless)
+        }
+        .padding(.vertical, 6)
+        .padding(.horizontal, 6)
+        .background {
+            if isCurrent {
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(Color.brand.opacity(0.10))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .strokeBorder(Color.brand.opacity(0.7), lineWidth: 1.5)
+                    }
+            }
+        }
+        .contextMenu(menuItems: menu)
     }
 }
