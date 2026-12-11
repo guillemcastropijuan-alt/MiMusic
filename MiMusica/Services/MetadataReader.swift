@@ -5,7 +5,7 @@ import UIKit
 /// Lee título, artista, álbum, pista, año, género, letra, duración y carátula de un archivo
 enum MetadataReader {
     /// Súbelo cuando se lean datos nuevos: obliga a releer las canciones ya guardadas
-    static let version = 2
+    static let version = 3
 
     static func read(_ file: Paths.AudioFile) async -> Song {
         let url = Paths.documents.appendingPathComponent(file.relativePath)
@@ -13,6 +13,7 @@ enum MetadataReader {
 
         var title = url.deletingPathExtension().lastPathComponent
         var artist: String?
+        var albumArtist: String?
         var album: String?
         var trackNumber: Int?
         var year: Int?
@@ -60,6 +61,11 @@ enum MetadataReader {
                         let n = Int(bytes[2]) << 8 | Int(bytes[3])
                         if n > 0 { trackNumber = n }
                     }
+                case .id3MetadataBand, .iTunesMetadataAlbumArtist:
+                    if albumArtist == nil, let s = try? await item.load(.stringValue),
+                       !s.trimmingCharacters(in: .whitespaces).isEmpty {
+                        albumArtist = s.trimmingCharacters(in: .whitespaces)
+                    }
                 case .id3MetadataContentType, .iTunesMetadataUserGenre:
                     if genre == nil, let s = try? await item.load(.stringValue) {
                         genre = GenreNames.clean(s)
@@ -101,6 +107,7 @@ enum MetadataReader {
         return Song(id: file.relativePath,
                     title: title,
                     artist: artist ?? "Artista desconocido",
+                    albumArtist: albumArtist,
                     album: album ?? "Álbum desconocido",
                     trackNumber: trackNumber,
                     year: year,
@@ -110,6 +117,7 @@ enum MetadataReader {
                     hasArtwork: hasArtwork,
                     fileSize: file.size,
                     modified: file.modified,
+                    addedAt: nil,
                     metadataVersion: version)
     }
 

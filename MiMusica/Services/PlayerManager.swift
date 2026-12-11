@@ -107,37 +107,59 @@ final class PlayerManager {
         index + 1 < queue.count ? Array(queue[(index + 1)...]) : []
     }
 
-    func moveUpcoming(from source: IndexSet, to destination: Int) {
+    /// Tiempo que falta para acabar la cola
+    var remainingTime: Double {
+        guard index < queue.count else { return 0 }
+        let rest = queue[index...].reduce(0) { $0 + $1.duration }
+        return max(0, rest - currentTime)
+    }
+
+    /// Mueve canciones dentro de la cola completa (la que suena sigue sonando)
+    func moveInQueue(from source: IndexSet, to destination: Int) {
         guard current != nil else { return }
-        var up = upcoming
-        up.move(fromOffsets: source, toOffset: destination)
-        queue = Array(queue[...index]) + up
+        var items = queue.enumerated().map { (isCurrent: $0.offset == index, song: $0.element) }
+        items.move(fromOffsets: source, toOffset: destination)
+        queue = items.map { $0.song }
+        index = items.firstIndex(where: { $0.isCurrent }) ?? 0
         if !isShuffled { originalQueue = queue }
     }
 
-    func removeUpcoming(at offsets: IndexSet) {
-        guard current != nil else { return }
-        var up = upcoming
-        let removed = offsets.map { up[$0] }
-        up.remove(atOffsets: offsets)
-        queue = Array(queue[...index]) + up
-        if isShuffled {
-            for song in removed {
-                if let pos = originalQueue.firstIndex(where: { $0.id == song.id }) {
-                    originalQueue.remove(at: pos)
-                }
+    /// Quita canciones de la cola; si quitas la que suena, pasa a la siguiente
+    func removeFromQueue(at offsets: IndexSet) {
+        guard !queue.isEmpty else { return }
+        let removingCurrent = offsets.contains(index)
+        let removed = offsets.map { queue[$0] }
+        let before = offsets.filter { $0 < index }.count
+        queue.remove(atOffsets: offsets)
+        for song in removed {
+            if let pos = originalQueue.firstIndex(where: { $0.id == song.id }) {
+                originalQueue.remove(at: pos)
             }
-        } else {
-            originalQueue = queue
         }
+        guard !queue.isEmpty else { stop(); return }
+        index = min(max(0, index - before), queue.count - 1)
+        if removingCurrent { loadCurrent(autoplay: isPlaying) }
     }
 
-    /// Salta a una canción de "A continuación" (offset 0 = la siguiente)
-    func jumpToUpcoming(_ offset: Int) {
-        let target = index + 1 + offset
-        guard queue.indices.contains(target) else { return }
-        index = target
+    /// Salta a una posición de la cola
+    func jump(to position: Int) {
+        guard queue.indices.contains(position) else { return }
+        index = position
         loadCurrent(autoplay: true)
+    }
+
+    /// Vacía la cola y para la música
+    func stop() {
+        finishCrossfade()
+        activePlayer.pause()
+        activePlayer.replaceCurrentItem(with: nil)
+        queue = []
+        originalQueue = []
+        index = 0
+        isPlaying = false
+        currentTime = 0
+        duration = 0
+        updateNowPlaying()
     }
 
     func togglePlayPause() {

@@ -19,6 +19,7 @@ enum Paths {
 
     static let libraryFile = support.appendingPathComponent("library.json")
     static let playlistsFile = support.appendingPathComponent("playlists.json")
+    static let favoritesFile = support.appendingPathComponent("favorites.json")
 
     static let audioExtensions: Set<String> = ["mp3", "m4a", "m4b", "aac", "wav", "aif", "aiff", "caf", "flac", "mp4"]
 

@@ -1,15 +1,9 @@
 import SwiftUI
 
-extension View {
-    /// Barra del reproductor encima de las pestañas
-    func withMiniPlayer() -> some View {
-        safeAreaInset(edge: .bottom, spacing: 0) { MiniPlayerView() }
-    }
-}
-
+/// Barra pequeña del reproductor (abajo, en todas las pestañas menos Reproduciendo)
 struct MiniPlayerView: View {
     @Environment(PlayerManager.self) private var player
-    @State private var showFull = false
+    @Environment(Router.self) private var router
 
     var body: some View {
         if let song = player.current {
@@ -39,67 +33,105 @@ struct MiniPlayerView: View {
             .padding(.horizontal, 8)
             .padding(.bottom, 6)
             .contentShape(Rectangle())
-            .onTapGesture { showFull = true }
-            .sheet(isPresented: $showFull) { NowPlayingView() }
+            .onTapGesture { router.tab = .nowPlaying }
         }
     }
 }
 
+/// Pestaña Reproduciendo. Toca la carátula para ver la letra (y vuelve tocando el botón de letra).
 struct NowPlayingView: View {
     @Environment(PlayerManager.self) private var player
+    @Environment(LibraryStore.self) private var library
+    @Environment(Router.self) private var router
     @State private var scrubValue: Double = 0
     @State private var isScrubbing = false
     @State private var showAddToPlaylist = false
     @AppStorage("showLyrics") private var showLyrics = false
-    @State private var showQueue = false
 
     var body: some View {
-        let song = player.current
+        if let song = player.current {
+            playerBody(song)
+        } else {
+            ContentUnavailableView {
+                Label("No suena nada", systemImage: "music.note")
+            } description: {
+                Text("Elige una canción en Álbumes, Artistas o Listas.")
+            } actions: {
+                Button("Ir a Álbumes") { router.tab = .albums }
+                    .buttonStyle(.borderedProminent)
+            }
+        }
+    }
+
+    private func toggleLyrics() {
+        withAnimation(.easeInOut(duration: 0.25)) { showLyrics.toggle() }
+    }
+
+    @ViewBuilder
+    private func playerBody(_ song: Song) -> some View {
         let time = player.currentTime
         let total = max(player.duration, 1)
         let shown = isScrubbing ? scrubValue : min(time, total)
+        let isFavorite = library.isFavorite(song)
 
-        VStack(spacing: 22) {
-            if showLyrics, let song {
-                LyricsPanel(song: song)
-            } else {
-                Spacer(minLength: 0)
-
-                ArtworkView(song: song, cornerRadius: 18)
-                    .frame(maxWidth: 340)
-                    .shadow(color: .black.opacity(0.3), radius: 24, y: 12)
-                    .scaleEffect(player.isPlaying ? 1 : 0.86)
-                    .animation(.spring(duration: 0.45), value: player.isPlaying)
-
-                Spacer(minLength: 0)
+        VStack(spacing: 18) {
+            // Carátula o letra
+            Group {
+                if showLyrics {
+                    LyricsPanel(song: song, onTapBackground: toggleLyrics)
+                } else {
+                    VStack {
+                        Spacer(minLength: 0)
+                        ArtworkView(song: song, cornerRadius: 14)
+                            .frame(maxWidth: 360)
+                            .shadow(color: .black.opacity(0.3), radius: 24, y: 12)
+                            .scaleEffect(player.isPlaying ? 1 : 0.9)
+                            .animation(.spring(duration: 0.45), value: player.isPlaying)
+                            .onTapGesture { toggleLyrics() }
+                        Spacer(minLength: 0)
+                    }
+                }
             }
+            .frame(maxHeight: .infinity)
 
-            HStack(alignment: .center) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(song?.title ?? "Nada sonando").font(.title2.bold()).lineLimit(1)
-                    Text(song?.artist ?? "").font(.title3).foregroundStyle(.secondary).lineLimit(1)
+            // Título
+            VStack(spacing: 4) {
+                Text(song.title).font(.title2.bold()).lineLimit(1)
+                Text(song.artist).font(.body).foregroundStyle(.secondary).lineLimit(1)
+                Text(song.album).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+            }
+            .multilineTextAlignment(.center)
+
+            // Acciones (como Musicolet)
+            HStack(spacing: 26) {
+                Button { library.toggleFavorite(song) } label: {
+                    Image(systemName: isFavorite ? "heart.fill" : "heart")
+                        .foregroundStyle(isFavorite ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+                }
+                Button { toggleLyrics() } label: {
+                    Image(systemName: showLyrics ? "quote.bubble.fill" : "quote.bubble")
+                        .foregroundStyle(showLyrics ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+                }
+                Button { showAddToPlaylist = true } label: {
+                    Image(systemName: "text.badge.plus")
+                }
+                Button { router.tab = .queue } label: {
+                    Image(systemName: "list.bullet")
                 }
                 Spacer()
-                if song != nil {
-                    HStack(spacing: 18) {
-                        Button {
-                            withAnimation(.easeInOut(duration: 0.25)) { showLyrics.toggle() }
-                        } label: {
-                            Image(systemName: showLyrics ? "quote.bubble.fill" : "quote.bubble")
-                                .font(.title2)
-                                .foregroundStyle(showLyrics ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
-                        }
-                        Button { showQueue = true } label: {
-                            Image(systemName: "list.bullet").font(.title2)
-                        }
-                        Button { showAddToPlaylist = true } label: {
-                            Image(systemName: "text.badge.plus").font(.title2)
-                        }
-                    }
-                    .buttonStyle(.plain)
+                Button { player.cycleRepeat() } label: {
+                    Image(systemName: player.repeatMode == .one ? "repeat.1" : "repeat")
+                        .foregroundStyle(player.repeatMode == .off ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tint))
+                }
+                Button { player.toggleShuffle() } label: {
+                    Image(systemName: "shuffle")
+                        .foregroundStyle(player.isShuffled ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
                 }
             }
+            .font(.title3)
+            .buttonStyle(.plain)
 
+            // Barra de tiempo
             VStack(spacing: 4) {
                 Slider(value: Binding(get: { shown }, set: { scrubValue = $0 }),
                        in: 0...total,
@@ -115,47 +147,40 @@ struct NowPlayingView: View {
                 HStack {
                     Text(shown.mmss)
                     Spacer()
-                    Text("-" + max(total - shown, 0).mmss)
+                    Text(total.mmss)
                 }
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(.secondary)
             }
 
+            // Controles
             HStack {
-                Button { player.toggleShuffle() } label: {
-                    Image(systemName: "shuffle")
-                        .foregroundStyle(player.isShuffled ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                }
+                RoutePicker().frame(width: 36, height: 36)
                 Spacer()
                 Button { player.previous() } label: {
-                    Image(systemName: "backward.fill").font(.largeTitle)
+                    Image(systemName: "backward.end.fill").font(.largeTitle)
                 }
                 Spacer()
                 Button { player.togglePlayPause() } label: {
-                    Image(systemName: player.isPlaying ? "pause.circle.fill" : "play.circle.fill")
-                        .font(.system(size: 76))
+                    Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                        .font(.system(size: 52))
+                        .frame(width: 70, height: 70)
                 }
                 Spacer()
                 Button { player.next() } label: {
-                    Image(systemName: "forward.fill").font(.largeTitle)
+                    Image(systemName: "forward.end.fill").font(.largeTitle)
                 }
                 Spacer()
-                Button { player.cycleRepeat() } label: {
-                    Image(systemName: player.repeatMode == .one ? "repeat.1" : "repeat")
-                        .foregroundStyle(player.repeatMode == .off ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tint))
-                }
+                Color.clear.frame(width: 36, height: 36)
             }
-            .font(.title2)
             .buttonStyle(.plain)
-
-            RoutePicker().frame(width: 44, height: 44)
         }
-        .padding(.horizontal, 28)
-        .padding(.top, 30)
-        .padding(.bottom, 16)
+        .padding(.horizontal, 24)
+        .padding(.top, 16)
+        .padding(.bottom, 12)
         .background {
             ZStack {
-                if let song, let image = ArtworkCache.shared.image(for: song) {
+                if let image = ArtworkCache.shared.image(for: song) {
                     Image(uiImage: image)
                         .resizable()
                         .scaledToFill()
@@ -166,10 +191,8 @@ struct NowPlayingView: View {
             }
             .ignoresSafeArea()
         }
-        .presentationDragIndicator(.visible)
         .sheet(isPresented: $showAddToPlaylist) {
-            if let song { AddToPlaylistSheet(songIDs: [song.id]) }
+            AddToPlaylistSheet(songIDs: [song.id])
         }
-        .sheet(isPresented: $showQueue) { QueueView() }
     }
 }

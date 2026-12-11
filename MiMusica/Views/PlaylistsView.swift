@@ -1,55 +1,5 @@
 import SwiftUI
 
-struct PlaylistsView: View {
-    @Environment(LibraryStore.self) private var library
-    @State private var showNew = false
-    @State private var newName = ""
-
-    var body: some View {
-        List {
-            ForEach(library.playlists) { playlist in
-                NavigationLink {
-                    PlaylistDetailView(playlistID: playlist.id)
-                } label: {
-                    HStack(spacing: 12) {
-                        ArtworkView(song: library.songs(in: playlist).first(where: \.hasArtwork),
-                                    size: 56, cornerRadius: 8)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(playlist.name).font(.headline)
-                            Text("\(library.songs(in: playlist).count) canciones")
-                                .font(.subheadline).foregroundStyle(.secondary)
-                        }
-                    }
-                }
-            }
-            .onDelete { library.deletePlaylists(at: $0) }
-        }
-        .listStyle(.plain)
-        .navigationTitle("Playlists")
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { showNew = true } label: { Image(systemName: "plus") }
-            }
-        }
-        .alert("Nueva playlist", isPresented: $showNew) {
-            TextField("Nombre", text: $newName)
-            Button("Crear") { library.createPlaylist(named: newName); newName = "" }
-            Button("Cancelar", role: .cancel) { newName = "" }
-        }
-        .overlay {
-            if library.playlists.isEmpty {
-                ContentUnavailableView {
-                    Label("Sin playlists", systemImage: "music.note.list")
-                } description: {
-                    Text("Crea una y añade canciones desde aquí o manteniendo pulsada cualquier canción.")
-                } actions: {
-                    Button("Crear playlist") { showNew = true }.buttonStyle(.borderedProminent)
-                }
-            }
-        }
-    }
-}
-
 struct PlaylistDetailView: View {
     let playlistID: UUID
     @Environment(LibraryStore.self) private var library

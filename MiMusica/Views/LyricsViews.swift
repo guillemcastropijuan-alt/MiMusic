@@ -4,6 +4,8 @@ import UIKit
 /// Letra de la canción que suena (sincronizada si trae tiempos)
 struct LyricsPanel: View {
     let song: Song
+    /// Al tocar la letra normal (sin tiempos) vuelve a la carátula
+    var onTapBackground: (() -> Void)? = nil
     @State private var lyrics: Lyrics?
     @State private var loading = true
     @State private var searching = false
@@ -23,6 +25,8 @@ struct LyricsPanel: View {
                         .font(.title3.weight(.semibold))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.vertical, 16)
+                        .contentShape(Rectangle())
+                        .onTapGesture { onTapBackground?() }
                 }
                 .scrollIndicators(.hidden)
             } else {

@@ -84,8 +84,16 @@ struct SongMenuItems: View {
     var onAddToPlaylist: () -> Void
     var onDelete: (() -> Void)? = nil
     @Environment(PlayerManager.self) private var player
+    @Environment(LibraryStore.self) private var library
 
     var body: some View {
+        Button { library.toggleFavorite(song) } label: {
+            if library.isFavorite(song) {
+                Label("Quitar de favoritas", systemImage: "heart.slash")
+            } else {
+                Label("Añadir a favoritas", systemImage: "heart")
+            }
+        }
         Button { player.playNext(song) } label: {
             Label("Reproducir a continuación", systemImage: "text.line.first.and.arrowtriangle.forward")
         }

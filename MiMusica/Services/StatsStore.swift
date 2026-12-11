@@ -135,6 +135,22 @@ final class StatsStore {
                        topArtists: Array(topArtists.prefix(10)))
     }
 
+    /// Últimas canciones escuchadas (sin repetir), la más reciente primero
+    func recentlyPlayedIDs(limit: Int = 100) -> [String] {
+        var seen = Set<String>()
+        var result: [String] = []
+        for e in events.reversed() where !seen.contains(e.songID) {
+            seen.insert(e.songID)
+            result.append(e.songID)
+            if result.count >= limit { break }
+        }
+        return result
+    }
+
+    func playedIDs() -> Set<String> {
+        Set(events.map(\.songID))
+    }
+
     func playCount(for songID: String) -> Int {
         events.reduce(0) { $0 + ($1.songID == songID ? 1 : 0) }
     }

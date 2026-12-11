@@ -40,7 +40,8 @@ struct SongsView: View {
             }
         }
         .listStyle(.plain)
-        .navigationTitle("Canciones")
+        .navigationTitle("Todas las canciones")
+        .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $searchText, prompt: "Canciones, artistas o álbumes")
         .refreshable { await library.rescan() }
         .toolbar {
