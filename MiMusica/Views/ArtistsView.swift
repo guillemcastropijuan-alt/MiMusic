@@ -72,6 +72,7 @@ struct ArtistDetailView: View {
     @State private var photoItem: PhotosPickerItem?
     @State private var showPhotoPicker = false
     @State private var photoTarget = ""
+    @State private var openAlbumID: String?
 
     var body: some View {
         bodyContent
@@ -139,7 +140,7 @@ struct ArtistDetailView: View {
 
                 if !artist.albums.isEmpty {
                     Section("Álbumes") {
-                        AlbumGrid(albums: artist.albums)
+                        AlbumGrid(albums: artist.albums, openAlbum: $openAlbumID)
                             .padding(.vertical, 6)
                             .listRowSeparator(.hidden)
                     }
@@ -160,6 +161,9 @@ struct ArtistDetailView: View {
             .listStyle(.plain)
             .navigationTitle(artist.name)
             .navigationBarTitleDisplayMode(.inline)
+            .navigationDestination(item: $openAlbumID) { id in
+                AlbumDetailView(albumID: id)
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {

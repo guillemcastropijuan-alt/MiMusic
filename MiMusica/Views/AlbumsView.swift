@@ -62,6 +62,9 @@ struct AlbumGrid: View {
     var columns: [GridItem] = Array(repeating: GridItem(.flexible(), spacing: 10), count: 3)
     /// Si no está vacío, primera casilla "Singles"
     var singles: [Song] = []
+    /// Dentro de una List, cada NavigationLink de la cuadrícula se abriría a la vez
+    /// (tocar uno abría todos los álbumes). Ahí se usa esto y la pantalla abre el álbum.
+    var openAlbum: Binding<String?>? = nil
     @Environment(LibraryStore.self) private var library
 
     var body: some View {
@@ -89,12 +92,21 @@ struct AlbumGrid: View {
                 .buttonStyle(.plain)
             }
             ForEach(albums) { album in
-                NavigationLink {
-                    AlbumDetailView(albumID: album.id)
-                } label: {
-                    AlbumCell(album: album)
+                if let openAlbum {
+                    Button {
+                        openAlbum.wrappedValue = album.id
+                    } label: {
+                        AlbumCell(album: album)
+                    }
+                    .buttonStyle(.plain)
+                } else {
+                    NavigationLink {
+                        AlbumDetailView(albumID: album.id)
+                    } label: {
+                        AlbumCell(album: album)
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
         }
     }
