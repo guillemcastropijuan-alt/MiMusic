@@ -8,8 +8,12 @@ final class LibraryStore {
     var songs: [Song] = []
     var playlists: [Playlist] = []
     private(set) var isScanning = false
+    /// Progreso del escaneo cuando hay canciones nuevas que leer
+    private(set) var scanDone = 0
+    private(set) var scanTotal = 0
 
     @ObservationIgnored private var pendingRescan = false
+    @ObservationIgnored private var forceNext = false
 
     init() {
         songs = Self.loadJSON([Song].self, from: Paths.libraryFile) ?? []
@@ -18,34 +22,63 @@ final class LibraryStore {
 
     // MARK: - Escaneo
 
-    func rescan() async {
+    /// force = volver a leer las etiquetas de todas las canciones
+    func rescan(force: Bool = false) async {
+        if force { forceNext = true }
         if isScanning { pendingRescan = true; return }
         isScanning = true
         repeat {
             pendingRescan = false
-            await performScan()
+            let f = forceNext
+            forceNext = false
+            await performScan(force: f)
         } while pendingRescan
         isScanning = false
+        scanDone = 0
+        scanTotal = 0
     }
 
-    private func performScan() async {
+    private func performScan(force: Bool) async {
         let files = await Task.detached { Paths.scanAudioFiles() }.value
         let known = Dictionary(songs.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
 
-        var result: [Song] = []
-        for file in files {
-            if let old = known[file.relativePath],
-               old.fileSize == file.size,
-               abs(old.modified - file.modified) < 1 {
-                result.append(old)
-            } else {
-                ArtworkCache.shared.remove(file.relativePath)
-                result.append(await MetadataReader.read(file))
-            }
+        let toRead = files.filter { file in
+            guard !force, let old = known[file.relativePath] else { return true }
+            return old.metadataVersion != MetadataReader.version
+                || old.fileSize != file.size
+                || abs(old.modified - file.modified) >= 1
         }
-        result.sort { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
-        if result != songs {
-            songs = result
+
+        let currentPaths = Set(files.map(\.relativePath))
+        // Quita de la lista las canciones cuyo archivo ya no existe
+        var result: [Song] = songs.filter { currentPaths.contains($0.id) }
+        var indexByID = Dictionary(result.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { a, _ in a })
+
+        scanTotal = toRead.count
+        scanDone = 0
+        var sinceSave = 0
+
+        for file in toRead {
+            ArtworkCache.shared.remove(file.relativePath)
+            let song = await MetadataReader.read(file)
+            if let i = indexByID[song.id] {
+                result[i] = song
+            } else {
+                indexByID[song.id] = result.count
+                result.append(song)
+            }
+            sinceSave += 1
+            if sinceSave % 20 == 0 { scanDone = sinceSave }
+            // Con muchas canciones nuevas, enseña y guarda el progreso cada 100
+            if sinceSave % 100 == 0 { publish(result) }
+        }
+        publish(result)
+    }
+
+    private func publish(_ list: [Song]) {
+        let sorted = list.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+        if sorted != songs {
+            songs = sorted
             saveLibrary()
         }
     }
@@ -53,15 +86,26 @@ final class LibraryStore {
     // MARK: - Importar / borrar
 
     func importFiles(_ urls: [URL]) async {
+        let fm = FileManager.default
         for url in urls {
             let access = url.startAccessingSecurityScopedResource()
+            defer { if access { url.stopAccessingSecurityScopedResource() } }
+
+            // Si ya hay un archivo con el mismo nombre y tamaño, no lo vuelve a copiar
+            let existing = Paths.documents.appendingPathComponent(url.lastPathComponent)
+            if fm.fileExists(atPath: existing.path),
+               let a = try? fm.attributesOfItem(atPath: existing.path)[.size] as? NSNumber,
+               let b = try? fm.attributesOfItem(atPath: url.path)[.size] as? NSNumber,
+               a == b {
+                continue
+            }
+
             let destination = Paths.uniqueDestination(for: url.lastPathComponent)
             do {
-                try FileManager.default.copyItem(at: url, to: destination)
+                try fm.copyItem(at: url, to: destination)
             } catch {
                 print("Error importando \(url.lastPathComponent): \(error)")
             }
-            if access { url.stopAccessingSecurityScopedResource() }
         }
         await rescan()
     }
@@ -90,23 +134,47 @@ final class LibraryStore {
         }
     }
 
+    func song(withID id: String) -> Song? {
+        songs.first { $0.id == id }
+    }
+
     var albums: [Album] {
         Dictionary(grouping: songs, by: \.album)
             .map { name, albumSongs in
                 let artists = Set(albumSongs.map(\.artist))
-                let sorted = albumSongs.sorted { a, b in
-                    switch (a.trackNumber, b.trackNumber) {
-                    case let (x?, y?) where x != y: return x < y
-                    case (_?, nil): return true
-                    case (nil, _?): return false
-                    default: return a.title.localizedStandardCompare(b.title) == .orderedAscending
-                    }
-                }
                 return Album(name: name,
                              artist: artists.count == 1 ? (artists.first ?? "") : "Varios artistas",
-                             songs: sorted)
+                             songs: albumSongs.sortedForBrowsing())
             }
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    func groups(for kind: GroupKind) -> [SongGroup] {
+        switch kind {
+        case .artist:
+            return Dictionary(grouping: songs, by: \.artist)
+                .map { SongGroup(id: $0.key, title: $0.key, songs: $0.value.sortedForBrowsing()) }
+                .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+        case .genre:
+            return Dictionary(grouping: songs) { $0.genre ?? "Sin género" }
+                .map { SongGroup(id: $0.key, title: $0.key, songs: $0.value.sortedForBrowsing()) }
+                .sorted { a, b in
+                    if a.title == "Sin género" { return false }
+                    if b.title == "Sin género" { return true }
+                    return a.title.localizedStandardCompare(b.title) == .orderedAscending
+                }
+        case .year:
+            return Dictionary(grouping: songs) { $0.year ?? 0 }
+                .map { year, list in
+                    SongGroup(id: "\(year)", title: year == 0 ? "Sin año" : "\(year)", songs: list.sortedForBrowsing())
+                }
+                .sorted { a, b in
+                    let ya = Int(a.id) ?? 0, yb = Int(b.id) ?? 0
+                    if ya == 0 { return false }
+                    if yb == 0 { return true }
+                    return ya > yb
+                }
+        }
     }
 
     func songs(in playlist: Playlist) -> [Song] {

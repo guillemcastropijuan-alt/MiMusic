@@ -57,6 +57,7 @@ struct PlaylistDetailView: View {
     @State private var showPicker = false
     @State private var showRename = false
     @State private var newName = ""
+    @State private var editMode: EditMode = .inactive
 
     var body: some View {
         if let playlist = library.playlists.first(where: { $0.id == playlistID }) {
@@ -83,10 +84,15 @@ struct PlaylistDetailView: View {
                 }
             }
             .listStyle(.plain)
+            .environment(\.editMode, $editMode)
             .navigationTitle(playlist.name)
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    if !songs.isEmpty { EditButton() }
+                    if !songs.isEmpty {
+                        Button(editMode.isEditing ? "Hecho" : "Ordenar") {
+                            withAnimation { editMode = editMode.isEditing ? .inactive : .active }
+                        }
+                    }
                     Menu {
                         Button { showPicker = true } label: { Label("Añadir canciones", systemImage: "plus") }
                         Button { newName = playlist.name; showRename = true } label: {

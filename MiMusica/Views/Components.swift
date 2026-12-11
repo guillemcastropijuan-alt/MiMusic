@@ -89,6 +89,9 @@ struct SongMenuItems: View {
         Button { player.playNext(song) } label: {
             Label("Reproducir a continuación", systemImage: "text.line.first.and.arrowtriangle.forward")
         }
+        Button { player.addToQueue(song) } label: {
+            Label("Añadir a la cola", systemImage: "text.line.last.and.arrowtriangle.forward")
+        }
         Button(action: onAddToPlaylist) {
             Label("Añadir a playlist", systemImage: "text.badge.plus")
         }

@@ -2,14 +2,23 @@ import SwiftUI
 
 @main
 struct MiMusicaApp: App {
-    @State private var library = LibraryStore()
-    @State private var player = PlayerManager()
+    @State private var library: LibraryStore
+    @State private var stats: StatsStore
+    @State private var player: PlayerManager
     @Environment(\.scenePhase) private var scenePhase
+
+    init() {
+        let stats = StatsStore()
+        _library = State(initialValue: LibraryStore())
+        _stats = State(initialValue: stats)
+        _player = State(initialValue: PlayerManager(stats: stats))
+    }
 
     var body: some Scene {
         WindowGroup {
             ContentView()
                 .environment(library)
+                .environment(stats)
                 .environment(player)
                 .tint(.pink)
                 .task { await library.rescan() }
@@ -24,17 +33,21 @@ struct MiMusicaApp: App {
 struct ContentView: View {
     var body: some View {
         TabView {
-            NavigationStack { SongsView() }
+            NavigationStack { LibraryHomeView() }
                 .withMiniPlayer()
-                .tabItem { Label("Canciones", systemImage: "music.note") }
+                .tabItem { Label("Biblioteca", systemImage: "music.note.house") }
 
-            NavigationStack { AlbumsView() }
+            NavigationStack { StatsView() }
                 .withMiniPlayer()
-                .tabItem { Label("Álbumes", systemImage: "square.stack") }
+                .tabItem { Label("Más escuchadas", systemImage: "chart.bar.fill") }
 
             NavigationStack { PlaylistsView() }
                 .withMiniPlayer()
                 .tabItem { Label("Playlists", systemImage: "music.note.list") }
+
+            NavigationStack { SettingsView() }
+                .withMiniPlayer()
+                .tabItem { Label("Ajustes", systemImage: "gearshape") }
         }
     }
 }

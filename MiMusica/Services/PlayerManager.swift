@@ -3,7 +3,9 @@ import MediaPlayer
 import Observation
 import UIKit
 
-/// Reproductor: cola, aleatorio, repetir, segundo plano y controles de la pantalla de bloqueo
+/// Reproductor: cola, aleatorio, repetir, fundido entre canciones, registro de escuchas
+/// y controles de la pantalla de bloqueo.
+/// Usa dos AVPlayer: mientras una canción se apaga, la siguiente arranca en el otro.
 @MainActor
 @Observable
 final class PlayerManager {
@@ -16,16 +18,31 @@ final class PlayerManager {
     private(set) var duration: Double = 0
     private(set) var isShuffled = false
     private(set) var repeatMode: RepeatMode = .off
+    /// Segundos de fundido entre canciones (0 = desactivado)
+    private(set) var crossfadeSeconds: Double = UserDefaults.standard.double(forKey: "crossfadeSeconds")
 
     var current: Song? { queue.indices.contains(index) ? queue[index] : nil }
 
     @ObservationIgnored private var originalQueue: [Song] = []
-    @ObservationIgnored private var timeObserver: Any?
+    @ObservationIgnored private var players: [AVPlayer] = [AVPlayer(), AVPlayer()]
+    @ObservationIgnored private var active = 0
+    @ObservationIgnored private var timeObservers: [Any] = []
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
-    @ObservationIgnored private var statusObservation: NSKeyValueObservation?
-    private let player = AVPlayer()
+    @ObservationIgnored private var statusObservations: [NSKeyValueObservation] = []
+    @ObservationIgnored private var fadeTimer: Timer?
+    @ObservationIgnored private var isCrossfading = false
+    // Contador de escucha de la canción actual
+    @ObservationIgnored private var listened: Double = 0
+    @ObservationIgnored private var lastTick: Double = 0
+    @ObservationIgnored private var countedCurrent = false
 
-    init() {
+    private let stats: StatsStore
+
+    private var activePlayer: AVPlayer { players[active] }
+    private var otherPlayer: AVPlayer { players[1 - active] }
+
+    init(stats: StatsStore) {
+        self.stats = stats
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
         setupObservers()
         setupRemoteCommands()
@@ -76,21 +93,69 @@ final class PlayerManager {
         }
     }
 
+    /// Añade al final de la cola
+    func addToQueue(_ song: Song) {
+        guard current != nil else { play([song], startAt: 0); return }
+        queue.append(song)
+        originalQueue.append(song)
+    }
+
+    // MARK: - Editar la cola
+
+    /// Canciones que vienen después de la actual
+    var upcoming: [Song] {
+        index + 1 < queue.count ? Array(queue[(index + 1)...]) : []
+    }
+
+    func moveUpcoming(from source: IndexSet, to destination: Int) {
+        guard current != nil else { return }
+        var up = upcoming
+        up.move(fromOffsets: source, toOffset: destination)
+        queue = Array(queue[...index]) + up
+        if !isShuffled { originalQueue = queue }
+    }
+
+    func removeUpcoming(at offsets: IndexSet) {
+        guard current != nil else { return }
+        var up = upcoming
+        let removed = offsets.map { up[$0] }
+        up.remove(atOffsets: offsets)
+        queue = Array(queue[...index]) + up
+        if isShuffled {
+            for song in removed {
+                if let pos = originalQueue.firstIndex(where: { $0.id == song.id }) {
+                    originalQueue.remove(at: pos)
+                }
+            }
+        } else {
+            originalQueue = queue
+        }
+    }
+
+    /// Salta a una canción de "A continuación" (offset 0 = la siguiente)
+    func jumpToUpcoming(_ offset: Int) {
+        let target = index + 1 + offset
+        guard queue.indices.contains(target) else { return }
+        index = target
+        loadCurrent(autoplay: true)
+    }
+
     func togglePlayPause() {
         isPlaying ? pause() : resume()
     }
 
     func resume() {
         guard current != nil else { return }
-        if player.currentItem == nil { loadCurrent(autoplay: true); return }
+        if activePlayer.currentItem == nil { loadCurrent(autoplay: true); return }
         try? AVAudioSession.sharedInstance().setActive(true)
-        player.play()
+        activePlayer.play()
         isPlaying = true
         updateNowPlaying()
     }
 
     func pause() {
-        player.pause()
+        finishCrossfade()
+        activePlayer.pause()
         isPlaying = false
         updateNowPlaying()
     }
@@ -126,9 +191,11 @@ final class PlayerManager {
     }
 
     func seek(to seconds: Double) {
+        finishCrossfade()
         currentTime = seconds
-        player.seek(to: CMTime(seconds: seconds, preferredTimescale: 600),
-                    toleranceBefore: .zero, toleranceAfter: .zero)
+        lastTick = seconds
+        activePlayer.seek(to: CMTime(seconds: seconds, preferredTimescale: 600),
+                          toleranceBefore: .zero, toleranceAfter: .zero)
         updateNowPlaying()
     }
 
@@ -154,59 +221,173 @@ final class PlayerManager {
         }
     }
 
-    // MARK: - Internos
+    func setCrossfade(_ seconds: Double) {
+        crossfadeSeconds = max(0, min(12, seconds.rounded()))
+        UserDefaults.standard.set(crossfadeSeconds, forKey: "crossfadeSeconds")
+    }
+
+    // MARK: - Carga de canciones
 
     private func loadCurrent(autoplay: Bool) {
+        finishCrossfade()
         guard let song = current else { return }
-        player.replaceCurrentItem(with: AVPlayerItem(url: song.url))
+        resetListenCounter()
+        activePlayer.replaceCurrentItem(with: AVPlayerItem(url: song.url))
+        activePlayer.volume = 1
         currentTime = 0
         duration = song.duration
         if autoplay {
             resume()
         } else {
-            player.pause()
+            activePlayer.pause()
             isPlaying = false
             updateNowPlaying()
         }
     }
 
-    private func itemDidFinish() {
+    private func itemDidFinish(_ item: AVPlayerItem?) {
+        // Ignora el final de la canción que se está apagando en el fundido
+        guard let item, item === activePlayer.currentItem else { return }
         if repeatMode == .one {
             seek(to: 0)
-            player.play()
+            resetListenCounter()
+            activePlayer.play()
         } else {
             next()
         }
     }
 
-    private func tick(_ seconds: Double) {
-        guard seconds.isFinite else { return }
-        currentTime = seconds
-        if duration <= 0, let d = player.currentItem?.duration.seconds, d.isFinite, d > 0 {
-            duration = d
-            updateNowPlaying()
+    // MARK: - Fundido entre canciones
+
+    private func nextIndexForAutoAdvance() -> Int? {
+        if index + 1 < queue.count { return index + 1 }
+        return repeatMode == .all && !queue.isEmpty ? 0 : nil
+    }
+
+    private func maybeStartCrossfade() {
+        let fade = crossfadeSeconds
+        guard fade > 0, !isCrossfading, isPlaying, repeatMode != .one,
+              duration > fade * 2, currentTime >= duration - fade,
+              let nextIndex = nextIndexForAutoAdvance() else { return }
+        startCrossfade(to: nextIndex, fade: fade)
+    }
+
+    private func startCrossfade(to nextIndex: Int, fade: Double) {
+        let outgoing = activePlayer
+        active = 1 - active
+        index = nextIndex
+        guard let song = current else { return }
+
+        isCrossfading = true
+        resetListenCounter()
+        let incoming = activePlayer
+        incoming.replaceCurrentItem(with: AVPlayerItem(url: song.url))
+        incoming.volume = 0
+        incoming.play()
+        currentTime = 0
+        duration = song.duration
+        updateNowPlaying()
+
+        let start = Date()
+        let timer = Timer(timeInterval: 0.05, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                let progress = min(1, Date().timeIntervalSince(start) / fade)
+                incoming.volume = Float(progress)
+                outgoing.volume = Float(1 - progress)
+                if progress >= 1 { self.finishCrossfade() }
+            }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        fadeTimer = timer
+    }
+
+    /// Termina el fundido al momento: para la canción saliente y deja la nueva a todo volumen
+    private func finishCrossfade() {
+        fadeTimer?.invalidate()
+        fadeTimer = nil
+        guard isCrossfading else { return }
+        isCrossfading = false
+        otherPlayer.pause()
+        otherPlayer.replaceCurrentItem(with: nil)
+        otherPlayer.volume = 1
+        activePlayer.volume = 1
+    }
+
+    // MARK: - Registro de escuchas
+
+    private func resetListenCounter() {
+        listened = 0
+        lastTick = 0
+        countedCurrent = false
+    }
+
+    /// Cuenta como escuchada al oír la mitad de la canción (máximo 4 minutos)
+    private func checkListened() {
+        guard !countedCurrent, let song = current else { return }
+        let threshold = duration > 0 ? min(duration * 0.5, 240) : 30
+        if listened >= threshold {
+            countedCurrent = true
+            stats.record(song, seconds: duration > 0 ? duration : listened)
         }
     }
 
+    private func tick(_ seconds: Double, from playerIndex: Int) {
+        guard playerIndex == active, seconds.isFinite else { return }
+        let delta = seconds - lastTick
+        if isPlaying, delta > 0, delta < 1.5 {
+            listened += delta
+            checkListened()
+        }
+        lastTick = seconds
+        currentTime = seconds
+        if duration <= 0, let d = activePlayer.currentItem?.duration.seconds, d.isFinite, d > 0 {
+            duration = d
+            updateNowPlaying()
+        }
+        maybeStartCrossfade()
+    }
+
+    // MARK: - Observadores
+
     private func handleInterruption(typeRaw: UInt?, optionsRaw: UInt?) {
         guard let typeRaw, let type = AVAudioSession.InterruptionType(rawValue: typeRaw) else { return }
-        if type == .ended, let optionsRaw,
-           AVAudioSession.InterruptionOptions(rawValue: optionsRaw).contains(.shouldResume) {
+        if type == .began {
+            finishCrossfade()
+        } else if type == .ended, let optionsRaw,
+                  AVAudioSession.InterruptionOptions(rawValue: optionsRaw).contains(.shouldResume) {
             resume()
         }
     }
 
     private func setupObservers() {
-        timeObserver = player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.5, preferredTimescale: 600),
-                                                      queue: .main) { [weak self] time in
-            let seconds = time.seconds
-            MainActor.assumeIsolated { self?.tick(seconds) }
+        for (i, player) in players.enumerated() {
+            let observer = player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.25, preferredTimescale: 600),
+                                                          queue: .main) { [weak self] time in
+                let seconds = time.seconds
+                MainActor.assumeIsolated { self?.tick(seconds, from: i) }
+            }
+            timeObservers.append(observer)
+
+            // Mantiene isPlaying correcto si se pausa solo (p. ej. al desconectar los auriculares)
+            let status = player.observe(\.timeControlStatus, options: [.new]) { [weak self] _, _ in
+                Task { @MainActor in
+                    guard let self, i == self.active else { return }
+                    let playing = self.activePlayer.timeControlStatus != .paused
+                    if self.isPlaying != playing {
+                        self.isPlaying = playing
+                        self.updateNowPlaying()
+                    }
+                }
+            }
+            statusObservations.append(status)
         }
 
         let center = NotificationCenter.default
         observers.append(center.addObserver(forName: AVPlayerItem.didPlayToEndTimeNotification,
-                                            object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.itemDidFinish() }
+                                            object: nil, queue: .main) { [weak self] note in
+            let item = note.object as? AVPlayerItem
+            MainActor.assumeIsolated { self?.itemDidFinish(item) }
         })
         observers.append(center.addObserver(forName: AVAudioSession.interruptionNotification,
                                             object: nil, queue: .main) { [weak self] note in
@@ -214,16 +395,6 @@ final class PlayerManager {
             let optionsRaw = note.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt
             MainActor.assumeIsolated { self?.handleInterruption(typeRaw: typeRaw, optionsRaw: optionsRaw) }
         })
-
-        // Mantiene isPlaying correcto si se pausa solo (p. ej. al desconectar los auriculares)
-        statusObservation = player.observe(\.timeControlStatus, options: [.new]) { [weak self] player, _ in
-            let playing = player.timeControlStatus != .paused
-            Task { @MainActor in
-                guard let self, self.isPlaying != playing else { return }
-                self.isPlaying = playing
-                self.updateNowPlaying()
-            }
-        }
     }
 
     private func setupRemoteCommands() {

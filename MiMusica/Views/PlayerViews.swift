@@ -50,6 +50,8 @@ struct NowPlayingView: View {
     @State private var scrubValue: Double = 0
     @State private var isScrubbing = false
     @State private var showAddToPlaylist = false
+    @AppStorage("showLyrics") private var showLyrics = false
+    @State private var showQueue = false
 
     var body: some View {
         let song = player.current
@@ -58,15 +60,19 @@ struct NowPlayingView: View {
         let shown = isScrubbing ? scrubValue : min(time, total)
 
         VStack(spacing: 22) {
-            Spacer(minLength: 0)
+            if showLyrics, let song {
+                LyricsPanel(song: song)
+            } else {
+                Spacer(minLength: 0)
 
-            ArtworkView(song: song, cornerRadius: 18)
-                .frame(maxWidth: 340)
-                .shadow(color: .black.opacity(0.3), radius: 24, y: 12)
-                .scaleEffect(player.isPlaying ? 1 : 0.86)
-                .animation(.spring(duration: 0.45), value: player.isPlaying)
+                ArtworkView(song: song, cornerRadius: 18)
+                    .frame(maxWidth: 340)
+                    .shadow(color: .black.opacity(0.3), radius: 24, y: 12)
+                    .scaleEffect(player.isPlaying ? 1 : 0.86)
+                    .animation(.spring(duration: 0.45), value: player.isPlaying)
 
-            Spacer(minLength: 0)
+                Spacer(minLength: 0)
+            }
 
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: 4) {
@@ -75,8 +81,20 @@ struct NowPlayingView: View {
                 }
                 Spacer()
                 if song != nil {
-                    Button { showAddToPlaylist = true } label: {
-                        Image(systemName: "text.badge.plus").font(.title2)
+                    HStack(spacing: 18) {
+                        Button {
+                            withAnimation(.easeInOut(duration: 0.25)) { showLyrics.toggle() }
+                        } label: {
+                            Image(systemName: showLyrics ? "quote.bubble.fill" : "quote.bubble")
+                                .font(.title2)
+                                .foregroundStyle(showLyrics ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+                        }
+                        Button { showQueue = true } label: {
+                            Image(systemName: "list.bullet").font(.title2)
+                        }
+                        Button { showAddToPlaylist = true } label: {
+                            Image(systemName: "text.badge.plus").font(.title2)
+                        }
                     }
                     .buttonStyle(.plain)
                 }
@@ -152,5 +170,6 @@ struct NowPlayingView: View {
         .sheet(isPresented: $showAddToPlaylist) {
             if let song { AddToPlaylistSheet(songIDs: [song.id]) }
         }
+        .sheet(isPresented: $showQueue) { QueueView() }
     }
 }
