@@ -14,7 +14,7 @@ struct MiniPlayerView: View {
                 ArtworkView(song: song, size: 44, cornerRadius: 8)
                     .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(song.title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                    MarqueeText(text: song.title, font: .subheadline.weight(.semibold))
                     Text(song.artist).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer(minLength: 0)
@@ -133,13 +133,9 @@ struct NowPlayingView: View {
             // Título y favorita
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(song.title)
-                        .font(.title2.bold())
-                        .lineLimit(1)
-                    Text(song.artist)
-                        .font(.title3)
+                    MarqueeText(text: song.title, font: .title2.bold())
+                    MarqueeText(text: song.artist, font: .title3)
                         .foregroundStyle(.white.opacity(0.7))
-                        .lineLimit(1)
                 }
                 Spacer(minLength: 0)
                 Button { library.toggleFavorite(song) } label: {

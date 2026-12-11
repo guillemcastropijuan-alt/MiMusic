@@ -12,7 +12,7 @@ struct TagEditorSheet: View {
     @State private var saving = false
 
     private var fields: [TagField] {
-        songs.count == 1 ? TagField.allCases : [.artist, .albumArtist, .album, .year, .genre]
+        songs.count == 1 ? TagField.allCases : [.artist, .albumArtist, .album, .discNumber, .year, .genre]
     }
 
     var body: some View {

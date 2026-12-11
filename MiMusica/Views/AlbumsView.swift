@@ -162,39 +162,24 @@ struct AlbumDetailView: View {
                 .listRowInsets(EdgeInsets())
                 .listRowSeparator(.hidden)
 
-                ForEach(Array(album.songs.enumerated()), id: \.element.id) { index, song in
-                    Button { player.play(album.songs, startAt: index, from: album.name) } label: {
-                        HStack(spacing: 12) {
-                            Group {
-                                if player.current?.id == song.id {
-                                    PlayingIndicator(isPlaying: player.isPlaying).foregroundStyle(.tint)
-                                } else {
-                                    Text(song.trackNumber.map { "\($0)" } ?? "–")
-                                        .font(.subheadline.monospacedDigit())
-                                        .foregroundStyle(.secondary)
-                                }
+                // Si el álbum tiene varios discos, cada uno en su apartado
+                let discs = Array(Set(album.songs.map { $0.discNumber ?? 1 })).sorted()
+                if discs.count > 1 {
+                    ForEach(discs, id: \.self) { disc in
+                        Section {
+                            ForEach(Array(album.songs.enumerated()).filter { ($0.element.discNumber ?? 1) == disc },
+                                    id: \.element.id) { index, song in
+                                trackRow(album: album, song: song, index: index)
                             }
-                            .frame(width: 26)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(song.title)
-                                    .lineLimit(1)
-                                    .fontWeight(player.current?.id == song.id ? .semibold : .regular)
-                                    .foregroundStyle(player.current?.id == song.id ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
-                                if song.artist != album.artist {
-                                    Text(song.artist).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                                }
-                            }
-                            Spacer()
-                            Text(song.duration.mmss)
-                                .font(.subheadline.monospacedDigit())
+                        } header: {
+                            Label("Disco \(disc)", systemImage: "opticaldisc")
+                                .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(.secondary)
                         }
-                        .padding(.vertical, 4)
-                        .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
-                    .contextMenu {
-                        SongMenuItems(song: song, onAddToPlaylist: { songForPlaylist = song })
+                } else {
+                    ForEach(Array(album.songs.enumerated()), id: \.element.id) { index, song in
+                        trackRow(album: album, song: song, index: index)
                     }
                 }
             }
@@ -212,6 +197,43 @@ struct AlbumDetailView: View {
             }
         } else {
             ContentUnavailableView("Álbum no encontrado", systemImage: "opticaldisc")
+        }
+    }
+
+    private func trackRow(album: Album, song: Song, index: Int) -> some View {
+        let isCurrent = player.current?.id == song.id
+        return Button { player.play(album.songs, startAt: index, from: album.name) } label: {
+            HStack(spacing: 12) {
+                Group {
+                    if isCurrent {
+                        PlayingIndicator(isPlaying: player.isPlaying).foregroundStyle(.tint)
+                    } else {
+                        Text(song.trackNumber.map { "\($0)" } ?? "–")
+                            .font(.subheadline.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .frame(width: 26)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(song.title)
+                        .lineLimit(1)
+                        .fontWeight(isCurrent ? .semibold : .regular)
+                        .foregroundStyle(isCurrent ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+                    if song.artist != album.artist {
+                        Text(song.artist).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                }
+                Spacer()
+                Text(song.duration.mmss)
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.vertical, 4)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .contextMenu {
+            SongMenuItems(song: song, onAddToPlaylist: { songForPlaylist = song })
         }
     }
 }

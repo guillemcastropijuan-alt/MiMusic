@@ -4,7 +4,7 @@ import Foundation
 
 /// Campos que se pueden corregir dentro de la app
 enum TagField: String, CaseIterable, Identifiable, Codable {
-    case title, artist, albumArtist, album, trackNumber, year, genre
+    case title, artist, albumArtist, album, discNumber, trackNumber, year, genre
 
     var id: String { rawValue }
 
@@ -14,13 +14,14 @@ enum TagField: String, CaseIterable, Identifiable, Codable {
         case .artist: return "Artista"
         case .albumArtist: return "Artista del álbum"
         case .album: return "Álbum"
+        case .discNumber: return "Nº de disco"
         case .trackNumber: return "Nº de pista"
         case .year: return "Año"
         case .genre: return "Género"
         }
     }
 
-    var isNumber: Bool { self == .trackNumber || self == .year }
+    var isNumber: Bool { self == .trackNumber || self == .discNumber || self == .year }
 
     func value(of song: Song) -> String {
         switch self {
@@ -28,6 +29,7 @@ enum TagField: String, CaseIterable, Identifiable, Codable {
         case .artist: return song.artist
         case .albumArtist: return song.albumArtist ?? ""
         case .album: return song.album
+        case .discNumber: return song.discNumber.map { "\($0)" } ?? ""
         case .trackNumber: return song.trackNumber.map { "\($0)" } ?? ""
         case .year: return song.year.map { "\($0)" } ?? ""
         case .genre: return song.genre ?? ""
@@ -55,6 +57,7 @@ struct TagOverride: Codable, Equatable {
             case .artist: s.artist = v
             case .albumArtist: s.albumArtist = v
             case .album: s.album = v
+            case .discNumber: s.discNumber = Int(v)
             case .trackNumber: s.trackNumber = Int(v)
             case .year: s.year = Int(v)
             case .genre: s.genre = v

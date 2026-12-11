@@ -5,7 +5,7 @@ import UIKit
 /// Lee título, artista, álbum, pista, año, género, letra, duración y carátula de un archivo
 enum MetadataReader {
     /// Súbelo cuando se lean datos nuevos: obliga a releer las canciones ya guardadas
-    static let version = 3
+    static let version = 4
 
     static func read(_ file: Paths.AudioFile) async -> Song {
         let url = Paths.documents.appendingPathComponent(file.relativePath)
@@ -16,6 +16,7 @@ enum MetadataReader {
         var albumArtist: String?
         var album: String?
         var trackNumber: Int?
+        var discNumber: Int?
         var year: Int?
         var genre: String?
         var hasEmbeddedLyrics = false
@@ -60,6 +61,18 @@ enum MetadataReader {
                         let bytes = [UInt8](data)
                         let n = Int(bytes[2]) << 8 | Int(bytes[3])
                         if n > 0 { trackNumber = n }
+                    }
+                case .id3MetadataPartOfASet:
+                    // "1/2" → disco 1
+                    if discNumber == nil, let s = try? await item.load(.stringValue) {
+                        let first = s.split(separator: "/").first.map(String.init) ?? s
+                        discNumber = Int(first.trimmingCharacters(in: .whitespaces))
+                    }
+                case .iTunesMetadataDiscNumber:
+                    if discNumber == nil, let data = try? await item.load(.dataValue), data.count >= 4 {
+                        let bytes = [UInt8](data)
+                        let n = Int(bytes[2]) << 8 | Int(bytes[3])
+                        if n > 0 { discNumber = n }
                     }
                 case .id3MetadataBand, .iTunesMetadataAlbumArtist:
                     if albumArtist == nil, let s = try? await item.load(.stringValue),
@@ -110,6 +123,7 @@ enum MetadataReader {
                     albumArtist: albumArtist,
                     album: album ?? "Álbum desconocido",
                     trackNumber: trackNumber,
+                    discNumber: discNumber,
                     year: year,
                     genre: genre,
                     hasLyrics: hasLyrics,

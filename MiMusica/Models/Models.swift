@@ -10,6 +10,7 @@ struct Song: Identifiable, Codable, Hashable, Sendable {
     var albumArtist: String?
     var album: String
     var trackNumber: Int?
+    var discNumber: Int?
     var year: Int?
     var genre: String?
     var hasLyrics: Bool?
@@ -195,6 +196,9 @@ extension Array where Element == Song {
 
 extension Song {
     func isBeforeInAlbum(_ other: Song) -> Bool {
+        // Primero por disco (los que no tienen disco cuentan como el 1)
+        let d1 = discNumber ?? 1, d2 = other.discNumber ?? 1
+        if d1 != d2 { return d1 < d2 }
         switch (trackNumber, other.trackNumber) {
         case let (x?, y?) where x != y: return x < y
         case (_?, nil): return true
