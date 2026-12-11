@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Pestaña Listas: listas automáticas + tus playlists
 struct ListsView: View {
+    @Environment(AppSettings.self) private var design
     @Environment(LibraryStore.self) private var library
     @Environment(StatsStore.self) private var stats
     @State private var showNew = false
@@ -131,7 +132,7 @@ struct ListsView: View {
         }
         .listStyle(.insetGrouped)
         .navigationTitle("Biblioteca")
-        .navigationBarTitleDisplayMode(.large)
+        .navigationBarTitleDisplayMode(design.prefs.largeTitles ? .large : .inline)
         .sheet(item: $newSmartList) { list in
             SmartListEditor(list: list)
         }

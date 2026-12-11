@@ -2,10 +2,10 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct AlbumsView: View {
+    @Environment(AppSettings.self) private var design
     @Environment(LibraryStore.self) private var library
     @State private var searchText = ""
     @State private var showImporter = false
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 3)
 
     var body: some View {
         let albums = library.albums.filter {
@@ -18,12 +18,14 @@ struct AlbumsView: View {
             && (searchText.isEmpty || library.singlesName.localizedStandardContains(searchText))
 
         ScrollView {
-            AlbumGrid(albums: albums, columns: columns,
+            AlbumGrid(albums: albums,
+                      columns: Array(repeating: GridItem(.flexible(), spacing: 10),
+                                     count: max(2, min(4, design.prefs.albumColumns))),
                       singles: showSinglesTile ? library.singles : [])
                 .padding(10)
         }
         .navigationTitle("Álbumes")
-        .navigationBarTitleDisplayMode(.large)
+        .navigationBarTitleDisplayMode(design.prefs.largeTitles ? .large : .inline)
         .searchable(text: $searchText, prompt: "Buscar álbum")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

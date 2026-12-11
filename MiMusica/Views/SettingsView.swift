@@ -2,6 +2,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct SettingsView: View {
+    @Environment(AppSettings.self) private var design
     @Environment(PlayerManager.self) private var player
     @Environment(LibraryStore.self) private var library
     @Environment(StatsStore.self) private var stats
@@ -14,6 +15,16 @@ struct SettingsView: View {
         let fade = player.crossfadeSeconds
 
         Form {
+            Section {
+                NavigationLink {
+                    CustomizeView()
+                } label: {
+                    SettingLabel(title: "Personalización", icon: "paintbrush.fill", color: .brand)
+                }
+            } footer: {
+                Text("Pestañas, barra arriba o abajo, gestos de deslizar, colores y más.")
+            }
+
             Section {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
@@ -141,7 +152,7 @@ struct SettingsView: View {
             }
         }
         .navigationTitle("Ajustes")
-        .navigationBarTitleDisplayMode(.large)
+        .navigationBarTitleDisplayMode(design.prefs.largeTitles ? .large : .inline)
         .fileImporter(isPresented: $showImporter,
                       allowedContentTypes: [.audio],
                       allowsMultipleSelection: true) { result in

@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Pestaña Buscar: canciones, álbumes y artistas a la vez
 struct SearchView: View {
+    @Environment(AppSettings.self) private var design
     @Environment(LibraryStore.self) private var library
     @Environment(PlayerManager.self) private var player
     @State private var query = ""
@@ -65,7 +66,7 @@ struct SearchView: View {
         }
         .listStyle(.plain)
         .navigationTitle("Buscar")
-        .navigationBarTitleDisplayMode(.large)
+        .navigationBarTitleDisplayMode(design.prefs.largeTitles ? .large : .inline)
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
                     prompt: "Canciones, álbumes o artistas")
         .sheet(item: $songForPlaylist) { song in

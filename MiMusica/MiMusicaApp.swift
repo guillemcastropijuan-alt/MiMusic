@@ -6,6 +6,7 @@ struct MiMusicaApp: App {
     @State private var stats: StatsStore
     @State private var player: PlayerManager
     @State private var router = Router()
+    @State private var settings = AppSettings()
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -22,11 +23,13 @@ struct MiMusicaApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .id(settings.accent)
+                .environment(settings)
                 .environment(library)
                 .environment(stats)
                 .environment(player)
                 .environment(router)
-                .tint(Color.brand)
+                .tint(settings.accent.color)
                 .task { await library.rescan() }
                 .onChange(of: library.isScanning) { _, scanning in
                     if !scanning { player.updateLibrary(library.songs) }
@@ -53,12 +56,18 @@ struct MiMusicaApp: App {
 struct RootView: View {
     @Environment(Router.self) private var router
     @Environment(LibraryStore.self) private var library
-    @State private var visited: Set<AppTab> = [.albums]
+    @Environment(AppSettings.self) private var settings
+    @State private var visited: Set<AppTab> = []
     @AppStorage("showLyrics") private var showLyrics = false
 
     var body: some View {
         @Bindable var router = router
+        let prefs = settings.prefs
+        let tabs = prefs.visibleTabs
+
         VStack(spacing: 0) {
+            if prefs.tabBarAtTop { TabBarView(tabs: tabs, atTop: true) }
+
             if library.isScanning && library.scanTotal > 0 {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Leyendo canciones… \(library.scanDone) de \(library.scanTotal)")
@@ -71,8 +80,8 @@ struct RootView: View {
             }
 
             ZStack {
-                ForEach(AppTab.allCases) { tab in
-                    if visited.contains(tab) {
+                ForEach(tabs) { tab in
+                    if visited.contains(tab) || router.tab == tab {
                         content(for: tab)
                             .environment(\.appTab, tab)
                             .id(router.resetTokens[tab, default: 0])
@@ -85,41 +94,52 @@ struct RootView: View {
             .frame(maxHeight: .infinity)
             .simultaneousGesture(
                 DragGesture(minimumDistance: 30, coordinateSpace: .global)
-                    .onEnded { value in handleSwipe(value.translation) },
+                    .onEnded { value in handleSwipe(value.translation, tabs: tabs) },
                 including: router.tab == .settings ? .subviews : .all
             )
 
             // El mini reproductor va en su propio hueco: nunca tapa el contenido
-            if router.tab != .nowPlaying {
+            if prefs.showMiniPlayer && router.tab != .nowPlaying {
                 MiniPlayerView()
+                    .padding(.top, prefs.tabBarAtTop ? 0 : 4)
             }
 
-            TabBarView()
+            if !prefs.tabBarAtTop { TabBarView(tabs: tabs, atTop: false) }
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
+        .onAppear {
+            if !tabs.contains(router.tab) { router.select(tabs.first ?? .settings) }
+            visited.insert(router.tab)
+        }
         .onChange(of: router.tab) { _, tab in visited.insert(tab) }
+        .onChange(of: tabs) { _, newTabs in
+            // Si ocultas la pestaña en la que estás, pasa a otra
+            if !newTabs.contains(router.tab) { router.select(newTabs.first ?? .settings) }
+        }
         .sheet(item: $router.tagEditor) { selection in
             TagEditorSheet(songs: selection.songs)
         }
     }
 
-    private func handleSwipe(_ t: CGSize) {
+    private func handleSwipe(_ t: CGSize, tabs: [AppTab]) {
         guard !router.isDraggingControl else { return }
+        let prefs = settings.prefs
         let dx = t.width, dy = t.height
         if abs(dx) > 70, abs(dx) > abs(dy) * 1.6 {
             withAnimation(.easeInOut(duration: 0.2)) {
                 if dx < 0 {
-                    if !router.popTop(router.tab) { router.moveTab(by: 1) }
-                } else {
-                    router.moveTab(by: -1)
+                    if prefs.swipeLeftGoesBack, router.popTop(router.tab) { return }
+                    if prefs.swipeChangesTab { router.moveTab(by: 1, in: tabs) }
+                } else if prefs.swipeChangesTab {
+                    router.moveTab(by: -1, in: tabs)
                 }
             }
-        } else if dy > 110, dy > abs(dx) * 2 {
+        } else if prefs.swipeDownGoesBack, dy > 110, dy > abs(dx) * 2 {
             switch router.tab {
             case .nowPlaying:
-                if !showLyrics { withAnimation { router.goBackTab() } }
+                if !showLyrics { withAnimation { router.goBackTab(visible: tabs) } }
             case .queue:
-                if router.atTop[.queue] ?? true { withAnimation { router.goBackTab() } }
+                if router.atTop[.queue] ?? true { withAnimation { router.goBackTab(visible: tabs) } }
             case .albums:
                 if router.atTop[.albums] ?? false { router.popTop(.albums) }
             default:
@@ -134,6 +154,8 @@ struct RootView: View {
         case .queue: NavigationStack { QueueView() }
         case .nowPlaying: NowPlayingView()
         case .albums: NavigationStack { AlbumsView() }
+        case .artists: NavigationStack { ArtistsView() }
+        case .genres: NavigationStack { GroupListView(kind: .genre) }
         case .lists: NavigationStack { ListsView() }
         case .search: NavigationStack { SearchView() }
         case .settings: NavigationStack { SettingsView() }
@@ -141,37 +163,47 @@ struct RootView: View {
     }
 }
 
-/// Barra de pestañas (abajo), al estilo de iOS. Tocar la pestaña en la que ya estás vuelve a su pantalla principal.
+/// Barra de pestañas (abajo o arriba, según Personalización).
+/// Tocar la pestaña en la que ya estás vuelve a su pantalla principal.
 struct TabBarView: View {
+    let tabs: [AppTab]
+    let atTop: Bool
     @Environment(Router.self) private var router
+    @Environment(AppSettings.self) private var settings
 
     var body: some View {
+        let showLabels = settings.prefs.showTabLabels
         HStack(spacing: 0) {
-            ForEach(AppTab.allCases) { tab in
+            ForEach(tabs) { tab in
                 let selected = router.tab == tab
                 Button {
                     withAnimation(.easeInOut(duration: 0.2)) { router.select(tab) }
                 } label: {
                     VStack(spacing: 3) {
                         Image(systemName: tab.icon)
-                            .font(.system(size: 23, weight: .medium))
+                            .font(.system(size: showLabels ? 23 : 25, weight: .medium))
                             .symbolEffect(.bounce, value: selected)
                             .frame(height: 28)
-                        Text(tab.title)
-                            .font(.system(size: 10, weight: .medium))
-                            .lineLimit(1)
+                        if showLabels {
+                            Text(tab.title)
+                                .font(.system(size: 10, weight: .medium))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                        }
                     }
                     .foregroundStyle(selected ? Color.brand : Color.secondary)
                     .frame(maxWidth: .infinity)
                     .padding(.top, 7)
+                    .padding(.bottom, atTop ? 6 : (showLabels ? 0 : 4))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(tab.title)
             }
         }
-        .padding(.bottom, 2)
-        .background(.bar, ignoresSafeAreaEdges: .bottom)
-        .overlay(alignment: .top) { Divider() }
+        .padding(.bottom, atTop ? 0 : 2)
+        .background(.bar, ignoresSafeAreaEdges: atTop ? .top : .bottom)
+        .overlay(alignment: atTop ? .bottom : .top) { Divider() }
         .sensoryFeedback(.selection, trigger: router.tab)
         .sensoryFeedback(.impact(weight: .light), trigger: router.resetTokens)
     }

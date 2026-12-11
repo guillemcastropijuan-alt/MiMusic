@@ -80,9 +80,9 @@ struct PlayEvent: Sendable {
     let seconds: Double
 }
 
-/// Pestañas de la barra de abajo
-enum AppTab: String, CaseIterable, Identifiable {
-    case queue, nowPlaying, albums, lists, search, settings
+/// Pestañas posibles (cuáles se ven y en qué orden se elige en Ajustes › Personalización)
+enum AppTab: String, CaseIterable, Identifiable, Codable {
+    case queue, nowPlaying, albums, artists, genres, lists, search, settings
 
     var id: String { rawValue }
 
@@ -91,6 +91,8 @@ enum AppTab: String, CaseIterable, Identifiable {
         case .queue: return "list.bullet"
         case .nowPlaying: return "play.circle.fill"
         case .albums: return "square.stack.fill"
+        case .artists: return "music.mic"
+        case .genres: return "guitars.fill"
         case .lists: return "music.note.list"
         case .search: return "magnifyingglass"
         case .settings: return "gearshape.fill"
@@ -102,6 +104,8 @@ enum AppTab: String, CaseIterable, Identifiable {
         case .queue: return "Cola"
         case .nowPlaying: return "Sonando"
         case .albums: return "Álbumes"
+        case .artists: return "Artistas"
+        case .genres: return "Géneros"
         case .lists: return "Biblioteca"
         case .search: return "Buscar"
         case .settings: return "Ajustes"
@@ -138,16 +142,16 @@ final class Router {
     }
 
     /// Pasa a la pestaña de al lado (-1 izquierda, +1 derecha)
-    func moveTab(by delta: Int) {
-        let all = AppTab.allCases
+    func moveTab(by delta: Int, in all: [AppTab]) {
         guard let i = all.firstIndex(of: tab) else { return }
         let j = i + delta
         guard all.indices.contains(j) else { return }
         select(all[j])
     }
 
-    func goBackTab() {
-        let target = previousTab == tab ? AppTab.albums : previousTab
+    func goBackTab(visible: [AppTab]) {
+        var target = previousTab == tab ? AppTab.albums : previousTab
+        if !visible.contains(target) { target = visible.first(where: { $0 != tab }) ?? .settings }
         select(target)
     }
 
@@ -175,8 +179,8 @@ final class Router {
 }
 
 extension Color {
-    /// Color principal de la app (rosa-rojo, como Apple Music)
-    static let brand = Color(red: 0.98, green: 0.18, blue: 0.33)
+    /// Color principal de la app (se elige en Personalización)
+    static var brand: Color { AccentChoice.current.color }
 }
 
 extension Array where Element == Song {

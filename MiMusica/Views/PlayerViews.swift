@@ -63,6 +63,7 @@ struct MiniPlayerView: View {
 
 /// Pestaña Reproduciendo. Toca la carátula para ver la letra (y el botón de letra para volver).
 struct NowPlayingView: View {
+    @Environment(AppSettings.self) private var design
     @Environment(PlayerManager.self) private var player
     @Environment(LibraryStore.self) private var library
     @Environment(Router.self) private var router
@@ -91,7 +92,7 @@ struct NowPlayingView: View {
 
     @ViewBuilder
     private func playerBody(_ song: Song) -> some View {
-        let tint = ArtworkColors.shared.color(for: song)
+        let tint = design.prefs.tintedPlayer ? ArtworkColors.shared.color(for: song) : Color(white: 0.16)
         let isFavorite = library.isFavorite(song)
 
         VStack(spacing: 0) {
@@ -121,7 +122,7 @@ struct NowPlayingView: View {
                             .scaleEffect(player.isPlaying ? 1 : 0.86)
                             .animation(.spring(duration: 0.5, bounce: 0.3), value: player.isPlaying)
                             .frame(width: geo.size.width, height: geo.size.height)
-                            .onTapGesture { toggleLyrics() }
+                            .onTapGesture { if design.prefs.tapArtworkForLyrics { toggleLyrics() } }
                     }
                     .padding(.vertical, 22)
                     .transition(.opacity)
@@ -235,7 +236,7 @@ struct NowPlayingView: View {
             ZStack {
                 LinearGradient(colors: [tint, tint.opacity(0.75), .black],
                                startPoint: .top, endPoint: .bottom)
-                if let image = ArtworkCache.shared.image(for: song) {
+                if design.prefs.tintedPlayer, let image = ArtworkCache.shared.image(for: song) {
                     Image(uiImage: image)
                         .resizable()
                         .scaledToFill()
