@@ -123,6 +123,9 @@ final class AudioEngine {
         finishCrossfade()
         _ = currentTime
         decks[activeDeck].node.pause()
+        // Apaga el motor: así el iPhone sabe que no suena nada
+        // (si no, la pantalla de bloqueo sigue mostrando el botón de pausa)
+        if engine.isRunning { engine.pause() }
     }
 
     func stopAll() {
@@ -133,6 +136,7 @@ final class AudioEngine {
             deck.token = nil
             deck.lastTime = 0
         }
+        if engine.isRunning { engine.pause() }
     }
 
     func seek(to seconds: Double) {
