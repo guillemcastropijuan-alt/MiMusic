@@ -63,6 +63,7 @@ struct RootView: View {
     @State private var dragX: CGFloat = 0
     /// Dirección del gesto, decidida al empezar a mover el dedo
     @State private var dragAxis: Axis?
+    @State private var downStartedAtTop = false
 
     var body: some View {
         @Bindable var router = router
@@ -152,6 +153,8 @@ struct RootView: View {
             // Desde el borde izquierdo actúa el "atrás" del propio iPhone
             if value.startLocation.x < 30 { dragAxis = .vertical; return }
             dragAxis = abs(dx) > abs(dy) * 1.8 ? .horizontal : .vertical
+            // Para volver atrás bajando: la lista tiene que estar ya arriba del todo al empezar
+            downStartedAtTop = dragAxis == .vertical && dy > 0 && router.isAtTop(router.tab)
         }
         guard dragAxis == .horizontal else { return }
         let index = tabs.firstIndex(of: router.tab) ?? 0
@@ -189,8 +192,11 @@ struct RootView: View {
         }
 
         guard !router.isDraggingControl, settings.prefs.swipeDownGoesBack else { return }
-        let down = dy > 220 && py > 340 && dy > abs(dx) * 3
-        if down, router.atTop[router.tab] ?? true {
+        let startedAtTop = downStartedAtTop
+        downStartedAtTop = false
+        _ = py
+        let down = dy > 150 && dy > abs(dx) * 2.5
+        if down, startedAtTop, router.isAtTop(router.tab) {
             withAnimation { _ = router.popTop(router.tab) }
         }
     }

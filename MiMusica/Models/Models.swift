@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import SwiftUI
+import UIKit
 
 struct Song: Identifiable, Codable, Hashable, Sendable {
     /// Ruta relativa dentro de la carpeta Documentos de la app
@@ -127,8 +128,20 @@ final class Router {
     @ObservationIgnored private(set) var previousTab: AppTab = .albums
     /// Cómo volver atrás en cada pestaña (lo registra la pantalla que está encima)
     @ObservationIgnored private var popHandlers: [AppTab: (id: UUID, pop: () -> Void)] = [:]
-    /// Si la lista de esa pestaña está arriba del todo (para deslizar hacia abajo)
-    @ObservationIgnored var atTop: [AppTab: Bool] = [:]
+    /// La lista visible de cada pestaña (para saber si está arriba del todo)
+    @ObservationIgnored private var scrollViews: [AppTab: WeakScroll] = [:]
+
+    private struct WeakScroll { weak var view: UIScrollView? }
+
+    func setScrollView(_ view: UIScrollView, for tab: AppTab) {
+        scrollViews[tab] = WeakScroll(view: view)
+    }
+
+    /// Arriba del todo de verdad (mirando el scroll real). Si no se sabe, no.
+    func isAtTop(_ tab: AppTab) -> Bool {
+        guard let scroll = scrollViews[tab]?.view, scroll.window != nil else { return false }
+        return scroll.contentOffset.y <= -scroll.adjustedContentInset.top + 4
+    }
     /// Mientras arrastras la barra de tiempo u otro control, los gestos de pestaña no cuentan
     @ObservationIgnored var isDraggingControl = false
 

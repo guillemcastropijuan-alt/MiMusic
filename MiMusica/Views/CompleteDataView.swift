@@ -17,6 +17,7 @@ struct CompleteDataView: View {
                 Toggle(isOn: $photos.autoDownload) {
                     SettingLabel(title: "Fotos de artistas", icon: "person.crop.circle.fill", color: .indigo)
                 }
+                .reportsScrollTop()
             } footer: {
                 Text("Busca la foto de cada artista en Deezer cuando lo ves en Artistas (si hay internet). Si sale una equivocada, en la página del artista puedes elegir otra o quitarla.")
             }

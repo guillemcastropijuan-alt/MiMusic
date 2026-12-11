@@ -43,25 +43,49 @@ extension View {
     }
 }
 
+/// Una fila invisible dentro de la lista: busca el scroll de UIKit que la contiene
+/// y se lo pasa al Router, que mira su posición real al empezar a deslizar.
 private struct TopSentinel: View {
     @Environment(\.appTab) private var tab
     @Environment(Router.self) private var router
-    @State private var baseline: CGFloat?
 
     var body: some View {
-        GeometryReader { geo in
-            let y = geo.frame(in: .global).minY
-            Color.clear
-                .onChange(of: y, initial: true) { _, newY in report(newY) }
-                .onAppear { report(y) }
-                .onDisappear { router.atTop[tab] = nil }
+        ScrollProbe { scrollView in
+            router.setScrollView(scrollView, for: tab)
         }
         .frame(height: 1)
         .allowsHitTesting(false)
     }
+}
 
-    private func report(_ y: CGFloat) {
-        if baseline == nil || y > (baseline ?? y) { baseline = y }
-        router.atTop[tab] = y >= (baseline ?? y) - 6
+private struct ScrollProbe: UIViewRepresentable {
+    let found: (UIScrollView) -> Void
+
+    func makeUIView(context: Context) -> ProbeView {
+        let v = ProbeView()
+        v.isUserInteractionEnabled = false
+        v.found = found
+        return v
+    }
+
+    func updateUIView(_ uiView: ProbeView, context: Context) {
+        uiView.found = found
+    }
+
+    final class ProbeView: UIView {
+        var found: ((UIScrollView) -> Void)?
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            guard window != nil else { return }
+            var view = superview
+            while let v = view {
+                if let scroll = v as? UIScrollView {
+                    found?(scroll)
+                    return
+                }
+                view = v.superview
+            }
+        }
     }
 }
