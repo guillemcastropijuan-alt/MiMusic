@@ -5,11 +5,22 @@ struct CompleteDataView: View {
     @Environment(LibraryStore.self) private var library
     @State private var filler = OnlineFiller.shared
     @State private var missing = OnlineFiller.Missing()
+    @State private var photos = ArtistPhotoStore.shared
 
     var body: some View {
         @Bindable var filler = filler
 
+        @Bindable var photos = photos
+
         Form {
+            Section {
+                Toggle(isOn: $photos.autoDownload) {
+                    SettingLabel(title: "Fotos de artistas", icon: "person.crop.circle.fill", color: .indigo)
+                }
+            } footer: {
+                Text("Busca la foto de cada artista en Deezer cuando lo ves en Artistas (si hay internet). Si sale una equivocada, en la página del artista puedes elegir otra o quitarla.")
+            }
+
             Section {
                 row("Letras", icon: "quote.bubble.fill", color: .pink,
                     count: missing.lyrics, isOn: $filler.options.lyrics)

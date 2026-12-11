@@ -330,3 +330,28 @@ struct AddToPlaylistSheet: View {
         .presentationDetents([.medium, .large])
     }
 }
+
+/// Foto del artista; mientras no hay, la carátula de una de sus canciones
+struct ArtistPhotoView: View {
+    let name: String
+    let fallback: Song?
+    var size: CGFloat? = nil
+    @State private var photos = ArtistPhotoStore.shared
+
+    var body: some View {
+        Group {
+            if let image = photos.image(for: name) {
+                Color.clear
+                    .frame(width: size, height: size)
+                    .aspectRatio(1, contentMode: .fit)
+                    .overlay { Image(uiImage: image).resizable().scaledToFill() }
+                    .clipShape(Circle())
+                    .overlay { Circle().strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5) }
+            } else {
+                ArtworkView(song: fallback, size: size, cornerRadius: (size ?? 100) / 2)
+                    .clipShape(Circle())
+            }
+        }
+        .task(id: name) { photos.request(name) }
+    }
+}

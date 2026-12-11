@@ -1,3 +1,4 @@
+import PhotosUI
 import SwiftUI
 
 /// Pestaña Artistas: "Artistas" (de cada canción) y "Artistas de álbum".
@@ -31,7 +32,7 @@ struct ArtistsView: View {
                     ArtistDetailView(artistID: artist.id, albumArtists: albumArtists)
                 } label: {
                     HStack(spacing: 12) {
-                        ArtworkView(song: artist.coverSong, size: 52, cornerRadius: 26)
+                        ArtistPhotoView(name: artist.name, fallback: artist.coverSong, size: 52)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(artist.name).font(.headline).lineLimit(1)
                             Text(subtitle(artist))
@@ -68,9 +69,38 @@ struct ArtistDetailView: View {
     @Environment(LibraryStore.self) private var library
     @Environment(PlayerManager.self) private var player
     @State private var songForPlaylist: Song?
+    @State private var photoItem: PhotosPickerItem?
+    @State private var showPhotoPicker = false
+    @State private var photoTarget = ""
 
     var body: some View {
-        bodyContent.swipeBackEnabled()
+        bodyContent
+            .swipeBackEnabled()
+            .photosPicker(isPresented: $showPhotoPicker, selection: $photoItem, matching: .images)
+            .onChange(of: photoItem) { _, item in
+                guard let item else { return }
+                let name = photoTarget
+                Task {
+                    if let data = try? await item.loadTransferable(type: Data.self) {
+                        ArtistPhotoStore.shared.setCustom(data, for: name)
+                    }
+                    photoItem = nil
+                }
+            }
+    }
+
+    @ViewBuilder
+    private func photoMenu(_ name: String) -> some View {
+        Button {
+            photoTarget = name
+            showPhotoPicker = true
+        } label: { Label("Elegir foto", systemImage: "photo") }
+        Button {
+            ArtistPhotoStore.shared.searchAgain(for: name)
+        } label: { Label("Buscar en internet", systemImage: "arrow.clockwise") }
+        Button(role: .destructive) {
+            ArtistPhotoStore.shared.remove(for: name)
+        } label: { Label("Quitar foto", systemImage: "trash") }
     }
 
     @ViewBuilder
@@ -79,8 +109,9 @@ struct ArtistDetailView: View {
             List {
                 // Cabecera
                 VStack(spacing: 8) {
-                    ArtworkView(song: artist.coverSong, size: 170, cornerRadius: 85)
+                    ArtistPhotoView(name: artist.name, fallback: artist.coverSong, size: 170)
                         .shadow(color: .black.opacity(0.35), radius: 20, y: 10)
+                        .contextMenu { photoMenu(artist.name) }
                         .padding(.top, 24)
                         .padding(.bottom, 6)
                     Text(artist.name)
@@ -129,6 +160,15 @@ struct ArtistDetailView: View {
             .listStyle(.plain)
             .navigationTitle(artist.name)
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        photoMenu(artist.name)
+                    } label: {
+                        Image(systemName: "person.crop.circle")
+                    }
+                }
+            }
             .sheet(item: $songForPlaylist) { song in
                 AddToPlaylistSheet(songIDs: [song.id])
             }
