@@ -59,7 +59,9 @@ struct ArtistsView: View {
     private func subtitle(_ artist: ArtistEntry) -> String {
         let albums = artist.albums.count
         let songs = artist.songs.count
-        return "\(albums) \(albums == 1 ? "álbum" : "álbumes") · \(songs) \(songs == 1 ? "canción" : "canciones")"
+        let a = albums == 1 ? loc("1 álbum") : loc("%lld álbumes", albums)
+        let c = songs == 1 ? loc("1 canción") : loc("%lld canciones", songs)
+        return a + " · " + c
     }
 }
 

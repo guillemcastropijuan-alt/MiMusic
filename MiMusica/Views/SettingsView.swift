@@ -8,6 +8,8 @@ struct SettingsView: View {
     @Environment(LibraryStore.self) private var library
     @Environment(StatsStore.self) private var stats
     @State private var showImporter = false
+    @State private var language = AppLanguage.current
+    @State private var languageChanged = false
     @State private var singlesDraft = ""
     @State private var analyzing = false
     @State private var analyzedNow = 0
@@ -24,6 +26,27 @@ struct SettingsView: View {
                 }
             } footer: {
                 Text("Pestañas, barra arriba o abajo, gestos de deslizar, colores y más.")
+            }
+
+            Section {
+                Picker(selection: $language) {
+                    ForEach(AppLanguage.allCases) { lang in
+                        Text(verbatim: lang.name).tag(lang)
+                    }
+                } label: {
+                    SettingLabel(title: "Idioma", icon: "globe", color: .blue)
+                }
+                .onChange(of: language) { _, lang in
+                    lang.apply()
+                    languageChanged = true
+                }
+            } footer: {
+                if languageChanged {
+                    Text("Cierra la app del todo y vuelve a abrirla para ver el nuevo idioma.")
+                        .foregroundStyle(.orange)
+                } else {
+                    Text("Español, catalán o inglés.")
+                }
             }
 
             Section {
@@ -260,7 +283,7 @@ struct SettingLabel: View {
     var body: some View {
         HStack(spacing: 12) {
             IconTile(systemName: icon, color: color, size: 29)
-            Text(title)
+            Text(ui: title)
         }
     }
 }

@@ -246,7 +246,7 @@ private struct PeriodLabel: View {
 
     var body: some View {
         HStack {
-            Text(title)
+            Text(ui: title)
             Spacer()
             Text("\(count) escuchas")
                 .font(.subheadline.monospacedDigit())
@@ -264,7 +264,7 @@ private struct PeriodRow: View {
     var body: some View {
         Button(action: action) {
             HStack {
-                Text(title).fontWeight(bold ? .semibold : .regular)
+                Text(ui: title).fontWeight(bold ? .semibold : .regular)
                 Spacer()
                 Text("\(count) escuchas")
                     .font(.subheadline.monospacedDigit())
@@ -286,7 +286,7 @@ struct StatTile: View {
                 .font(.system(size: 30, weight: .heavy, design: .rounded).monospacedDigit())
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
-            Text(label).font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.75))
+            Text(ui: label).font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.75))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

@@ -77,10 +77,10 @@ struct SleepTimerSheet: View {
     private func statusText(now: Date) -> String {
         if let end = player.sleepEnd {
             let remaining = max(0, end.timeIntervalSince(now))
-            return "Se parará dentro de \(remaining.mmss)"
+            return loc("Se parará dentro de %@", remaining.mmss)
         }
         if let left = player.sleepSongsLeft {
-            return left == 1 ? "Se parará al acabar esta canción" : "Se parará tras \(left) canciones"
+            return left == 1 ? loc("Se parará al acabar esta canción") : loc("Se parará tras %lld canciones", left)
         }
         return ""
     }

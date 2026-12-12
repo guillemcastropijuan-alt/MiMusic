@@ -18,7 +18,16 @@ enum AccentChoice: String, CaseIterable, Identifiable, Codable {
         }
     }
 
-    var name: String { rawValue.capitalized }
+    var name: String {
+        switch self {
+        case .rojo: return loc("Rojo")
+        case .rosa: return loc("Rosa")
+        case .morado: return loc("Morado")
+        case .azul: return loc("Azul")
+        case .verde: return loc("Verde")
+        case .naranja: return loc("Naranja")
+        }
+    }
 
     /// El elegido (se lee directamente para que Color.brand siempre esté al día)
     static var current: AccentChoice {

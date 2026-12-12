@@ -10,14 +10,14 @@ enum TagField: String, CaseIterable, Identifiable, Codable {
 
     var label: String {
         switch self {
-        case .title: return "Título"
-        case .artist: return "Artista"
-        case .albumArtist: return "Artista del álbum"
-        case .album: return "Álbum"
-        case .discNumber: return "Nº de disco"
-        case .trackNumber: return "Nº de pista"
-        case .year: return "Año"
-        case .genre: return "Género"
+        case .title: return loc("Título")
+        case .artist: return loc("Artista")
+        case .albumArtist: return loc("Artista del álbum")
+        case .album: return loc("Álbum")
+        case .discNumber: return loc("Nº de disco")
+        case .trackNumber: return loc("Nº de pista")
+        case .year: return loc("Año")
+        case .genre: return loc("Género")
         }
     }
 
@@ -82,17 +82,17 @@ enum SmartField: String, Codable, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .title: return "Título"
-        case .artist: return "Artista"
-        case .albumArtist: return "Artista del álbum"
-        case .album: return "Álbum"
-        case .genre: return "Género"
-        case .year: return "Año"
-        case .plays: return "Escuchas"
-        case .addedDays: return "Añadida hace (días)"
-        case .playedDays: return "Escuchada hace (días)"
-        case .favorite: return "Favorita"
-        case .minutes: return "Duración (min)"
+        case .title: return loc("Título")
+        case .artist: return loc("Artista")
+        case .albumArtist: return loc("Artista del álbum")
+        case .album: return loc("Álbum")
+        case .genre: return loc("Género")
+        case .year: return loc("Año")
+        case .plays: return loc("Escuchas")
+        case .addedDays: return loc("Añadida hace (días)")
+        case .playedDays: return loc("Escuchada hace (días)")
+        case .favorite: return loc("Favorita")
+        case .minutes: return loc("Duración (min)")
         }
     }
 
@@ -118,12 +118,12 @@ enum SmartOp: String, Codable, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .contains: return "contiene"
-        case .notContains: return "no contiene"
-        case .is: return "es"
-        case .isNot: return "no es"
-        case .greater: return "más de"
-        case .less: return "menos de"
+        case .contains: return loc("contiene")
+        case .notContains: return loc("no contiene")
+        case .is: return loc("es")
+        case .isNot: return loc("no es")
+        case .greater: return loc("más de")
+        case .less: return loc("menos de")
         }
     }
 }
@@ -135,14 +135,14 @@ enum SmartSort: String, Codable, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .plays: return "Más escuchadas"
-        case .lastPlayed: return "Escuchadas recientemente"
-        case .added: return "Añadidas recientemente"
-        case .title: return "Título"
-        case .artist: return "Artista"
-        case .album: return "Álbum"
-        case .year: return "Año (más nuevas)"
-        case .random: return "Al azar"
+        case .plays: return loc("Más escuchadas")
+        case .lastPlayed: return loc("Escuchadas recientemente")
+        case .added: return loc("Añadidas recientemente")
+        case .title: return loc("Título")
+        case .artist: return loc("Artista")
+        case .album: return loc("Álbum")
+        case .year: return loc("Año (más nuevas)")
+        case .random: return loc("Al azar")
         }
     }
 }

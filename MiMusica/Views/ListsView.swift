@@ -152,7 +152,7 @@ private struct ListRow: View {
     var body: some View {
         HStack(spacing: 14) {
             IconTile(systemName: icon, color: color, size: 34)
-            Text(title).font(.body.weight(.medium))
+            Text(ui: title).font(.body.weight(.medium))
         }
         .padding(.vertical, 3)
     }
@@ -174,7 +174,7 @@ struct SongListView: View {
     private var bodyContent: some View {
         List {
             if !songs.isEmpty {
-                PlayShuffleButtons(songs: songs, name: title)
+                PlayShuffleButtons(songs: songs, name: loc(title))
                     .listRowSeparator(.hidden)
                     .reportsScrollTop()
             }
@@ -187,14 +187,14 @@ struct SongListView: View {
             }
         }
         .listStyle(.plain)
-        .navigationTitle(title)
+        .navigationTitle(loc(title))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $songForPlaylist) { song in
             AddToPlaylistSheet(songIDs: [song.id])
         }
         .overlay {
             if songs.isEmpty {
-                ContentUnavailableView(title, systemImage: "music.note", description: Text(emptyText))
+                ContentUnavailableView(loc(title), systemImage: "music.note", description: Text(ui: emptyText))
             }
         }
     }

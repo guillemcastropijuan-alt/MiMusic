@@ -63,7 +63,7 @@ final class PlayerManager {
     var current: Song? { queue.indices.contains(index) ? queue[index] : nil }
     var sleepTimerActive: Bool { sleepEnd != nil || sleepSongsLeft != nil }
     var activeQueueNumber: Int? { queues.firstIndex(where: { $0.id == activeQueueID }).map { $0 + 1 } }
-    var activeQueueName: String { queues.first(where: { $0.id == activeQueueID })?.name ?? "Cola" }
+    var activeQueueName: String { queues.first(where: { $0.id == activeQueueID })?.name ?? loc("Cola") }
 
     @ObservationIgnored private var originalQueue: [Song] = []
     private let audio = AudioEngine()
@@ -221,7 +221,7 @@ final class PlayerManager {
     // MARK: - Reproducir
 
     /// Reproduce una lista en la cola actual (que pasa a llamarse como la lista)
-    func play(_ songs: [Song], startAt start: Int, from name: String = "Cola") {
+    func play(_ songs: [Song], startAt start: Int, from name: String = loc("Cola")) {
         guard songs.indices.contains(start) else { return }
         if activeQueueID == nil { createQueue(named: name) } else { renameActiveQueue(name) }
         fill(songs, startAt: start)
@@ -259,14 +259,14 @@ final class PlayerManager {
     }
 
     /// Botón "Reproducir": en orden desde el principio
-    func playInOrder(_ songs: [Song], from name: String = "Cola") {
+    func playInOrder(_ songs: [Song], from name: String = loc("Cola")) {
         guard !songs.isEmpty else { return }
         isShuffled = false
         play(songs, startAt: 0, from: name)
     }
 
     /// Botón "Aleatorio"
-    func shufflePlay(_ songs: [Song], from name: String = "Cola") {
+    func shufflePlay(_ songs: [Song], from name: String = loc("Cola")) {
         guard !songs.isEmpty else { return }
         if activeQueueID == nil { createQueue(named: name) } else { renameActiveQueue(name) }
         originalQueue = songs

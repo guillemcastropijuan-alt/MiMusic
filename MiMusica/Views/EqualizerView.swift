@@ -33,10 +33,10 @@ struct EqualizerView: View {
                     }
                 )) {
                     ForEach(EQSettings.presets, id: \.name) { preset in
-                        Text(preset.name).tag(preset.name)
+                        Text(ui: preset.name).tag(preset.name)
                     }
                     if !EQSettings.presets.contains(where: { $0.name == settings.preset }) {
-                        Text(settings.preset).tag(settings.preset)
+                        Text(ui: settings.preset).tag(settings.preset)
                     }
                 }
             }

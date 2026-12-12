@@ -69,8 +69,8 @@ enum GroupKind {
 
     var title: String {
         switch self {
-        case .genre: return "Géneros"
-        case .year: return "Por año"
+        case .genre: return loc("Géneros")
+        case .year: return loc("Por año")
         }
     }
 }
@@ -103,14 +103,14 @@ enum AppTab: String, CaseIterable, Identifiable, Codable {
 
     var title: String {
         switch self {
-        case .queue: return "Cola"
-        case .nowPlaying: return "Sonando"
-        case .albums: return "Álbumes"
-        case .artists: return "Artistas"
-        case .genres: return "Géneros"
-        case .lists: return "Biblioteca"
-        case .search: return "Buscar"
-        case .settings: return "Ajustes"
+        case .queue: return loc("Cola")
+        case .nowPlaying: return loc("Sonando")
+        case .albums: return loc("Álbumes")
+        case .artists: return loc("Artistas")
+        case .genres: return loc("Géneros")
+        case .lists: return loc("Biblioteca")
+        case .search: return loc("Buscar")
+        case .settings: return loc("Ajustes")
         }
     }
 }

@@ -1,0 +1,24 @@
+name: Exportar textos
+
+on:
+  workflow_dispatch:
+
+jobs:
+  export:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar XcodeGen
+        run: brew install xcodegen
+      - name: Generar proyecto
+        run: xcodegen generate
+      - name: Exportar textos para traducir
+        run: |
+          xcodebuild -exportLocalizations -project MiMusica.xcodeproj \
+            -localizationPath out -exportLanguage en -exportLanguage ca \
+            CODE_SIGNING_ALLOWED=NO
+          find out -name "*.xliff" | head
+      - uses: actions/upload-artifact@v4
+        with:
+          name: textos
+          path: out

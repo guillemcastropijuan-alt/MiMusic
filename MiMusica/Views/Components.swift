@@ -118,7 +118,7 @@ private struct FittingLabel: View {
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            Label(title, systemImage: icon).fixedSize()
+            Label(loc(title), systemImage: icon).fixedSize()
             Image(systemName: icon)
         }
     }

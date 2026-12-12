@@ -10,10 +10,10 @@ final class StatsStore {
         var id: String { rawValue }
         var label: String {
             switch self {
-            case .week: return "Semana"
-            case .month: return "Mes"
-            case .year: return "Año"
-            case .all: return "Siempre"
+            case .week: return loc("Semana")
+            case .month: return loc("Mes")
+            case .year: return loc("Año")
+            case .all: return loc("Siempre")
             }
         }
     }
@@ -111,14 +111,14 @@ final class StatsStore {
     func title(_ r: StatsRange) -> String {
         let now = Date()
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "es_ES")
+        formatter.locale = appLocale
         switch r.kind {
         case .all:
-            return "Desde siempre"
+            return loc("Desde siempre")
         case .week:
-            if r == range(kind: .week, containing: now) { return "Esta semana" }
+            if r == range(kind: .week, containing: now) { return loc("Esta semana") }
             formatter.dateFormat = "d MMM yyyy"
-            return "Semana del " + formatter.string(from: r.start)
+            return loc("Semana del %@", formatter.string(from: r.start))
         case .month:
             formatter.dateFormat = "LLLL yyyy"
             return formatter.string(from: r.start).capitalized
@@ -131,7 +131,7 @@ final class StatsStore {
     /// Nombre corto para el selector ("Diciembre", "1 – 7 dic")
     func shortTitle(_ r: StatsRange) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "es_ES")
+        formatter.locale = appLocale
         switch r.kind {
         case .month:
             formatter.dateFormat = "LLLL"
