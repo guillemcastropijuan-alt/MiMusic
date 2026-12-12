@@ -103,11 +103,10 @@ struct RootView: View {
                                 // Hueco para el mini reproductor al final de las listas (no en Sonando).
                                 // Así el tamaño de cada apartado no cambia al entrar en Sonando
                                 // y no hay ese "estirón" de medio segundo.
-                                .safeAreaInset(edge: .bottom, spacing: 0) {
-                                    if prefs.showMiniPlayer && tab != .nowPlaying {
-                                        Color.clear.frame(height: miniHeight)
-                                    }
-                                }
+                                // (como margen de las listas: llega también a las de Listas y Ajustes,
+                                // donde el hueco por zona segura no se respetaba)
+                                .contentMargins(.bottom, bottomGap(for: tab, prefs: prefs), for: .scrollContent)
+                                .contentMargins(.bottom, bottomGap(for: tab, prefs: prefs), for: .scrollIndicators)
                                 // Cada apartado recortado a su sitio: así su fondo (p. ej. la carátula
                                 // difuminada de Sonando) no invade el de al lado durante la transición
                                 .frame(width: width, height: geo.size.height)
@@ -172,6 +171,11 @@ struct RootView: View {
         .sheet(item: $router.songInfo) { song in
             SongInfoSheet(song: song)
         }
+    }
+
+    /// Espacio que dejan las listas al final para que el mini reproductor no tape nada
+    private func bottomGap(for tab: AppTab, prefs: DesignPrefs) -> CGFloat {
+        prefs.showMiniPlayer && tab != .nowPlaying ? miniHeight : 0
     }
 
     /// Visibilidad del mini reproductor: 0 en Sonando, 1 en el resto, y entre medias mientras deslizas
