@@ -1,7 +1,9 @@
 import AVFoundation
 
 /// Motor de sonido basado en AVAudioEngine.
-/// Dos "platos" (decks) para el fundido; cada uno: reproductor → ganancia (igualar volumen) → mezclador → ecualizador.
+/// Dos "platos" (decks) para el fundido; cada uno: reproductor → conversor → ganancia (igualar volumen) → mezclador → ecualizador.
+/// El conversor (un mezclador) adapta cualquier frecuencia (44,1 kHz, 48 kHz, 96 kHz…) a la del iPhone,
+/// así que cambiar de canción no obliga a reconfigurar el resto del audio.
 /// Para la reproducción sin cortes, la siguiente canción se programa justo detrás de la actual en el mismo plato.
 @MainActor
 final class AudioEngine {
@@ -27,6 +29,7 @@ final class AudioEngine {
 
     private final class Deck {
         let node = AVAudioPlayerNode()
+        let converter = AVAudioMixerNode()
         let gainUnit = AVAudioUnitEQ(numberOfBands: 1)
         var file: AVAudioFile?
         var token: String?
@@ -56,18 +59,25 @@ final class AudioEngine {
 
     static let eqFrequencies: [Float] = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000]
 
+    /// Formato fijo de todo lo que va después del conversor (el del altavoz del iPhone, en estéreo)
+    private let busFormat: AVAudioFormat
+
     init() {
+        let outRate = engine.outputNode.outputFormat(forBus: 0).sampleRate
+        busFormat = AVAudioFormat(standardFormatWithSampleRate: outRate > 0 ? outRate : 48_000, channels: 2)!
         engine.attach(mixer)
         engine.attach(eq)
-        engine.connect(mixer, to: eq, format: nil)
-        engine.connect(eq, to: engine.mainMixerNode, format: nil)
+        engine.connect(mixer, to: eq, format: busFormat)
+        engine.connect(eq, to: engine.mainMixerNode, format: busFormat)
         for i in 0..<2 {
             let deck = Deck()
             engine.attach(deck.node)
+            engine.attach(deck.converter)
             engine.attach(deck.gainUnit)
             deck.gainUnit.bands[0].bypass = true
-            engine.connect(deck.node, to: deck.gainUnit, format: nil)
-            engine.connect(deck.gainUnit, to: mixer, fromBus: 0, toBus: i, format: nil)
+            engine.connect(deck.node, to: deck.converter, format: nil)
+            engine.connect(deck.converter, to: deck.gainUnit, format: busFormat)
+            engine.connect(deck.gainUnit, to: mixer, fromBus: 0, toBus: i, format: busFormat)
             decks.append(deck)
         }
         for (i, band) in eq.bands.enumerated() {
@@ -250,24 +260,11 @@ final class AudioEngine {
 
     // MARK: - Fundido
 
-    /// Si la canción se puede mezclar con la actual (misma frecuencia y canales)
-    func canBlend(with url: URL) -> Bool {
-        guard let current = decks[activeDeck].file?.processingFormat,
-              let file = try? AVAudioFile(forReading: url) else { return false }
-        return Self.sameFormat(current, file.processingFormat)
-    }
 
     func crossfade(to track: Track, duration: Double) throws {
         finishCrossfade()
         let file = try AVAudioFile(forReading: track.url)
         let outgoing = decks[activeDeck]
-        // Distinta frecuencia (p. ej. 44,1 y 48 kHz): no se pueden mezclar sin parar el motor,
-        // así que se cambia de canción directamente, sin fundido
-        if let current = outgoing.file?.processingFormat, !Self.sameFormat(current, file.processingFormat) {
-            try load(track, at: 0)
-            _ = play()
-            return
-        }
         let inIndex = 1 - activeDeck
         let incoming = decks[inIndex]
         try guarded {
@@ -330,16 +327,22 @@ final class AudioEngine {
         // (la canción se saltaba y había que darle varias veces). Solo se reconecta si hace falta,
         // y con el motor parado.
         if deck.format == nil || !Self.sameFormat(deck.format!, format) {
-            let wasRunning = engine.isRunning
-            if wasRunning { engine.stop() }
             lastReconnect = Date()
-            engine.disconnectNodeOutput(deck.node)
-            engine.disconnectNodeOutput(deck.gainUnit)
-            engine.connect(deck.node, to: deck.gainUnit, format: format)
-            engine.connect(deck.gainUnit, to: mixer, fromBus: 0, toBus: index, format: format)
+            do {
+                // La entrada de un mezclador se puede cambiar con el audio en marcha
+                try guarded {
+                    engine.connect(deck.node, to: deck.converter, format: format)
+                }
+            } catch {
+                // Plan B: parar el motor, reconectar y volver a arrancar
+                let wasRunning = engine.isRunning
+                if wasRunning { engine.stop() }
+                engine.disconnectNodeOutput(deck.node)
+                engine.connect(deck.node, to: deck.converter, format: format)
+                engine.prepare()
+                if wasRunning { try? engine.start() }
+            }
             deck.format = format
-            engine.prepare()
-            if wasRunning { try? engine.start() }
         }
         deck.file = file
         deck.token = track.token

@@ -675,9 +675,7 @@ final class PlayerManager {
         let fade = crossfadeSeconds
         guard fade > 0, !audio.isCrossfading, isPlaying, repeatMode != .one, sleepSongsLeft != 1,
               duration > fade * 2, currentTime >= duration - fade,
-              let nextIndex = nextIndexForAutoAdvance(),
-              // Con otra frecuencia (44,1 / 48 kHz) no hay fundido: acaba la canción y empieza la siguiente
-              audio.canBlend(with: track(for: queue[nextIndex]).url) else { return }
+              let nextIndex = nextIndexForAutoAdvance() else { return }
         startCrossfade(to: nextIndex, fade: fade)
     }
 

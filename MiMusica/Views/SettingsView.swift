@@ -36,6 +36,16 @@ struct SettingsView: View {
             }
 
             Section {
+                NavigationLink {
+                    SampleRateView()
+                } label: {
+                    SettingLabel(title: "Frecuencia de las canciones", icon: "waveform", color: .orange)
+                }
+            } footer: {
+                Text("Mira qué canciones están a 44,1 kHz, 48 kHz u otras.")
+            }
+
+            Section {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
                         SettingLabel(title: "Fundido entre canciones", icon: "arrow.triangle.merge", color: .pink)
