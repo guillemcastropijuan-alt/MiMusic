@@ -64,6 +64,7 @@ struct RootView: View {
     /// Dirección del gesto, decidida al empezar a mover el dedo
     @State private var dragAxis: Axis?
     @State private var downStartedAtTop = false
+    @State private var lastDragStart: CGPoint = .zero
 
     var body: some View {
         @Bindable var router = router
@@ -106,6 +107,15 @@ struct RootView: View {
                 }
                 .frame(width: width, height: geo.size.height)
                 .clipped()
+                // A los lados: gesto de UIKit que cancela el toque de debajo (no abre nada sin querer)
+                .background(
+                    TabSwipeRecognizer(
+                        canBegin: { _ in settings.prefs.swipeChangesTab && !router.isDraggingControl },
+                        onChanged: { dx in swipeChanged(dx, tabs: tabs) },
+                        onEnded: { dx, px in swipeEnded(dx, px, tabs: tabs, width: width) }
+                    )
+                )
+                // Hacia abajo: volver atrás dentro del mismo apartado
                 .simultaneousGesture(
                     DragGesture(minimumDistance: 15, coordinateSpace: .global)
                         .onChanged { value in dragChanged(value, tabs: tabs) }
@@ -148,7 +158,11 @@ struct RootView: View {
             dragAxis = .vertical
             return
         }
-        guard settings.prefs.swipeChangesTab else { return }
+        // Un gesto nuevo (si el anterior se canceló sin terminar, no se queda enganchado)
+        if value.startLocation != lastDragStart {
+            lastDragStart = value.startLocation
+            dragAxis = nil
+        }
         let dx = value.translation.width, dy = value.translation.height
         if dragAxis == nil {
             guard abs(dx) > 18 || abs(dy) > 18 else { return }
@@ -161,11 +175,37 @@ struct RootView: View {
             downStartedAtTop = dragAxis == .vertical && dy > 0 && !fromReorderHandles
                 && router.isAtTop(router.tab)
         }
-        guard dragAxis == .horizontal else { return }
+    }
+
+    /// Mientras arrastras a los lados (gesto de UIKit), el apartado sigue al dedo
+    private func swipeChanged(_ dx: CGFloat, tabs: [AppTab]) {
+        dragAxis = .horizontal
         let index = tabs.firstIndex(of: router.tab) ?? 0
         let hasNeighbor = dx < 0 ? index + 1 < tabs.count : index > 0
         // Sin apartado a ese lado: solo cede un poco (efecto goma)
         dragX = hasNeighbor ? dx : dx * 0.25
+    }
+
+    /// Al soltar: cambia de apartado si has arrastrado lo suficiente; si no, vuelve a su sitio
+    private func swipeEnded(_ dx: CGFloat, _ px: CGFloat, tabs: [AppTab], width: CGFloat) {
+        dragAxis = nil
+        downStartedAtTop = false
+        let index = tabs.firstIndex(of: router.tab) ?? 0
+        let target = dx < 0 ? tabs[safe: index + 1] : tabs[safe: index - 1]
+        if let target, abs(dx) > width * 0.3 || abs(px) > width * 0.6 {
+            withAnimation(.spring(duration: 0.28)) {
+                dragX = dx < 0 ? -width : width
+            } completion: {
+                var t = Transaction()
+                t.disablesAnimations = true
+                withTransaction(t) {
+                    router.select(target)
+                    dragX = 0
+                }
+            }
+        } else {
+            withAnimation(.spring(duration: 0.3)) { dragX = 0 }
+        }
     }
 
     /// Al soltar: cambia de apartado si has arrastrado lo suficiente; si no, vuelve a su sitio.
@@ -176,25 +216,9 @@ struct RootView: View {
         let dx = value.translation.width, dy = value.translation.height
         let px = value.predictedEndTranslation.width, py = value.predictedEndTranslation.height
 
-        if axis == .horizontal {
-            let index = tabs.firstIndex(of: router.tab) ?? 0
-            let target = dx < 0 ? tabs[safe: index + 1] : tabs[safe: index - 1]
-            if let target, abs(dx) > width * 0.3 || abs(px) > width * 0.6 {
-                withAnimation(.spring(duration: 0.28)) {
-                    dragX = dx < 0 ? -width : width
-                } completion: {
-                    var t = Transaction()
-                    t.disablesAnimations = true
-                    withTransaction(t) {
-                        router.select(target)
-                        dragX = 0
-                    }
-                }
-            } else {
-                withAnimation(.spring(duration: 0.3)) { dragX = 0 }
-            }
-            return
-        }
+        // Lo horizontal lo lleva el gesto de UIKit
+        if axis == .horizontal { return }
+        _ = px
 
         guard !router.isDraggingControl, settings.prefs.swipeDownGoesBack else { return }
         let startedAtTop = downStartedAtTop
