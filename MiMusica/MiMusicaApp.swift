@@ -65,6 +65,8 @@ struct RootView: View {
     @State private var dragAxis: Axis?
     @State private var downStartedAtTop = false
     @State private var lastDragStart: CGPoint = .zero
+    /// Alto del mini reproductor (para dejar ese hueco al final de las listas)
+    @State private var miniHeight: CGFloat = 0
 
     var body: some View {
         @Bindable var router = router
@@ -98,6 +100,14 @@ struct RootView: View {
                             content(for: tab)
                                 .environment(\.appTab, tab)
                                 .id(router.resetTokens[tab, default: 0])
+                                // Hueco para el mini reproductor al final de las listas (no en Sonando).
+                                // Así el tamaño de cada apartado no cambia al entrar en Sonando
+                                // y no hay ese "estirón" de medio segundo.
+                                .safeAreaInset(edge: .bottom, spacing: 0) {
+                                    if prefs.showMiniPlayer && tab != .nowPlaying {
+                                        Color.clear.frame(height: miniHeight)
+                                    }
+                                }
                                 // Cada apartado recortado a su sitio: así su fondo (p. ej. la carátula
                                 // difuminada de Sonando) no invade el de al lado durante la transición
                                 .frame(width: width, height: geo.size.height)
@@ -111,6 +121,19 @@ struct RootView: View {
                 }
                 .frame(width: width, height: geo.size.height)
                 .clipped()
+                // El mini reproductor flota encima, abajo; se desvanece al ir a Sonando
+                // (siguiendo al dedo si llegas deslizando)
+                .overlay(alignment: .bottom) {
+                    if prefs.showMiniPlayer {
+                        let opacity = miniOpacity(neighbor: neighbor, width: width)
+                        MiniPlayerView()
+                            .padding(.top, 4)
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { miniHeight = $0 }
+                            .opacity(opacity)
+                            .allowsHitTesting(opacity > 0.5)
+                            .animation(.easeOut(duration: 0.2), value: router.tab)
+                    }
+                }
                 // A los lados: gesto de UIKit que cancela el toque de debajo (no abre nada sin querer)
                 .background(
                     TabSwipeRecognizer(
@@ -131,12 +154,6 @@ struct RootView: View {
             }
             .frame(maxHeight: .infinity)
 
-            // El mini reproductor va en su propio hueco: nunca tapa el contenido
-            if prefs.showMiniPlayer && router.tab != .nowPlaying {
-                MiniPlayerView()
-                    .padding(.top, prefs.tabBarAtTop ? 0 : 4)
-            }
-
             if !prefs.tabBarAtTop { TabBarView(tabs: tabs, atTop: false) }
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
@@ -155,6 +172,14 @@ struct RootView: View {
         .sheet(item: $router.songInfo) { song in
             SongInfoSheet(song: song)
         }
+    }
+
+    /// Visibilidad del mini reproductor: 0 en Sonando, 1 en el resto, y entre medias mientras deslizas
+    private func miniOpacity(neighbor: AppTab?, width: CGFloat) -> Double {
+        let progress = width > 0 ? Double(min(1, abs(dragX) / width)) : 0
+        if router.tab == .nowPlaying { return progress }
+        if neighbor == .nowPlaying { return 1 - progress }
+        return 1
     }
 
     /// Deja ya creados los apartados de al lado: al deslizar no hay que construirlos
