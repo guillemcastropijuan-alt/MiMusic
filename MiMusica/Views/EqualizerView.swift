@@ -42,12 +42,14 @@ struct EqualizerView: View {
             }
 
             Section {
-                HStack(alignment: .bottom, spacing: 4) {
+                HStack(alignment: .bottom, spacing: 0) {
                     ForEach(0..<10, id: \.self) { i in
                         VStack(spacing: 6) {
                             Text(String(format: "%+.0f", settings.gains[i]))
                                 .font(.caption2.monospacedDigit())
                                 .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.6)
                             VerticalSlider(value: Binding(
                                 get: { settings.gains[i] },
                                 set: { value in
@@ -59,15 +61,20 @@ struct EqualizerView: View {
                                 }
                             ), range: -12...12)
                             .frame(height: 220)
+                            // Todas las frecuencias en una sola línea, a la misma altura
                             Text(labels[i])
-                                .font(.caption2)
+                                .font(.caption2.monospacedDigit())
                                 .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.6)
                         }
                         .frame(maxWidth: .infinity)
                     }
                 }
                 .padding(.vertical, 8)
                 .opacity(settings.enabled ? 1 : 0.4)
+                // Menos margen a los lados: más sitio para las 10 bandas
+                .listRowInsets(EdgeInsets(top: 0, leading: 6, bottom: 0, trailing: 6))
             } header: {
                 Text("Bandas (dB)")
             }
