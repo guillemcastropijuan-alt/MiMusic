@@ -98,6 +98,10 @@ struct RootView: View {
                             content(for: tab)
                                 .environment(\.appTab, tab)
                                 .id(router.resetTokens[tab, default: 0])
+                                // Cada apartado recortado a su sitio: así su fondo (p. ej. la carátula
+                                // difuminada de Sonando) no invade el de al lado durante la transición
+                                .frame(width: width, height: geo.size.height)
+                                .clipped()
                                 .offset(x: isCurrent ? dragX : (isNeighbor ? (dragX < 0 ? dragX + width : dragX - width) : 0))
                                 .opacity(isCurrent || isNeighbor ? 1 : 0)
                                 .allowsHitTesting(isCurrent && dragX == 0)
@@ -135,9 +139,9 @@ struct RootView: View {
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .onAppear {
             if !tabs.contains(router.tab) { router.select(tabs.first ?? .settings) }
-            visited.insert(router.tab)
+            prepareNeighbors(of: router.tab, in: tabs)
         }
-        .onChange(of: router.tab) { _, tab in visited.insert(tab) }
+        .onChange(of: router.tab) { _, tab in prepareNeighbors(of: tab, in: tabs) }
         .onChange(of: tabs) { _, newTabs in
             // Si ocultas la pestaña en la que estás, pasa a otra
             if !newTabs.contains(router.tab) { router.select(newTabs.first ?? .settings) }
@@ -148,6 +152,15 @@ struct RootView: View {
         .sheet(item: $router.songInfo) { song in
             SongInfoSheet(song: song)
         }
+    }
+
+    /// Deja ya creados los apartados de al lado: al deslizar no hay que construirlos
+    /// en mitad del gesto (eso era lo que daba tirones)
+    private func prepareNeighbors(of tab: AppTab, in tabs: [AppTab]) {
+        visited.insert(tab)
+        guard let i = tabs.firstIndex(of: tab) else { return }
+        if let left = tabs[safe: i - 1] { visited.insert(left) }
+        if let right = tabs[safe: i + 1] { visited.insert(right) }
     }
 
     /// Mientras mueves el dedo a los lados, el apartado sigue al dedo y asoma el de al lado

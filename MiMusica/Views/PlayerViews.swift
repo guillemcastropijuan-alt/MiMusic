@@ -242,6 +242,8 @@ struct NowPlayingView: View {
                 Color.black.opacity(0.15)
             }
             .ignoresSafeArea()
+            // La carátula difuminada es más ancha que la pantalla: sin recortar tapaba la Cola al deslizar
+            .clipped()
             .animation(.easeInOut(duration: 0.6), value: song.id)
         }
         .environment(\.colorScheme, .dark)
