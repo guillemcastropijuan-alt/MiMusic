@@ -37,6 +37,11 @@ extension View {
         modifier(SwipeBackModifier())
     }
 
+    /// Este control se arrastra (barra de tiempo, deslizadores): deslizar sobre él no cambia de apartado
+    func blocksTabSwipe() -> some View {
+        modifier(BlocksTabSwipe())
+    }
+
     /// Avisa de si la lista está arriba del todo (ponlo en la primera fila)
     func reportsScrollTop() -> some View {
         overlay(alignment: .top) { TopSentinel() }
@@ -87,5 +92,26 @@ private struct ScrollProbe: UIViewRepresentable {
                 view = v.superview
             }
         }
+    }
+}
+
+/// Apunta en el Router la zona que ocupa un control que se arrastra
+private struct BlocksTabSwipe: ViewModifier {
+    @Environment(\.appTab) private var tab
+    @Environment(Router.self) private var router
+    @State private var id = UUID()
+
+    func body(content: Content) -> some View {
+        content
+            .background {
+                GeometryReader { g in
+                    Color.clear
+                        .onAppear { router.setNoSwipeZone(id, tab: tab, rect: g.frame(in: .global)) }
+                        .onChange(of: g.frame(in: .global)) { _, rect in
+                            router.setNoSwipeZone(id, tab: tab, rect: rect)
+                        }
+                }
+            }
+            .onDisappear { router.setNoSwipeZone(id, tab: tab, rect: nil) }
     }
 }

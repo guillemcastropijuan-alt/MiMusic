@@ -72,6 +72,7 @@ struct EqualizerView: View {
                     }
                 }
                 .padding(.vertical, 8)
+                .blocksTabSwipe()
                 .opacity(settings.enabled ? 1 : 0.4)
                 // Menos margen a los lados: más sitio para las 10 bandas
                 .listRowInsets(EdgeInsets(top: 0, leading: 6, bottom: 0, trailing: 6))

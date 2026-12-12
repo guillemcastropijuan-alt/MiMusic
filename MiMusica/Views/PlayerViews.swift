@@ -152,6 +152,7 @@ struct NowPlayingView: View {
 
             // Barra de tiempo
             ScrubBar(time: player.currentTime, total: player.duration) { player.seek(to: $0) }
+                .blocksTabSwipe()
                 .padding(.top, 18)
 
             // Controles principales

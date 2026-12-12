@@ -114,7 +114,10 @@ struct RootView: View {
                 // A los lados: gesto de UIKit que cancela el toque de debajo (no abre nada sin querer)
                 .background(
                     TabSwipeRecognizer(
-                        canBegin: { _ in settings.prefs.swipeChangesTab && !router.isDraggingControl },
+                        canBegin: { start in
+                            settings.prefs.swipeChangesTab && !router.isDraggingControl
+                                && !router.isInNoSwipeZone(start)
+                        },
                         onChanged: { dx in swipeChanged(dx, tabs: tabs) },
                         onEnded: { dx, px in swipeEnded(dx, px, tabs: tabs, width: width) }
                     )

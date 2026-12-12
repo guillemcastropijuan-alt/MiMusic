@@ -135,6 +135,19 @@ final class Router {
 
     private struct WeakScroll { weak var view: UIScrollView? }
 
+    /// Zonas donde deslizar a los lados NO cambia de apartado (barra de tiempo, ecualizador…),
+    /// en coordenadas de pantalla y por pestaña
+    @ObservationIgnored private var noSwipeZones: [UUID: (tab: AppTab, rect: CGRect)] = [:]
+
+    func setNoSwipeZone(_ id: UUID, tab: AppTab, rect: CGRect?) {
+        noSwipeZones[id] = rect.map { (tab, $0) }
+    }
+
+    /// Si ese punto cae sobre un control que se arrastra (con un poco de margen para el dedo)
+    func isInNoSwipeZone(_ point: CGPoint) -> Bool {
+        noSwipeZones.values.contains { $0.tab == tab && $0.rect.insetBy(dx: -8, dy: -16).contains(point) }
+    }
+
     func setScrollView(_ view: UIScrollView, for tab: AppTab) {
         scrollViews[tab] = WeakScroll(view: view)
     }
