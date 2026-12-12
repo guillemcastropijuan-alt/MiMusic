@@ -37,6 +37,8 @@ final class AudioEngine {
         var segmentOffset: Double = 0
         var segmentFrames: AVAudioFrameCount = 0
         var sampleRate: Double = 44_100
+        /// Formato con el que está conectado ahora (frecuencia y canales)
+        var format: AVAudioFormat?
         var preloaded: (file: AVAudioFile, token: String, gain: Float, serial: Int, frames: AVAudioFrameCount)?
         var fadeVolume: Float = 1
         var lastTime: Double = 0
@@ -49,6 +51,8 @@ final class AudioEngine {
     private var activeDeck = 0
     private var fadeTimer: Timer?
     private var configObserver: NSObjectProtocol?
+    /// Cuándo cambiamos nosotros las conexiones (para no confundirlo con un cambio de salida de audio)
+    private var lastReconnect = Date.distantPast
 
     static let eqFrequencies: [Float] = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000]
 
@@ -79,7 +83,12 @@ final class AudioEngine {
         configObserver = NotificationCenter.default.addObserver(
             forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main
         ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.onEngineReset?() }
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                // Si lo hemos provocado nosotros al cambiar de formato, no hay que reiniciar nada
+                if Date().timeIntervalSince(self.lastReconnect) < 1.5 { return }
+                self.onEngineReset?()
+            }
         }
     }
 
@@ -127,8 +136,24 @@ final class AudioEngine {
             }
             return true
         } catch {
-            print("No se pudo reproducir: \(error)")
-            return false
+            // Segundo intento con el motor reiniciado (pasaba al cambiar de 44,1 a 48 kHz)
+            print("No se pudo reproducir, reintentando: \(error)")
+            do {
+                try guarded {
+                    let time = deck.lastTime
+                    stop(deck)
+                    engine.stop()
+                    lastReconnect = Date()
+                    engine.prepare()
+                    schedule(deck, index: activeDeck, from: time)
+                    try? engine.start()
+                    deck.node.play()
+                }
+                return true
+            } catch {
+                print("No se pudo reproducir: \(error)")
+                return false
+            }
         }
     }
 
@@ -225,10 +250,24 @@ final class AudioEngine {
 
     // MARK: - Fundido
 
+    /// Si la canción se puede mezclar con la actual (misma frecuencia y canales)
+    func canBlend(with url: URL) -> Bool {
+        guard let current = decks[activeDeck].file?.processingFormat,
+              let file = try? AVAudioFile(forReading: url) else { return false }
+        return Self.sameFormat(current, file.processingFormat)
+    }
+
     func crossfade(to track: Track, duration: Double) throws {
         finishCrossfade()
         let file = try AVAudioFile(forReading: track.url)
         let outgoing = decks[activeDeck]
+        // Distinta frecuencia (p. ej. 44,1 y 48 kHz): no se pueden mezclar sin parar el motor,
+        // así que se cambia de canción directamente, sin fundido
+        if let current = outgoing.file?.processingFormat, !Self.sameFormat(current, file.processingFormat) {
+            try load(track, at: 0)
+            _ = play()
+            return
+        }
         let inIndex = 1 - activeDeck
         let incoming = decks[inIndex]
         try guarded {
@@ -281,10 +320,27 @@ final class AudioEngine {
 
     // MARK: - Interno
 
+    private static func sameFormat(_ a: AVAudioFormat, _ b: AVAudioFormat) -> Bool {
+        a.sampleRate == b.sampleRate && a.channelCount == b.channelCount
+    }
+
     private func prepare(_ deck: Deck, index: Int, file: AVAudioFile, track: Track) {
         let format = file.processingFormat
-        engine.connect(deck.node, to: deck.gainUnit, format: format)
-        engine.connect(deck.gainUnit, to: mixer, fromBus: 0, toBus: index, format: format)
+        // Cambiar las conexiones con el motor en marcha fallaba con archivos de otra frecuencia
+        // (la canción se saltaba y había que darle varias veces). Solo se reconecta si hace falta,
+        // y con el motor parado.
+        if deck.format == nil || !Self.sameFormat(deck.format!, format) {
+            let wasRunning = engine.isRunning
+            if wasRunning { engine.stop() }
+            lastReconnect = Date()
+            engine.disconnectNodeOutput(deck.node)
+            engine.disconnectNodeOutput(deck.gainUnit)
+            engine.connect(deck.node, to: deck.gainUnit, format: format)
+            engine.connect(deck.gainUnit, to: mixer, fromBus: 0, toBus: index, format: format)
+            deck.format = format
+            engine.prepare()
+            if wasRunning { try? engine.start() }
+        }
         deck.file = file
         deck.token = track.token
         deck.sampleRate = format.sampleRate
