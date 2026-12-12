@@ -209,6 +209,7 @@ struct ArtistExceptionsView: View {
                     Button("Añadir", action: add)
                         .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
+                .reportsScrollTop()
             } footer: {
                 Text("Escríbelo tal cual aparece en las etiquetas. No importa si usas mayúsculas o minúsculas.")
             }
@@ -231,6 +232,7 @@ struct ArtistExceptionsView: View {
             }
         }
         .navigationTitle("No separar")
+        .swipeBackEnabled()
         .navigationBarTitleDisplayMode(.inline)
     }
 

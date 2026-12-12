@@ -19,6 +19,7 @@ struct EqualizerView: View {
                         player.setEQ(s)
                     }
                 ))
+                .reportsScrollTop()
                 Picker("Preajuste", selection: Binding(
                     get: { settings.preset },
                     set: { name in
@@ -100,6 +101,7 @@ struct EqualizerView: View {
             }
         }
         .navigationTitle("Ecualizador")
+        .swipeBackEnabled()
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -108,6 +110,7 @@ struct EqualizerView: View {
 struct VerticalSlider: View {
     @Binding var value: Float
     let range: ClosedRange<Float>
+    @Environment(Router.self) private var router
 
     var body: some View {
         GeometryReader { geo in
@@ -138,9 +141,17 @@ struct VerticalSlider: View {
             .highPriorityGesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { drag in
+                        // Mover una banda no debe contar como deslizar hacia abajo para volver
+                        router.isDraggingControl = true
                         let y = min(max(0, drag.location.y), height)
                         let raw = range.lowerBound + Float(1 - y / height) * span
                         value = (raw * 2).rounded() / 2
+                    }
+                    .onEnded { _ in
+                        Task { @MainActor in
+                            try? await Task.sleep(for: .milliseconds(300))
+                            router.isDraggingControl = false
+                        }
                     }
             )
         }

@@ -28,6 +28,7 @@ struct CustomizeView: View {
                             .labelsHidden()
                         }
                     }
+                    .reportsScrollTop()
                 }
                 .onMove { design.moveTabs(from: $0, to: $1) }
             } header: {
@@ -98,6 +99,7 @@ struct CustomizeView: View {
             }
         }
         .navigationTitle("Personalización")
+        .swipeBackEnabled()
         .navigationBarTitleDisplayMode(.inline)
     }
 }

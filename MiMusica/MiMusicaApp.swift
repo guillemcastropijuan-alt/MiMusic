@@ -157,7 +157,10 @@ struct RootView: View {
             if value.startLocation.x < 30 { dragAxis = .vertical; return }
             dragAxis = abs(dx) > abs(dy) * 1.8 ? .horizontal : .vertical
             // Para volver atrás bajando: la lista tiene que estar ya arriba del todo al empezar
-            downStartedAtTop = dragAxis == .vertical && dy > 0 && router.isAtTop(router.tab)
+            // (salvo desde el borde derecho, donde están las asas ≡ para reordenar listas)
+            let fromReorderHandles = value.startLocation.x > UIScreen.main.bounds.width - 60
+            downStartedAtTop = dragAxis == .vertical && dy > 0 && !fromReorderHandles
+                && router.isAtTop(router.tab)
         }
         guard dragAxis == .horizontal else { return }
         let index = tabs.firstIndex(of: router.tab) ?? 0
