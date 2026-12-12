@@ -191,7 +191,7 @@ private struct MonthsList: View {
     var body: some View {
         List {
             Section {
-                PeriodRow(title: "Todo \(stats.title(year))",
+                PeriodRow(title: loc("Todo %@", stats.title(year)),
                           count: stats.months(in: year).reduce(0) { $0 + $1.count },
                           bold: true) {
                     onChoose(year)
@@ -223,7 +223,7 @@ private struct WeeksList: View {
 
         List {
             Section {
-                PeriodRow(title: "Todo \(stats.shortTitle(month).lowercased())", count: monthCount, bold: true) {
+                PeriodRow(title: loc("Todo %@", stats.shortTitle(month).lowercased()), count: monthCount, bold: true) {
                     onChoose(month)
                 }
             }

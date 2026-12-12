@@ -343,8 +343,10 @@ final class PlayerManager {
             }
         }
         guard !queue.isEmpty else { stop(); return }
+        // Si quitas la que suena y era la última, no vuelve a sonar la anterior: se queda en pausa
+        let wasLast = removingCurrent && index - before >= queue.count
         index = min(max(0, index - before), queue.count - 1)
-        if removingCurrent { loadCurrent(autoplay: isPlaying) }
+        if removingCurrent { loadCurrent(autoplay: isPlaying && !wasLast) }
         saveState()
     }
 

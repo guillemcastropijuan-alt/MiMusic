@@ -18,6 +18,16 @@ jobs:
             -localizationPath out -exportLanguage en -exportLanguage ca \
             CODE_SIGNING_ALLOWED=NO
           find out -name "*.xliff" | head
+      - name: Listar textos en el registro
+        run: |
+          python3 - <<'PY'
+          import glob, json, xml.etree.ElementTree as ET
+          ns = {'x': 'urn:oasis:names:tc:xliff:document:1.2'}
+          f = glob.glob('out/**/en.xliff', recursive=True)[0]
+          for file in ET.parse(f).getroot().findall('x:file', ns):
+              for tu in file.findall('.//x:trans-unit', ns):
+                  print('KEY\t' + json.dumps({'file': file.get('original'), 'id': tu.get('id'), 'source': tu.find('x:source', ns).text}, ensure_ascii=False))
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: textos

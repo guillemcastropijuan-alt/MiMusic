@@ -24,7 +24,7 @@ struct ListsView: View {
                 if library.hideSingles {
                     NavigationLink {
                         SongListView(title: library.singlesName, songs: library.singles,
-                                     emptyText: "No hay canciones con el álbum «\(library.singlesName)».")
+                                     emptyText: loc("No hay canciones con el álbum «%@».", library.singlesName))
                     } label: {
                         ListRow(title: library.singlesName, icon: "music.note", color: .teal)
                     }
