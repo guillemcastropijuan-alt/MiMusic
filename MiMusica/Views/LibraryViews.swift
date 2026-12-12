@@ -25,7 +25,7 @@ struct GroupListView: View {
                     ArtworkView(song: group.coverSong, size: 44, cornerRadius: 8)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(group.title).font(.headline).lineLimit(1)
-                        Text("\(group.songs.count) \(group.songs.count == 1 ? "canción" : "canciones")")
+                        Text(verbatim: group.songs.count == 1 ? loc("1 canción") : loc("%lld canciones", group.songs.count))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }

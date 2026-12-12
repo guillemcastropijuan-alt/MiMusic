@@ -74,7 +74,7 @@ struct SettingsView: View {
                     HStack {
                         SettingLabel(title: "Fundido entre canciones", icon: "arrow.triangle.merge", color: .pink)
                         Spacer()
-                        Text(fade == 0 ? "Desactivado" : "\(Int(fade)) s")
+                        Text(verbatim: fade == 0 ? loc("Desactivado") : "\(Int(fade)) s")
                             .foregroundStyle(.secondary)
                             .monospacedDigit()
                     }

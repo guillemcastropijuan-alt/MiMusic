@@ -39,7 +39,7 @@ struct QueueView: View {
                                 } label: {
                                     let isActive = record.id == player.activeQueueID
                                     Text("\(i + 1). \(record.name)")
-                                    Text(isActive ? "Sonando · \(queue.count) canciones" : "\(record.songIDs.count) canciones")
+                                    Text(verbatim: isActive ? loc("Sonando · %lld canciones", queue.count) : loc("%lld canciones", record.songIDs.count))
                                 }
                             }
                         } label: {

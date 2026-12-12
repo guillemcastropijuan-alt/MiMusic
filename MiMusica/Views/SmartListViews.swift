@@ -122,7 +122,7 @@ private struct RuleEditor: View {
                 .pickerStyle(.menu)
                 Picker("Condición", selection: $rule.op) {
                     ForEach(rule.field.operators) { op in
-                        Text(rule.field == .favorite ? (op == .is ? "sí" : "no") : op.label).tag(op)
+                        Text(verbatim: rule.field == .favorite ? (op == .is ? loc("sí") : "no") : op.label).tag(op)
                     }
                 }
                 .labelsHidden()

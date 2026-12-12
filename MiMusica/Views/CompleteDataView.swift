@@ -98,14 +98,14 @@ struct CompleteDataView: View {
 
     private var summaryText: String {
         let r = filler.results
-        guard r.total > 0 else { return "Terminado. No se ha encontrado nada nuevo." }
+        guard r.total > 0 else { return loc("Terminado. No se ha encontrado nada nuevo.") }
         var parts: [String] = []
-        if r.lyrics > 0 { parts.append("\(r.lyrics) letras") }
-        if r.year > 0 { parts.append("\(r.year) años") }
-        if r.genre > 0 { parts.append("\(r.genre) géneros") }
-        if r.track > 0 { parts.append("\(r.track) nº de pista") }
-        if r.artwork > 0 { parts.append("\(r.artwork) carátulas") }
-        return "Terminado. Añadido: " + parts.joined(separator: ", ") + "."
+        if r.lyrics > 0 { parts.append(loc("%lld letras", r.lyrics)) }
+        if r.year > 0 { parts.append(loc("%lld años", r.year)) }
+        if r.genre > 0 { parts.append(loc("%lld géneros", r.genre)) }
+        if r.track > 0 { parts.append(loc("%lld nº de pista", r.track)) }
+        if r.artwork > 0 { parts.append(loc("%lld carátulas", r.artwork)) }
+        return loc("Terminado. Añadido: ") + parts.joined(separator: ", ") + "."
     }
 
     private func refresh() {
@@ -117,7 +117,7 @@ struct CompleteDataView: View {
             HStack {
                 SettingLabel(title: title, icon: icon, color: color)
                 Spacer()
-                Text(count == 0 ? "Completo" : "\(count)")
+                Text(verbatim: count == 0 ? loc("Completo") : "\(count)")
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
             }

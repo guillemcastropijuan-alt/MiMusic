@@ -155,7 +155,7 @@ struct AlbumDetailView: View {
                         .font(.title3.weight(.medium))
                         .foregroundStyle(.tint)
                     Text([album.year.map { String($0) }, genre,
-                          "\(album.songs.count) canciones", "\(totalMinutes) min"]
+                          loc("%lld canciones", album.songs.count), loc("%lld min", totalMinutes)]
                         .compactMap { $0 }.joined(separator: " · "))
                         .font(.footnote)
                         .foregroundStyle(.secondary)

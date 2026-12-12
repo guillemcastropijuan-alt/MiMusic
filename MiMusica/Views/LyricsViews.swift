@@ -149,7 +149,7 @@ struct LyricsEditorSheet: View {
                 TextEditor(text: $text)
                     .font(.body)
                     .padding(.horizontal, 12)
-                Text(message ?? "Puedes pegar letras con tiempos tipo [01:23.45] para que vayan sincronizadas. Si guardas la letra vacía, vuelve a usarse la que trae el archivo.")
+                Text(verbatim: message.map { loc($0) } ?? loc("Puedes pegar letras con tiempos tipo [01:23.45] para que vayan sincronizadas. Si guardas la letra vacía, vuelve a usarse la que trae el archivo."))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 16)

@@ -28,7 +28,7 @@ struct TagEditorSheet: View {
                         }
                     }
                 } header: {
-                    Text(songs.count == 1 ? (songs.first?.title ?? "") : "\(songs.count) canciones")
+                    Text(verbatim: songs.count == 1 ? (songs.first?.title ?? "") : loc("%lld canciones", songs.count))
                 } footer: {
                     Text(songs.count == 1
                          ? "Si dejas un campo vacío, vuelve a usarse lo que pone el archivo."

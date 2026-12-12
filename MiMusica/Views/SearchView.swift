@@ -106,7 +106,7 @@ struct SearchView: View {
             if !songs.isEmpty {
                 Section("Canciones") {
                     ForEach(Array(songs.enumerated()), id: \.element.id) { index, song in
-                        Button { remember(q); player.play(songs, startAt: index, from: "Búsqueda: \(q)") } label: {
+                        Button { remember(q); player.play(songs, startAt: index, from: loc("Búsqueda: %@", q)) } label: {
                             SongRow(song: song)
                         }
                         .buttonStyle(.plain)

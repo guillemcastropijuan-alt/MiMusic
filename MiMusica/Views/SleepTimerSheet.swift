@@ -33,8 +33,8 @@ struct SleepTimerSheet: View {
                             player.setSleepTimer(minutes: minutes)
                             dismiss()
                         } label: {
-                            Text(minutes < 60 ? "\(minutes) minutos"
-                                 : minutes % 60 == 0 ? "\(minutes / 60) h" : "\(minutes / 60) h \(minutes % 60) min")
+                            Text(verbatim: minutes < 60 ? loc("%lld minutos", minutes)
+                                 : minutes % 60 == 0 ? "\(minutes / 60) h" : loc("%lld h %lld min", minutes / 60, minutes % 60))
                                 .foregroundStyle(.primary)
                         }
                     }
