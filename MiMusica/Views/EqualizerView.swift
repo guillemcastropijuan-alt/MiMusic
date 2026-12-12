@@ -3,6 +3,7 @@ import SwiftUI
 /// Ecualizador de 10 bandas con preajustes
 struct EqualizerView: View {
     @Environment(PlayerManager.self) private var player
+    @Environment(Router.self) private var router
 
     private let labels = ["32", "64", "125", "250", "500", "1k", "2k", "4k", "8k", "16k"]
 
@@ -87,7 +88,7 @@ struct EqualizerView: View {
                             s.preamp = Float((value * 2).rounded() / 2)
                             player.setEQ(s)
                         }
-                    ), in: -12...6)
+                    ), in: -12...6, onEditingChanged: { router.isDraggingControl = $0 })
                 }
                 Button("Poner todo a 0") {
                     var s = settings

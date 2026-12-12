@@ -2,6 +2,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct SettingsView: View {
+    @Environment(Router.self) private var router
     @Environment(AppSettings.self) private var design
     @Environment(PlayerManager.self) private var player
     @Environment(LibraryStore.self) private var library
@@ -54,8 +55,10 @@ struct SettingsView: View {
                             .foregroundStyle(.secondary)
                             .monospacedDigit()
                     }
+                    // Mientras mueves la barra no se cambia de apartado
                     Slider(value: Binding(get: { fade }, set: { player.setCrossfade($0) }),
-                           in: 0...12, step: 1)
+                           in: 0...12, step: 1,
+                           onEditingChanged: { router.isDraggingControl = $0 })
                 }
                 Toggle(isOn: Binding(
                     get: { player.gapless },

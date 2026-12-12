@@ -109,8 +109,7 @@ struct RootView: View {
                 .simultaneousGesture(
                     DragGesture(minimumDistance: 15, coordinateSpace: .global)
                         .onChanged { value in dragChanged(value, tabs: tabs) }
-                        .onEnded { value in dragEnded(value, tabs: tabs, width: width) },
-                    including: router.tab == .settings ? .subviews : .all
+                        .onEnded { value in dragEnded(value, tabs: tabs, width: width) }
                 )
             }
             .frame(maxHeight: .infinity)
