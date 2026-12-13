@@ -14,9 +14,6 @@ struct ListsView: View {
 
     var body: some View {
         List {
-          if !searchText.isEmpty {
-            searchResults
-          } else {
             Section {
                 let p = design.prefs
                 if p.showsInLibrary(.albums) {
@@ -147,10 +144,8 @@ struct ListsView: View {
             } header: {
                 Text("Listas inteligentes")
             }
-          }
         }
         .listStyle(.insetGrouped)
-        .pinnedSearch($searchText, prompt: "Buscar en Biblioteca", place: .library)
         .sheet(item: $songForPlaylist) { song in
             AddToPlaylistSheet(songIDs: [song.id])
         }
@@ -163,48 +158,6 @@ struct ListsView: View {
             TextField("Nombre", text: $newName)
             Button("Crear") { library.createPlaylist(named: newName); newName = "" }
             Button("Cancelar", role: .cancel) { newName = "" }
-        }
-    }
-}
-
-extension ListsView {
-    /// Lo que encuentra el buscador de Biblioteca: listas y canciones
-    @ViewBuilder
-    var searchResults: some View {
-        let q = searchText
-        let lists = library.playlists.filter { $0.name.localizedStandardContains(q) }
-        let smart = library.smartLists.filter { $0.name.localizedStandardContains(q) }
-        let songs = Array(library.search(q).prefix(50))
-        if !lists.isEmpty || !smart.isEmpty {
-            Section("Listas") {
-                ForEach(smart) { list in
-                    NavigationLink { SmartListDetailView(listID: list.id) } label: {
-                        Label(list.name, systemImage: "wand.and.stars")
-                    }
-                }
-                ForEach(lists) { playlist in
-                    NavigationLink { PlaylistDetailView(playlistID: playlist.id) } label: {
-                        HStack(spacing: 12) {
-                            PlaylistCoverView(playlist: playlist, size: 36)
-                            Text(playlist.name)
-                        }
-                    }
-                }
-            }
-        }
-        if !songs.isEmpty {
-            Section("Canciones") {
-                ForEach(Array(songs.enumerated()), id: \.element.id) { index, song in
-                    Button { player.play(songs, startAt: index, from: loc("Búsqueda: %@", q)) } label: {
-                        SongRow(song: song)
-                    }
-                    .buttonStyle(.plain)
-                    .songMenu(song: song, onAddToPlaylist: { songForPlaylist = song })
-                }
-            }
-        }
-        if lists.isEmpty && smart.isEmpty && songs.isEmpty {
-            Text("Sin resultados").foregroundStyle(.secondary)
         }
     }
 }

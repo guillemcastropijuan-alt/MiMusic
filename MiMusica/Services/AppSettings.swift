@@ -51,7 +51,7 @@ enum ArtworkTapAction: String, Codable, CaseIterable, Identifiable {
 
 /// Sitios con buscador propio; en cada uno eliges si la barra va arriba o abajo
 enum SearchPlace: String, CaseIterable, Identifiable {
-    case albums, albumDetail, artists, queue, library, songLists, groups, allSongs
+    case albums, albumDetail, artists, queue, songLists, groups, allSongs
     var id: String { rawValue }
     var name: String {
         switch self {
@@ -59,7 +59,6 @@ enum SearchPlace: String, CaseIterable, Identifiable {
         case .albumDetail: return loc("Dentro de un álbum")
         case .artists: return loc("Artistas")
         case .queue: return loc("Cola")
-        case .library: return loc("Biblioteca")
         case .songLists: return loc("Listas y playlists")
         case .groups: return loc("Géneros y años")
         case .allSongs: return loc("Todas las canciones")

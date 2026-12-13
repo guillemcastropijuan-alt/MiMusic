@@ -10,6 +10,7 @@ struct PlaylistDetailView: View {
     @State private var newName = ""
     @State private var editMode: EditMode = .inactive
     @State private var photoItem: PhotosPickerItem?
+    @State private var showBigCover = false
     @State private var showPhotoPicker = false
     @State private var searchText = ""
 
@@ -22,19 +23,12 @@ struct PlaylistDetailView: View {
         if let playlist = library.playlists.first(where: { $0.id == playlistID }) {
             let songs = library.songs(in: playlist)
             List {
-                // Cabecera con la foto de la playlist (tócala para cambiarla)
+                // Cabecera con la foto de la playlist (tócala para verla en grande;
+                // para cambiarla, en el menú ⋯)
                 VStack(spacing: 10) {
                     PlaylistCoverView(playlist: playlist, size: 200)
                         .shadow(color: .black.opacity(0.25), radius: 16, y: 8)
-                        .overlay(alignment: .bottomTrailing) {
-                            Image(systemName: "camera.fill")
-                                .font(.footnote.weight(.semibold))
-                                .foregroundStyle(.white)
-                                .padding(8)
-                                .background(Circle().fill(.black.opacity(0.55)))
-                                .padding(8)
-                        }
-                        .onTapGesture { showPhotoPicker = true }
+                        .onTapGesture { showBigCover = true }
                         .padding(.top, 8)
                     Text(playlist.name).font(.title2.bold()).multilineTextAlignment(.center)
                     Text("\(songs.count) canciones · \(Int(songs.reduce(0) { $0 + $1.duration } / 60)) min")
@@ -117,6 +111,22 @@ struct PlaylistDetailView: View {
                 }
             }
             .sheet(isPresented: $showPicker) { SongPickerSheet(playlistID: playlistID) }
+            .fullScreenCover(isPresented: $showBigCover) {
+                ZStack {
+                    Color.black.ignoresSafeArea()
+                    PlaylistCoverView(playlist: playlist, size: UIScreen.main.bounds.width - 32)
+                }
+                .overlay(alignment: .topTrailing) {
+                    Button { showBigCover = false } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.title)
+                            .symbolRenderingMode(.palette)
+                            .foregroundStyle(.white, .white.opacity(0.25))
+                    }
+                    .padding()
+                }
+                .onTapGesture { showBigCover = false }
+            }
             .alert("Cambiar nombre", isPresented: $showRename) {
                 TextField("Nombre", text: $newName)
                 Button("Guardar") { library.renamePlaylist(playlistID, to: newName) }

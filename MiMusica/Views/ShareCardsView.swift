@@ -106,12 +106,16 @@ struct ShareCardsSheet: View {
         }
     }
 
-    @ViewBuilder
+    /// La tarjeta a escala para que quepa entera en la hoja
     private func card(_ index: Int) -> some View {
-        cardContent(index)
-            .frame(width: ShareCard.size.width, height: ShareCard.size.height)
-            .scaleEffect(0.9)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        GeometryReader { g in
+            let scale = min((g.size.width - 40) / ShareCard.size.width,
+                            (g.size.height - 40) / ShareCard.size.height, 1.2)
+            cardContent(index)
+                .scaleEffect(scale)
+                .shadow(color: .black.opacity(0.25), radius: 18, y: 10)
+                .frame(width: g.size.width, height: g.size.height)
+        }
     }
 
     private func cardContent(_ index: Int) -> some View {
@@ -147,77 +151,196 @@ struct ShareCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: title.uppercased())
-                .font(.system(size: 12, weight: .heavy))
-                .foregroundStyle(.white.opacity(0.75))
-            Text(verbatim: kind == .songs ? loc("Mis canciones más escuchadas") : loc("Mis artistas más escuchados"))
-                .font(.system(size: 25, weight: .black))
-                .lineLimit(2)
-                .minimumScaleFactor(0.7)
-                .padding(.top, 4)
-                .padding(.bottom, 14)
-
-            VStack(alignment: .leading, spacing: 7) {
-                if kind == .songs {
-                    ForEach(Array(summary.topSongs.prefix(10).enumerated()), id: \.element.id) { i, item in
-                        HStack(spacing: 9) {
-                            rank(i)
-                            CardArtwork(song: item.song, size: 34)
-                            VStack(alignment: .leading, spacing: 0) {
-                                Text(item.song.title).font(.system(size: 13, weight: .bold)).lineLimit(1)
-                                Text(item.song.artist).font(.system(size: 11)).opacity(0.75).lineLimit(1)
-                            }
-                            Spacer(minLength: 4)
-                            Text(verbatim: loc("%lld veces", item.count))
-                                .font(.system(size: 11, weight: .semibold).monospacedDigit())
-                                .opacity(0.85)
-                        }
-                    }
-                } else {
-                    ForEach(Array(summary.topArtists.prefix(10).enumerated()), id: \.element.id) { i, artist in
-                        HStack(spacing: 9) {
-                            rank(i)
-                            ArtistPhotoCircle(name: artist.name, size: 34)
-                            VStack(alignment: .leading, spacing: 0) {
-                                Text(artist.name).font(.system(size: 13, weight: .bold)).lineLimit(1)
-                                Text(verbatim: loc("%lld canciones", artist.songs)).font(.system(size: 11)).opacity(0.75)
-                            }
-                            Spacer(minLength: 4)
-                            Text(verbatim: "\(artist.minutes) min")
-                                .font(.system(size: 11, weight: .semibold).monospacedDigit())
-                                .opacity(0.85)
-                        }
-                    }
-                }
-            }
-
-            Spacer(minLength: 8)
-
-            HStack(alignment: .bottom) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: "\(summary.minutes)").font(.system(size: 26, weight: .black).monospacedDigit())
-                    Text("minutos escuchados").font(.system(size: 11, weight: .semibold)).opacity(0.75)
-                }
-                Spacer()
-                HStack(spacing: 4) {
-                    Image(systemName: "music.note")
-                    Text(verbatim: "Mi Música")
-                }
-                .font(.system(size: 12, weight: .heavy))
-                .opacity(0.8)
-            }
+            header
+            featured.padding(.top, 14)
+            list.padding(.top, 12)
+            Spacer(minLength: 0)
+            footer
         }
         .foregroundStyle(.white)
-        .padding(22)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 22)
         .frame(width: Self.size.width, height: Self.size.height, alignment: .topLeading)
-        .background(theme.gradient)
-        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .background { background }
+        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
     }
 
-    private func rank(_ i: Int) -> some View {
-        Text(verbatim: "\(i + 1)")
-            .font(.system(size: i < 3 ? 18 : 14, weight: .black).monospacedDigit())
-            .frame(width: 22)
+    // MARK: Partes
+
+    private var background: some View {
+        ZStack {
+            theme.gradient
+            // Manchas de luz difuminadas para dar profundidad
+            Circle()
+                .fill(.white.opacity(0.22))
+                .frame(width: 260, height: 260)
+                .blur(radius: 60)
+                .offset(x: 120, y: -230)
+            Circle()
+                .fill((theme.colors.first ?? .white).opacity(0.55))
+                .frame(width: 300, height: 300)
+                .blur(radius: 70)
+                .offset(x: -140, y: 260)
+            // Algo más oscuro abajo, para que se lea bien el texto con cualquier color
+            LinearGradient(colors: [.clear, .black.opacity(0.35)], startPoint: .center, endPoint: .bottom)
+        }
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 5) {
+                Image(systemName: "music.note")
+                Text(verbatim: "MI MÚSICA")
+            }
+            .font(.system(size: 10, weight: .heavy))
+            .tracking(1.2)
+            .padding(.horizontal, 9).padding(.vertical, 5)
+            .background(.white.opacity(0.18), in: Capsule())
+
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: kind == .songs ? loc("Mis canciones más escuchadas") : loc("Mis artistas más escuchados"))
+                    .font(.system(size: 27, weight: .black, design: .rounded))
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                    .shadow(color: .black.opacity(0.15), radius: 6, y: 2)
+                Text(verbatim: title)
+                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .opacity(0.8)
+            }
+        }
+    }
+
+    /// El nº 1 en grande
+    @ViewBuilder
+    private var featured: some View {
+        if kind == .songs, let top = summary.topSongs.first {
+            HStack(spacing: 14) {
+                CardArtwork(song: top.song, size: 96)
+                    .shadow(color: .black.opacity(0.3), radius: 12, y: 6)
+                    .overlay(alignment: .topLeading) { crown }
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(verbatim: top.song.title)
+                        .font(.system(size: 18, weight: .heavy, design: .rounded))
+                        .lineLimit(2)
+                    Text(verbatim: top.song.artist)
+                        .font(.system(size: 13, weight: .medium))
+                        .opacity(0.8)
+                        .lineLimit(1)
+                    Text(verbatim: loc("%lld veces", top.count))
+                        .font(.system(size: 12, weight: .bold).monospacedDigit())
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .background(.white.opacity(0.22), in: Capsule())
+                        .padding(.top, 4)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(12)
+            .background(.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        } else if kind == .artists, let top = summary.topArtists.first {
+            HStack(spacing: 14) {
+                ArtistPhotoCircle(name: top.name, size: 96)
+                    .overlay { Circle().strokeBorder(.white.opacity(0.6), lineWidth: 2) }
+                    .shadow(color: .black.opacity(0.3), radius: 12, y: 6)
+                    .overlay(alignment: .topLeading) { crown }
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(verbatim: top.name)
+                        .font(.system(size: 20, weight: .heavy, design: .rounded))
+                        .lineLimit(2)
+                    Text(verbatim: loc("%lld canciones", top.songs))
+                        .font(.system(size: 13, weight: .medium))
+                        .opacity(0.8)
+                    Text(verbatim: "\(top.minutes) min")
+                        .font(.system(size: 12, weight: .bold).monospacedDigit())
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .background(.white.opacity(0.22), in: Capsule())
+                        .padding(.top, 4)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(12)
+            .background(.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+    }
+
+    private var crown: some View {
+        Text(verbatim: "1")
+            .font(.system(size: 15, weight: .black, design: .rounded))
+            .foregroundStyle(theme.colors.last ?? .black)
+            .frame(width: 28, height: 28)
+            .background(Circle().fill(.white))
+            .offset(x: -8, y: -8)
+    }
+
+    /// Del 2 al 10
+    private var list: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            if kind == .songs {
+                ForEach(Array(summary.topSongs.prefix(10).enumerated()).dropFirst(), id: \.element.id) { i, item in
+                    row(rank: i + 1) {
+                        CardArtwork(song: item.song, size: 30)
+                    } title: {
+                        item.song.title
+                    } subtitle: {
+                        item.song.artist
+                    } trailing: {
+                        loc("%lld veces", item.count)
+                    }
+                }
+            } else {
+                ForEach(Array(summary.topArtists.prefix(10).enumerated()).dropFirst(), id: \.element.id) { i, artist in
+                    row(rank: i + 1) {
+                        ArtistPhotoCircle(name: artist.name, size: 30)
+                    } title: {
+                        artist.name
+                    } subtitle: {
+                        loc("%lld canciones", artist.songs)
+                    } trailing: {
+                        "\(artist.minutes) min"
+                    }
+                }
+            }
+        }
+    }
+
+    private func row<Art: View>(rank: Int,
+                                @ViewBuilder art: () -> Art,
+                                title: () -> String,
+                                subtitle: () -> String,
+                                trailing: () -> String) -> some View {
+        HStack(spacing: 9) {
+            Text(verbatim: "\(rank)")
+                .font(.system(size: 14, weight: .black, design: .rounded).monospacedDigit())
+                .frame(width: 20, alignment: .center)
+                .opacity(0.9)
+            art()
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: title()).font(.system(size: 12.5, weight: .bold)).lineLimit(1)
+                Text(verbatim: subtitle()).font(.system(size: 10.5)).opacity(0.72).lineLimit(1)
+            }
+            Spacer(minLength: 4)
+            Text(verbatim: trailing())
+                .font(.system(size: 10.5, weight: .semibold).monospacedDigit())
+                .opacity(0.85)
+        }
+        .frame(height: 30)
+    }
+
+    private var footer: some View {
+        HStack(spacing: 8) {
+            stat(value: "\(summary.minutes)", label: loc("minutos"))
+            stat(value: "\(summary.plays)", label: loc("escuchas"))
+            stat(value: "\(summary.uniqueSongs)", label: loc("canciones"))
+        }
+    }
+
+    private func stat(value: String, label: String) -> some View {
+        VStack(spacing: 0) {
+            Text(verbatim: value).font(.system(size: 17, weight: .black, design: .rounded).monospacedDigit())
+            Text(verbatim: label).font(.system(size: 9.5, weight: .semibold)).opacity(0.75)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 7)
+        .background(.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }
 

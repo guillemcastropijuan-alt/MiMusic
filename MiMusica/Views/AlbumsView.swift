@@ -217,12 +217,14 @@ struct AlbumDetailView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { router.changeArtwork(album.songs) } label: {
-                        Label("Cambiar carátula del álbum", systemImage: "photo")
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { router.editTags(album.songs) } label: {
+                    Menu {
+                        Button { router.editTags(album.songs) } label: {
+                            Label("Editar etiquetas", systemImage: "tag")
+                        }
+                        Button { router.changeArtwork(album.songs) } label: {
+                            Label("Cambiar carátula del álbum", systemImage: "photo")
+                        }
+                    } label: {
                         Label("Editar álbum", systemImage: "pencil")
                     }
                 }
