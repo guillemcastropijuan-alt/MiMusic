@@ -129,14 +129,29 @@ final class Router {
 
     @ObservationIgnored private(set) var previousTab: AppTab = .albums
     /// Cómo volver atrás en cada pestaña (lo registra la pantalla que está encima)
-    @ObservationIgnored private var popHandlers: [AppTab: (id: UUID, pop: () -> Void)] = [:]
+    @ObservationIgnored private var popHandlers: [AppTab: [(id: UUID, pop: () -> Void)]] = [:]
     /// La lista visible de cada pestaña (para saber si está arriba del todo)
     @ObservationIgnored private var scrollViews: [AppTab: WeakScroll] = [:]
 
     private struct WeakScroll { weak var view: UIScrollView? }
 
     /// Alto de la barra de búsqueda de abajo en cada pestaña (el mini reproductor se pone encima)
-    var bottomBars: [AppTab: CGFloat] = [:]
+    /// Cada pantalla visible con buscador abajo apunta su alto; manda la última que apareció
+    /// (al abrir un álbum desde Álbumes, la de dentro del álbum)
+    var bottomBarEntries: [AppTab: [(id: UUID, height: CGFloat)]] = [:]
+
+    func setBottomBar(_ id: UUID, tab: AppTab, height: CGFloat?) {
+        var list = bottomBarEntries[tab] ?? []
+        if let height {
+            if let i = list.firstIndex(where: { $0.id == id }) { list[i].height = height }
+            else { list.append((id, height)) }
+        } else {
+            list.removeAll { $0.id == id }
+        }
+        bottomBarEntries[tab] = list
+    }
+
+    func bottomBarHeight(_ tab: AppTab) -> CGFloat { bottomBarEntries[tab]?.last?.height ?? 0 }
 
     /// Zonas donde deslizar a los lados NO cambia de apartado (barra de tiempo, ecualizador…),
     /// en coordenadas de pantalla y por pestaña
@@ -156,6 +171,25 @@ final class Router {
     }
 
     /// Arriba del todo de verdad (mirando el scroll real). Si no se sabe, no.
+    /// Mira la lista que hay debajo del dedo (sirve en cualquier pantalla, también las de Ajustes).
+    /// Si debajo no hay nada que se desplace, cuenta como arriba.
+    func isAtTop(_ tab: AppTab, at point: CGPoint) -> Bool {
+        let window = UIApplication.shared.connectedScenes
+            .compactMap { ($0 as? UIWindowScene)?.keyWindow }.first
+        if let window, let hit = window.hitTest(point, with: nil) {
+            var v: UIView? = hit
+            while let current = v {
+                if let scroll = current as? UIScrollView,
+                   scroll.contentSize.width <= scroll.bounds.width + 1 {
+                    return scroll.contentOffset.y <= -scroll.adjustedContentInset.top + 4
+                }
+                v = current.superview
+            }
+            return true
+        }
+        return isAtTop(tab)
+    }
+
     func isAtTop(_ tab: AppTab) -> Bool {
         guard let scroll = scrollViews[tab]?.view, scroll.window != nil else { return false }
         return scroll.contentOffset.y <= -scroll.adjustedContentInset.top + 4
@@ -188,18 +222,18 @@ final class Router {
     }
 
     func registerPop(_ tab: AppTab, id: UUID, pop: @escaping () -> Void) {
-        popHandlers[tab] = (id, pop)
+        popHandlers[tab, default: []].removeAll { $0.id == id }
+        popHandlers[tab, default: []].append((id, pop))
     }
 
     func unregisterPop(_ tab: AppTab, id: UUID) {
-        if popHandlers[tab]?.id == id { popHandlers[tab] = nil }
+        popHandlers[tab]?.removeAll { $0.id == id }
     }
 
     /// Vuelve atrás dentro de la pestaña. false si ya estás al principio.
     @discardableResult
     func popTop(_ tab: AppTab) -> Bool {
-        guard let handler = popHandlers[tab] else { return false }
-        popHandlers[tab] = nil
+        guard let handler = popHandlers[tab]?.popLast() else { return false }
         handler.pop()
         return true
     }

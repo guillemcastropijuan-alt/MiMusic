@@ -92,11 +92,16 @@ struct CustomizeView: View {
             Section {
                 ForEach(SearchPlace.allCases) { place in
                     Picker(selection: Binding(
-                        get: { design.prefs.searchAtBottom(place) },
-                        set: { bottom in design.update { $0.searchBottom[place.rawValue] = bottom } }
+                        get: { !design.prefs.searchShown(place) ? 0 : (design.prefs.searchAtBottom(place) ? 2 : 1) },
+                        set: { v in design.update { p in
+                            p.searchHidden.removeAll { $0 == place.rawValue }
+                            if v == 0 { p.searchHidden.append(place.rawValue) }
+                            else { p.searchBottom[place.rawValue] = (v == 2) }
+                        } }
                     )) {
-                        Text("Arriba").tag(false)
-                        Text("Abajo").tag(true)
+                        Text("No").tag(0)
+                        Text("Arriba").tag(1)
+                        Text("Abajo").tag(2)
                     } label: {
                         Text(verbatim: place.name)
                     }
@@ -104,7 +109,7 @@ struct CustomizeView: View {
             } header: {
                 Text("Barra de búsqueda")
             } footer: {
-                Text("Elige en cada sitio si el buscador va arriba o abajo. Siempre se queda fijo, aunque bajes por la lista.")
+                Text("Elige en cada sitio si quieres buscador y si va arriba o abajo. Siempre se queda fijo, aunque bajes por la lista.")
             }
 
             Section("Letras") {

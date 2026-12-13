@@ -27,6 +27,8 @@ final class StatsStore {
     struct RankedArtist: Identifiable {
         let name: String
         let count: Int
+        var minutes: Int = 0
+        var songs: Int = 0
         var id: String { name }
     }
 
@@ -200,6 +202,8 @@ final class StatsStore {
         var songCounts: [String: Int] = [:]
         var lastPlayed: [String: Date] = [:]
         var artistCounts: [String: Int] = [:]
+        var artistSeconds: [String: Double] = [:]
+        var artistSongs: [String: Set<String>] = [:]
         var seconds: Double = 0
 
         for e in filtered {
@@ -210,6 +214,8 @@ final class StatsStore {
             if let raw = byID[e.songID]?.artist {
                 for artist in Set(splitArtists(raw)) {
                     artistCounts[artist, default: 0] += 1
+                    artistSeconds[artist, default: 0] += e.seconds
+                    artistSongs[artist, default: []].insert(e.songID)
                 }
             }
         }
@@ -221,8 +227,10 @@ final class StatsStore {
                 return (lastPlayed[a.song.id] ?? .distantPast) > (lastPlayed[b.song.id] ?? .distantPast)
             }
         let topArtists = artistCounts
-            .map { RankedArtist(name: $0.key, count: $0.value) }
-            .sorted { $0.count > $1.count }
+            .map { RankedArtist(name: $0.key, count: $0.value,
+                                minutes: Int((artistSeconds[$0.key] ?? 0) / 60),
+                                songs: artistSongs[$0.key]?.count ?? 0) }
+            .sorted { $0.minutes != $1.minutes ? $0.minutes > $1.minutes : $0.count > $1.count }
 
         return Summary(plays: filtered.count,
                        minutes: Int(seconds / 60),

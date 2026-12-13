@@ -147,25 +147,36 @@ private struct PinnedSearch: ViewModifier {
     @Environment(\.appTab) private var tab
     @FocusState private var focused: Bool
     @State private var barHeight: CGFloat = 0
+    @State private var id = UUID()
 
     func body(content: Content) -> some View {
-        let bottom = settings.prefs.searchAtBottom(place)
-        content.safeAreaInset(edge: bottom ? .bottom : .top, spacing: 0) {
-            bar(bottom: bottom)
-                // Abajo del todo; el mini reproductor se coloca justo encima
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
-                    barHeight = h
-                    router.bottomBars[tab] = bottom ? h : 0
+        let shown = settings.prefs.searchShown(place)
+        let bottom = shown && settings.prefs.searchAtBottom(place)
+        content
+            .safeAreaInset(edge: bottom ? .bottom : .top, spacing: 0) {
+                if shown {
+                    bar(bottom: bottom)
+                        // Abajo del todo; el mini reproductor se coloca justo encima
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
+                            barHeight = h
+                            router.setBottomBar(id, tab: tab, height: bottom ? h : 0)
+                        }
                 }
-                .onAppear { router.bottomBars[tab] = bottom ? barHeight : 0 }
-        }
-        .onDisappear { router.bottomBars[tab] = 0 }
+            }
+            .onAppear { router.setBottomBar(id, tab: tab, height: bottom ? barHeight : 0) }
+            .onDisappear { router.setBottomBar(id, tab: tab, height: nil) }
+            .onChange(of: bottom) { _, b in router.setBottomBar(id, tab: tab, height: b ? barHeight : 0) }
+            .onChange(of: shown) { _, s in if !s { text = "" } }
     }
 
+    /// Fina mientras no escribes; al tocarla se pone a tamaño normal
     private func bar(bottom: Bool) -> some View {
         HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+            Image(systemName: "magnifyingglass")
+                .font(focused ? .body : .footnote)
+                .foregroundStyle(.secondary)
             TextField(loc(prompt), text: $text)
+                .font(focused ? .body : .subheadline)
                 .focused($focused)
                 .submitLabel(.search)
                 .autocorrectionDisabled()
@@ -180,12 +191,15 @@ private struct PinnedSearch: ViewModifier {
                     .font(.subheadline)
             }
         }
+        .padding(.horizontal, 10)
+        .padding(.vertical, focused ? 9 : 5)
+        .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: focused ? 12 : 9, style: .continuous))
+        .contentShape(Rectangle())
+        .onTapGesture { focused = true }
         .padding(.horizontal, 12)
-        .padding(.vertical, 9)
-        .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        .padding(.vertical, focused ? 8 : 4)
         .background(.bar)
         .overlay(alignment: bottom ? .top : .bottom) { Divider() }
+        .animation(.easeOut(duration: 0.15), value: focused)
     }
 }

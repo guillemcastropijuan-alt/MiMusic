@@ -10,6 +10,8 @@ struct SearchView: View {
     /// Búsquedas recientes (una por línea)
     @AppStorage("recentSearches") private var recentRaw = ""
     @State private var songForPlaylist: Song?
+    /// Álbumes al azar para cuando aún no has escrito nada
+    @State private var suggestions: [Album] = []
 
     private var recent: [String] {
         recentRaw.split(separator: "\n").map(String.init)
@@ -38,6 +40,44 @@ struct SearchView: View {
         }.prefix(20))
 
         List {
+            if q.isEmpty && !library.songs.isEmpty {
+                Section {
+                    Button {
+                        player.playInNewQueue(library.songs, from: loc("Aleatorio"), shuffle: true)
+                    } label: {
+                        Label("Todo en aleatorio", systemImage: "shuffle")
+                            .font(.headline)
+                    }
+                    if !suggestions.isEmpty {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(alignment: .top, spacing: 12) {
+                                ForEach(suggestions) { album in
+                                    NavigationLink {
+                                        AlbumDetailView(albumID: album.id)
+                                    } label: {
+                                        AlbumCell(album: album).frame(width: 120)
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                            .padding(.vertical, 4)
+                        }
+                        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 8, trailing: 16))
+                    }
+                } header: {
+                    HStack {
+                        Text("Para descubrir")
+                        Spacer()
+                        Button {
+                            suggestions = Array(library.albums.shuffled().prefix(10))
+                        } label: {
+                            Image(systemName: "arrow.clockwise")
+                        }
+                        .font(.footnote)
+                    }
+                }
+                .listRowSeparator(.hidden)
+            }
             if q.isEmpty && !recent.isEmpty {
                 Section {
                     ForEach(recent, id: \.self) { item in
@@ -121,13 +161,16 @@ struct SearchView: View {
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
                     prompt: "Canciones, álbumes o artistas")
         .onSubmit(of: .search) { remember(q) }
+        .onAppear {
+            if suggestions.isEmpty { suggestions = Array(library.albums.shuffled().prefix(10)) }
+        }
         .sheet(item: $songForPlaylist) { song in
             AddToPlaylistSheet(songIDs: [song.id])
         }
         .overlay {
-            if q.isEmpty && recent.isEmpty {
+            if q.isEmpty && library.songs.isEmpty {
                 ContentUnavailableView("Busca en tu música", systemImage: "magnifyingglass")
-            } else if songs.isEmpty && albums.isEmpty && artists.isEmpty {
+            } else if !q.isEmpty && songs.isEmpty && albums.isEmpty && artists.isEmpty {
                 ContentUnavailableView.search(text: q)
             }
         }

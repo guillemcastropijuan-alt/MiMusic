@@ -475,6 +475,8 @@ final class LibraryStore {
                         songs: list.sortedForBrowsing(),
                         albums: withoutSingles(Self.buildAlbums(from: list)))
         }
+        // En "Artistas de álbum" solo quien tiene algún álbum (no solo singles)
+        .filter { !albumArtists || !$0.albums.isEmpty }
         .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
 
         if albumArtists { albumArtistsCache = (cacheVersion, value) } else { artistsCache = (cacheVersion, value) }

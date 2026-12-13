@@ -29,7 +29,9 @@ extension Text {
 
 /// Idiomas que se pueden elegir en Ajustes
 enum AppLanguage: String, CaseIterable, Identifiable {
-    case system, es, ca, en
+    case system, es, ca, en, pt, de
+    case zh = "zh-Hans"
+    case ko
 
     var id: String { rawValue }
 
@@ -40,6 +42,10 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         case .es: return "Español"
         case .ca: return "Català"
         case .en: return "English"
+        case .pt: return "Português"
+        case .de: return "Deutsch"
+        case .zh: return "简体中文"
+        case .ko: return "한국어"
         }
     }
 

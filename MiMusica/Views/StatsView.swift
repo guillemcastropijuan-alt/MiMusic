@@ -9,6 +9,7 @@ struct StatsView: View {
     @State private var selected: StatsStore.StatsRange?
     @State private var showPicker = false
     @State private var songForPlaylist: Song?
+    @State private var showCards = false
 
     var body: some View {
         bodyContent.swipeBackEnabled()
@@ -90,7 +91,20 @@ struct StatsView: View {
                     in: RoundedRectangle(cornerRadius: 20, style: .continuous)
                 )
                 .listRowSeparator(.hidden)
-                .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+                .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12))
+
+                if summary.plays > 0 {
+                    Button { showCards = true } label: {
+                        Label("Crear tarjetas para compartir", systemImage: "rectangle.portrait.on.rectangle.portrait.angled.fill")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 10)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(.purple)
+                    .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: 2, leading: 12, bottom: 8, trailing: 12))
+                }
             }
 
             if summary.plays == 0 {
@@ -101,21 +115,29 @@ struct StatsView: View {
                 }
             } else {
                 if !summary.topArtists.isEmpty {
-                    Section("Artistas más escuchados") {
+                    Section {
                         ForEach(Array(summary.topArtists.prefix(5).enumerated()), id: \.element.id) { i, artist in
-                            HStack {
+                            HStack(spacing: 10) {
                                 RankBadge(rank: i + 1)
-                                Text(artist.name).font(.body.weight(.medium)).lineLimit(1)
+                                ArtistPhotoCircle(name: artist.name, size: 40)
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(artist.name).font(.body.weight(.medium)).lineLimit(1)
+                                    Text("\(artist.songs) canciones").font(.caption).foregroundStyle(.secondary)
+                                }
                                 Spacer()
-                                Text("\(artist.count) escuchas").font(.subheadline).foregroundStyle(.secondary)
+                                Text("\(artist.minutes) min").font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
                             }
+                            .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12))
                         }
+                    } header: {
+                        Text("Artistas más escuchados").font(.headline).foregroundStyle(.primary).textCase(nil)
                     }
                 }
 
-                Section("Canciones más escuchadas") {
+                Section {
                     PlayShuffleButtons(songs: topSongs, name: "Más reproducidas")
                         .listRowSeparator(.hidden)
+                        .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 4, trailing: 12))
                     ForEach(Array(summary.topSongs.enumerated()), id: \.element.id) { i, item in
                         Button { player.play(topSongs, startAt: i, from: "Más reproducidas") } label: {
                             HStack(spacing: 10) {
@@ -127,13 +149,21 @@ struct StatsView: View {
                             }
                         }
                         .buttonStyle(.plain)
+                        .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12))
                         .songMenu(song: item.song, onAddToPlaylist: { songForPlaylist = item.song })
                     }
+                } header: {
+                    Text("Canciones más escuchadas").font(.headline).foregroundStyle(.primary).textCase(nil)
                 }
             }
         }
+        // Lista a todo el ancho (sin los márgenes grandes de las listas agrupadas)
+        .listStyle(.plain)
         .navigationTitle("Más reproducidas")
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showCards) {
+            ShareCardsSheet(title: stats.title(range), summary: summary)
+        }
         .sheet(isPresented: $showPicker) {
             PeriodPickerSheet { selected = $0 }
         }

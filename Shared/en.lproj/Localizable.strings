@@ -12,6 +12,7 @@
 "%lld min" = "%lld min";
 "%lld minutos" = "%lld minutes";
 "%lld nº de pista" = "%lld track numbers";
+"%lld veces" = "%lld plays";
 "%lld álbumes" = "%lld albums";
 "1 canción" = "1 song";
 "1 álbum" = "1 album";
@@ -121,10 +122,12 @@
 "Cola" = "Queue";
 "Color" = "Color";
 "Columnas de álbumes" = "Album columns";
+"Compartir" = "Share";
 "Completar con internet" = "Fill in from the internet";
 "Completo" = "Complete";
 "Condición" = "Condition";
 "Crear" = "Create";
+"Crear tarjetas para compartir" = "Create cards to share";
 "Datos de iTunes y letras de LRCLIB: gratis, sin cuenta y sin anuncios. Sin internet la app funciona igual." = "Data from iTunes and lyrics from LRCLIB: free, no account and no ads. Without internet the app works just the same.";
 "Deja la app abierta mientras busca. Con muchos álbumes puede tardar un rato (iTunes solo deja unas 20 consultas por minuto)." = "Keep the app open while it searches. With many albums it can take a while (iTunes only allows about 20 lookups per minute).";
 "Dejarlo cerrado" = "Keep it hidden";
@@ -152,6 +155,7 @@
 "Elegir foto" = "Choose photo";
 "Elegir periodo" = "Choose period";
 "Elige en cada sitio si el buscador va arriba o abajo. Siempre se queda fijo, aunque bajes por la lista." = "Choose for each place whether the search bar goes at the top or bottom. It always stays put, even when you scroll.";
+"Elige en cada sitio si quieres buscador y si va arriba o abajo. Siempre se queda fijo, aunque bajes por la lista." = "Choose for each place whether you want a search bar and whether it goes at the top or bottom. It always stays put, even when you scroll.";
 "Elige una canción en Álbumes, Artistas o Listas." = "Pick a song in Albums, Artists or Playlists.";
 "Error importando %@: %@" = "Error importing %@: %@";
 "Escribirla yo" = "Write it myself";
@@ -180,7 +184,9 @@
 "Fundido: cuando una canción está acabando, baja de volumen mientras empieza la siguiente. «Sin cortes» enlaza las canciones sin silencio (álbumes en directo, mezclas); solo funciona con el fundido desactivado." = "Crossfade: when a song is ending, it fades out while the next one starts. “Gapless” joins songs with no silence (live albums, mixes); it only works with crossfade off.";
 "Gestos" = "Gestures";
 "Graves" = "Bass";
+"Guardada en Fotos" = "Saved to Photos";
 "Guardar" = "Save";
+"Guardar en Fotos" = "Save to Photos";
 "Género" = "Genre";
 "Géneros" = "Genres";
 "Géneros y años" = "Genres and years";
@@ -224,6 +230,9 @@
 "Mini reproductor" = "Mini player";
 "Mira qué canciones están a 44,1 kHz, 48 kHz u otras." = "See which songs are 44.1 kHz, 48 kHz or other rates.";
 "Mirando canciones… %lld de %lld" = "Checking songs… %lld of %lld";
+"Mis artistas más escuchados" = "My most played artists";
+"Mis canciones más escuchadas" = "My most played songs";
+"Mis más escuchadas" = "My most played";
 "Morado" = "Purple";
 "Mostrar" = "Show";
 "Mostrar en Biblioteca" = "Show in Library";
@@ -235,6 +244,7 @@
 "Música" = "Music";
 "Naranja" = "Orange";
 "Ninguna canción cumple las reglas." = "No songs match the rules.";
+"No" = "Off";
 "No está en la barra de pestañas ni dentro de Biblioteca. Para volver a verlo, activa alguna de las dos opciones aquí en Personalización." = "It's not in the tab bar or inside Library. To see it again, turn on one of the two options here in Customization.";
 "No está en ninguna playlist." = "It isn't in any playlist.";
 "No hacer nada" = "Do nothing";
@@ -263,6 +273,7 @@
 "Ordenar" = "Reorder";
 "Ordenar por" = "Sort by";
 "Original" = "Original";
+"Para descubrir" = "To discover";
 "Parar dentro de…" = "Stop in…";
 "Parar después de esta canción" = "Stop after this song";
 "Parar por canciones" = "Stop after songs";
@@ -333,6 +344,7 @@
 "Sonido" = "Sound";
 "Subir o bajar el tono" = "Raise or lower the pitch";
 "Tamaño" = "Size";
+"Tarjetas" = "Cards";
 "Temporizador" = "Sleep timer";
 "Temporizador (activo)" = "Sleep timer (on)";
 "Terminado. Añadido: " = "Done. Added: ";
@@ -346,6 +358,7 @@
 "Todas las canciones" = "All songs";
 "Todas las reglas" = "All rules";
 "Todo %@" = "All of %@";
+"Todo en aleatorio" = "Shuffle everything";
 "Todos los álbumes" = "All albums";
 "Tono" = "Pitch";
 "Tras %lld canciones" = "After %lld songs";
@@ -375,6 +388,7 @@
 "escuchas" = "plays";
 "menos de" = "less than";
 "minutos" = "minutes";
+"minutos escuchados" = "minutes listened";
 "más de" = "more than";
 "no contiene" = "doesn't contain";
 "no es" = "is not";

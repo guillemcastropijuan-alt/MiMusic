@@ -111,7 +111,9 @@ struct RootView: View {
                                 // Cada apartado recortado a su sitio: así su fondo (p. ej. la carátula
                                 // difuminada de Sonando) no invade el de al lado durante la transición
                                 .frame(width: width, height: geo.size.height)
-                                .clipped()
+                                // Recortado a los lados, pero sin cortar por arriba/abajo: así el color
+                                // de cada pantalla llega hasta la zona de la cámara (sin franja negra)
+                                .mask { SideClip(top: !prefs.tabBarAtTop, bottom: prefs.tabBarAtTop) }
                                 .offset(x: isCurrent ? dragX : (isNeighbor ? (dragX < 0 ? dragX + width : dragX - width) : 0))
                                 .opacity(isCurrent || isNeighbor ? 1 : 0)
                                 .allowsHitTesting(isCurrent && dragX == 0)
@@ -120,7 +122,7 @@ struct RootView: View {
                     }
                 }
                 .frame(width: width, height: geo.size.height)
-                .clipped()
+                .mask { SideClip(top: !prefs.tabBarAtTop, bottom: prefs.tabBarAtTop) }
                 // El mini reproductor flota encima, abajo; se desvanece al ir a Sonando
                 // (siguiendo al dedo si llegas deslizando)
                 .overlay(alignment: .bottom) {
@@ -129,7 +131,7 @@ struct RootView: View {
                         MiniPlayerView()
                             .padding(.top, 4)
                             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { miniHeight = $0 }
-                            .padding(.bottom, router.bottomBars[router.tab] ?? 0)
+                            .padding(.bottom, router.bottomBarHeight(router.tab))
                             .opacity(opacity)
                             .allowsHitTesting(opacity > 0.5)
                             .animation(.easeOut(duration: 0.2), value: router.tab)
@@ -227,7 +229,7 @@ struct RootView: View {
             // (salvo desde el borde derecho, donde están las asas ≡ para reordenar listas)
             let fromReorderHandles = value.startLocation.x > UIScreen.main.bounds.width - 60
             downStartedAtTop = dragAxis == .vertical && dy > 0 && !fromReorderHandles
-                && router.isAtTop(router.tab)
+                && router.isAtTop(router.tab, at: value.startLocation)
         }
     }
 
@@ -278,7 +280,7 @@ struct RootView: View {
         downStartedAtTop = false
         _ = py
         let down = dy > 150 && dy > abs(dx) * 2.5
-        if down, startedAtTop, router.isAtTop(router.tab) {
+        if down, startedAtTop, router.isAtTop(router.tab, at: value.startLocation) {
             withAnimation { _ = router.popTop(router.tab) }
         }
     }
@@ -347,5 +349,19 @@ struct TabBarView: View {
 extension Array {
     subscript(safe index: Int) -> Element? {
         indices.contains(index) ? self[index] : nil
+    }
+}
+
+
+/// Máscara que recorta solo a los lados; por arriba (o abajo) deja que el fondo
+/// llegue a la zona de la cámara y de la barra de inicio
+private struct SideClip: View {
+    let top: Bool
+    let bottom: Bool
+
+    var body: some View {
+        Rectangle()
+            .padding(.top, top ? -200 : 0)
+            .padding(.bottom, bottom ? -200 : 0)
     }
 }

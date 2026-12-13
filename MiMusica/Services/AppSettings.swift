@@ -127,6 +127,8 @@ struct DesignPrefs: Codable, Equatable {
     var lyricsSerif = false
     /// Barra de búsqueda abajo (true) o arriba (false), por sitio
     var searchBottom: [String: Bool] = [:]
+    /// Sitios donde no quieres buscador
+    var searchHidden: [String] = []
     /// Casilla de Singles en Álbumes y si va al principio o al final
     var singlesInAlbums = true
     var singlesAtEnd = false
@@ -144,6 +146,8 @@ struct DesignPrefs: Codable, Equatable {
         if item == .singles { return !singlesInAlbums || hiddenTabs.contains(.albums) }
         return true
     }
+
+    func searchShown(_ place: SearchPlace) -> Bool { !searchHidden.contains(place.rawValue) }
 
     func searchAtBottom(_ place: SearchPlace) -> Bool {
         searchBottom[place.rawValue] ?? place.defaultBottom
@@ -171,6 +175,7 @@ struct DesignPrefs: Codable, Equatable {
         lyricsAlign = (try? c.decode(LyricsAlign.self, forKey: .lyricsAlign)) ?? d.lyricsAlign
         lyricsSerif = (try? c.decode(Bool.self, forKey: .lyricsSerif)) ?? d.lyricsSerif
         searchBottom = (try? c.decode([String: Bool].self, forKey: .searchBottom)) ?? d.searchBottom
+        searchHidden = (try? c.decode([String].self, forKey: .searchHidden)) ?? d.searchHidden
         singlesInAlbums = (try? c.decode(Bool.self, forKey: .singlesInAlbums)) ?? d.singlesInAlbums
         singlesAtEnd = (try? c.decode(Bool.self, forKey: .singlesAtEnd)) ?? d.singlesAtEnd
         libraryHidden = (try? c.decode([String].self, forKey: .libraryHidden)) ?? d.libraryHidden
