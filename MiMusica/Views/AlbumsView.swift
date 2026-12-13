@@ -183,9 +183,13 @@ struct AlbumDetailView: View {
                 .padding(.horizontal, 20)
                 .frame(maxWidth: .infinity)
                 .background(alignment: .top) {
-                    ArtworkBackdrop(song: album.coverSong)
-                        .frame(height: 340)
-                        .opacity(0.7)
+                    // Opaco y con el borde de arriba liso, del mismo color que la franja de arriba
+                    ZStack(alignment: .top) {
+                        Color(uiColor: .systemBackground)
+                        ArtworkBackdrop(song: album.coverSong, flatTop: true)
+                            .opacity(0.7)
+                    }
+                    .frame(height: 340)
                 }
                 .reportsScrollTop()
                 .listRowInsets(EdgeInsets())
@@ -213,6 +217,19 @@ struct AlbumDetailView: View {
                 }
             }
             .listStyle(.plain)
+            // Detrás de la barra de arriba y de la cámara, el color de la carátula (sin franja negra)
+            .scrollContentBackground(.hidden)
+            .background {
+                let top = ArtworkColors.shared.color(for: album.coverSong).blended(0.7)
+                GeometryReader { g in
+                    VStack(spacing: 0) {
+                        top.frame(height: g.safeAreaInsets.top + 1)
+                        Color(uiColor: .systemBackground)
+                    }
+                    .ignoresSafeArea()
+                }
+            }
+            .topAreaColor(ArtworkColors.shared.color(for: album.coverSong).blended(0.7))
             .pinnedSearch($searchText, prompt: "Buscar en este álbum", place: .albumDetail)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

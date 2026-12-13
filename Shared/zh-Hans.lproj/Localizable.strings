@@ -16,6 +16,7 @@
 "%lld álbumes" = "%lld 张专辑";
 "1 canción" = "1 首歌曲";
 "1 álbum" = "1 张专辑";
+"A → Z" = "A → Z";
 "Abajo" = "底部";
 "Abre Mi Música" = "打开 Mi Música";
 "Activa las que quieras ver y arrastra ☰ para cambiar el orden. Con menos pestañas, los iconos son más grandes." = "打开你想看的标签，拖动 ☰ 调整顺序。标签越少，图标越大。";
@@ -171,6 +172,8 @@
 "Explorar" = "浏览";
 "Favorita" = "收藏";
 "Favoritas" = "收藏";
+"Fecha de modificación" = "修改日期";
+"Fecha en que se agregó" = "添加日期";
 "Fondo del color de la carátula" = "背景使用封面颜色";
 "Formato" = "格式";
 "Fotos de artistas" = "艺人照片";
@@ -218,8 +221,10 @@
 "Listas y playlists" = "列表和歌单";
 "Lo que ocultes no sale en ningún sitio de la app, pero no se borra. También puedes ocultar una canción desde su menú ⋯." = "隐藏的内容不会出现在 App 任何地方，但不会被删除。也可以在歌曲的 ⋯ 菜单中隐藏。";
 "Los últimos 15 segundos la música se va apagando en vez de cortarse de golpe." = "最后 15 秒音乐会逐渐变弱，而不是突然停止。";
+"Manualmente" = "手动";
 "Marcar" = "标记";
 "Medir ya toda la biblioteca" = "立即测量整个资料库";
+"Menos reproducidas primero" = "最少播放优先";
 "Mes" = "月";
 "Meses" = "月份";
 "Midiendo… %lld de %lld" = "正在测量… %lld/%lld";
@@ -235,8 +240,13 @@
 "Mostrar la letra" = "显示歌词";
 "Mostrar los nombres" = "显示名称";
 "Mostrar primero" = "优先显示";
+"Más antiguas primero" = "最早优先";
+"Más cortas primero" = "最短优先";
 "Más escuchadas" = "最常听";
+"Más largas primero" = "最长优先";
+"Más recientes primero" = "最新优先";
 "Más reproducidas" = "最常播放";
+"Más reproducidas primero" = "最多播放优先";
 "Música" = "音乐";
 "Naranja" = "橙色";
 "Ninguna canción cumple las reglas." = "没有符合规则的歌曲。";
@@ -303,6 +313,7 @@
 "REPRODUCIENDO DESDE" = "播放来源";
 "Reglas" = "规则";
 "Reintentar las no encontradas" = "重试未找到的";
+"Reproducciones" = "播放次数";
 "Reproducción" = "播放";
 "Reproducidas recientemente" = "最近播放";
 "Reproducir" = "播放";
@@ -377,6 +388,7 @@
 "Volver a leer las etiquetas de todas las canciones" = "重新读取所有歌曲的标签";
 "Volver a lo normal" = "恢复正常";
 "Volver al diseño original" = "恢复原始设计";
+"Z → A" = "Z → A";
 "canciones" = "首歌曲";
 "contiene" = "包含";
 "es" = "是";
@@ -395,4 +407,5 @@
 "Álbum no encontrado" = "未找到专辑";
 "Álbumes" = "专辑";
 "Álbumes, singles y artistas" = "专辑、单曲和艺人";
+"Última reproducción" = "上次播放";
 "Últimas colas" = "最近的队列";

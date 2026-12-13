@@ -273,6 +273,7 @@ struct NowPlayingView: View {
         }
         .environment(\.colorScheme, .dark)
         .tint(.white)
+        .topAreaColor(tint.blended(0.85, over: .black))
         .sheet(isPresented: $showAddToPlaylist) {
             AddToPlaylistSheet(songIDs: [song.id])
                 .tint(Color.brand)

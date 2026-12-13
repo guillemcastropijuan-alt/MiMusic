@@ -16,6 +16,7 @@
 "%lld álbumes" = "%lld albums";
 "1 canción" = "1 song";
 "1 álbum" = "1 album";
+"A → Z" = "A → Z";
 "Abajo" = "Bottom";
 "Abre Mi Música" = "Open Mi Música";
 "Activa las que quieras ver y arrastra ☰ para cambiar el orden. Con menos pestañas, los iconos son más grandes." = "Turn on the ones you want and drag ☰ to reorder. With fewer tabs, icons are bigger.";
@@ -174,6 +175,8 @@
 "Explorar" = "Browse";
 "Favorita" = "Favorite";
 "Favoritas" = "Favorites";
+"Fecha de modificación" = "Date modified";
+"Fecha en que se agregó" = "Date added";
 "Fondo del color de la carátula" = "Background in the artwork's color";
 "Formato" = "Format";
 "Fotos de artistas" = "Artist photos";
@@ -222,8 +225,10 @@
 "Listas y playlists" = "Lists and playlists";
 "Lo que ocultes no sale en ningún sitio de la app, pero no se borra. También puedes ocultar una canción desde su menú ⋯." = "Anything you hide won't appear anywhere in the app, but it isn't deleted. You can also hide a song from its ⋯ menu.";
 "Los últimos 15 segundos la música se va apagando en vez de cortarse de golpe." = "In the last 15 seconds the music fades out instead of stopping abruptly.";
+"Manualmente" = "Manually";
 "Marcar" = "Mark";
 "Medir ya toda la biblioteca" = "Measure the whole library now";
+"Menos reproducidas primero" = "Least played first";
 "Mes" = "Month";
 "Meses" = "Months";
 "Midiendo… %lld de %lld" = "Measuring… %lld of %lld";
@@ -239,8 +244,13 @@
 "Mostrar la letra" = "Show lyrics";
 "Mostrar los nombres" = "Show labels";
 "Mostrar primero" = "Show first";
+"Más antiguas primero" = "Oldest first";
+"Más cortas primero" = "Shortest first";
 "Más escuchadas" = "Most played";
+"Más largas primero" = "Longest first";
+"Más recientes primero" = "Newest first";
 "Más reproducidas" = "Most played";
+"Más reproducidas primero" = "Most played first";
 "Música" = "Music";
 "Naranja" = "Orange";
 "Ninguna canción cumple las reglas." = "No songs match the rules.";
@@ -270,7 +280,7 @@
 "Ocultar canciones o audios" = "Hide songs or audio files";
 "Ocultar de la biblioteca" = "Hide from library";
 "Ocultas (%lld)" = "Hidden (%lld)";
-"Ordenar" = "Reorder";
+"Ordenar" = "Sort";
 "Ordenar por" = "Sort by";
 "Original" = "Original";
 "Para descubrir" = "To discover";
@@ -308,6 +318,7 @@
 "REPRODUCIENDO DESDE" = "PLAYING FROM";
 "Reglas" = "Rules";
 "Reintentar las no encontradas" = "Retry the ones not found";
+"Reproducciones" = "Plays";
 "Reproducción" = "Playback";
 "Reproducidas recientemente" = "Recently played";
 "Reproducir" = "Play";
@@ -382,6 +393,7 @@
 "Volver a leer las etiquetas de todas las canciones" = "Re-read the tags of all songs";
 "Volver a lo normal" = "Back to normal";
 "Volver al diseño original" = "Reset to the original design";
+"Z → A" = "Z → A";
 "canciones" = "songs";
 "contiene" = "contains";
 "es" = "is";
@@ -400,4 +412,5 @@
 "Álbum no encontrado" = "Album not found";
 "Álbumes" = "Albums";
 "Álbumes, singles y artistas" = "Albums, singles and artists";
+"Última reproducción" = "Last played";
 "Últimas colas" = "Recent queues";

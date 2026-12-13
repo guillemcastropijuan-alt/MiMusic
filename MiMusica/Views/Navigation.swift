@@ -117,6 +117,47 @@ private struct BlocksTabSwipe: ViewModifier {
 }
 
 
+// MARK: - Color de la franja de arriba
+
+extension View {
+    /// La zona de la hora, la batería y la cámara se pinta de este color en esta pantalla
+    func topAreaColor(_ color: Color) -> some View {
+        modifier(TopAreaColor(color: color))
+    }
+}
+
+private struct TopAreaColor: ViewModifier {
+    let color: Color
+    @Environment(\.appTab) private var tab
+    @Environment(Router.self) private var router
+    @State private var id = UUID()
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { router.setTopFill(id, tab: tab, color: color) }
+            .onChange(of: color) { _, c in router.setTopFill(id, tab: tab, color: c) }
+            .onDisappear { router.setTopFill(id, tab: tab, color: nil) }
+    }
+}
+
+extension Color {
+    /// Este color con esa opacidad encima del fondo del sistema, ya mezclado (opaco)
+    func blended(_ opacity: Double, over base: UIColor = .systemBackground) -> Color {
+        let top = UIColor(self)
+        return Color(UIColor { traits in
+            let b = base.resolvedColor(with: traits)
+            let t = top.resolvedColor(with: traits)
+            var (r1, g1, b1, a1): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
+            var (r2, g2, b2, a2): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
+            b.getRed(&r1, green: &g1, blue: &b1, alpha: &a1)
+            t.getRed(&r2, green: &g2, blue: &b2, alpha: &a2)
+            let o = CGFloat(opacity)
+            return UIColor(red: r1 + (r2 - r1) * o, green: g1 + (g2 - g1) * o,
+                           blue: b1 + (b2 - b1) * o, alpha: 1)
+        })
+    }
+}
+
 // MARK: - Barra de búsqueda fija
 
 private struct MiniPlayerGapKey: EnvironmentKey {

@@ -152,8 +152,8 @@ struct ShareCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
-            featured.padding(.top, 14)
-            list.padding(.top, 12)
+            featured.padding(.top, 12)
+            list.padding(.top, 14)
             Spacer(minLength: 0)
             footer
         }
@@ -198,10 +198,10 @@ struct ShareCard: View {
             .background(.white.opacity(0.18), in: Capsule())
 
             VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: kind == .songs ? loc("Mis canciones más escuchadas") : loc("Mis artistas más escuchados"))
-                    .font(.system(size: 27, weight: .black, design: .rounded))
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.7)
+                Text(verbatim: kind == .songs ? loc("Canciones más escuchadas") : loc("Artistas más escuchados"))
+                    .font(.system(size: 25, weight: .black, design: .rounded))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
                     .shadow(color: .black.opacity(0.15), radius: 6, y: 2)
                 Text(verbatim: title)
                     .font(.system(size: 13, weight: .semibold, design: .rounded))
@@ -215,13 +215,13 @@ struct ShareCard: View {
     private var featured: some View {
         if kind == .songs, let top = summary.topSongs.first {
             HStack(spacing: 14) {
-                CardArtwork(song: top.song, size: 96)
+                CardArtwork(song: top.song, size: 64)
                     .shadow(color: .black.opacity(0.3), radius: 12, y: 6)
                     .overlay(alignment: .topLeading) { crown }
                 VStack(alignment: .leading, spacing: 3) {
                     Text(verbatim: top.song.title)
-                        .font(.system(size: 18, weight: .heavy, design: .rounded))
-                        .lineLimit(2)
+                        .font(.system(size: 17, weight: .heavy, design: .rounded))
+                        .lineLimit(1)
                     Text(verbatim: top.song.artist)
                         .font(.system(size: 13, weight: .medium))
                         .opacity(0.8)
@@ -234,18 +234,18 @@ struct ShareCard: View {
                 }
                 Spacer(minLength: 0)
             }
-            .padding(12)
-            .background(.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .padding(10)
+            .background(.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         } else if kind == .artists, let top = summary.topArtists.first {
             HStack(spacing: 14) {
-                ArtistPhotoCircle(name: top.name, size: 96)
+                ArtistPhotoCircle(name: top.name, size: 64)
                     .overlay { Circle().strokeBorder(.white.opacity(0.6), lineWidth: 2) }
                     .shadow(color: .black.opacity(0.3), radius: 12, y: 6)
                     .overlay(alignment: .topLeading) { crown }
                 VStack(alignment: .leading, spacing: 3) {
                     Text(verbatim: top.name)
-                        .font(.system(size: 20, weight: .heavy, design: .rounded))
-                        .lineLimit(2)
+                        .font(.system(size: 19, weight: .heavy, design: .rounded))
+                        .lineLimit(1)
                     Text(verbatim: loc("%lld canciones", top.songs))
                         .font(.system(size: 13, weight: .medium))
                         .opacity(0.8)
@@ -257,8 +257,8 @@ struct ShareCard: View {
                 }
                 Spacer(minLength: 0)
             }
-            .padding(12)
-            .background(.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .padding(10)
+            .background(.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
     }
 
@@ -310,7 +310,9 @@ struct ShareCard: View {
         HStack(spacing: 9) {
             Text(verbatim: "\(rank)")
                 .font(.system(size: 14, weight: .black, design: .rounded).monospacedDigit())
-                .frame(width: 20, alignment: .center)
+                .lineLimit(1)
+                .fixedSize()
+                .frame(minWidth: 24, alignment: .center)
                 .opacity(0.9)
             art()
             VStack(alignment: .leading, spacing: 0) {
@@ -320,9 +322,11 @@ struct ShareCard: View {
             Spacer(minLength: 4)
             Text(verbatim: trailing())
                 .font(.system(size: 10.5, weight: .semibold).monospacedDigit())
+                .lineLimit(1)
+                .fixedSize()
                 .opacity(0.85)
         }
-        .frame(height: 30)
+        .frame(height: 31)
     }
 
     private var footer: some View {

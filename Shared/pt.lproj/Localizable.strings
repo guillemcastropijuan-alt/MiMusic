@@ -16,6 +16,7 @@
 "%lld álbumes" = "%lld álbuns";
 "1 canción" = "1 música";
 "1 álbum" = "1 álbum";
+"A → Z" = "A → Z";
 "Abajo" = "Embaixo";
 "Abre Mi Música" = "Abrir Mi Música";
 "Activa las que quieras ver y arrastra ☰ para cambiar el orden. Con menos pestañas, los iconos son más grandes." = "Ative as que quiser ver e arraste ☰ para mudar a ordem. Com menos abas, os ícones ficam maiores.";
@@ -171,6 +172,8 @@
 "Explorar" = "Explorar";
 "Favorita" = "Favorita";
 "Favoritas" = "Favoritas";
+"Fecha de modificación" = "Data de modificação";
+"Fecha en que se agregó" = "Data em que foi adicionada";
 "Fondo del color de la carátula" = "Fundo da cor da capa";
 "Formato" = "Formato";
 "Fotos de artistas" = "Fotos de artistas";
@@ -218,8 +221,10 @@
 "Listas y playlists" = "Listas e playlists";
 "Lo que ocultes no sale en ningún sitio de la app, pero no se borra. También puedes ocultar una canción desde su menú ⋯." = "O que você ocultar não aparece em nenhum lugar do app, mas não é apagado. Também pode ocultar uma música pelo menu ⋯.";
 "Los últimos 15 segundos la música se va apagando en vez de cortarse de golpe." = "Nos últimos 15 segundos a música vai diminuindo em vez de cortar de repente.";
+"Manualmente" = "Manualmente";
 "Marcar" = "Marcar";
 "Medir ya toda la biblioteca" = "Medir já toda a biblioteca";
+"Menos reproducidas primero" = "Menos tocadas primeiro";
 "Mes" = "Mês";
 "Meses" = "Meses";
 "Midiendo… %lld de %lld" = "Medindo… %lld de %lld";
@@ -235,8 +240,13 @@
 "Mostrar la letra" = "Mostrar a letra";
 "Mostrar los nombres" = "Mostrar os nomes";
 "Mostrar primero" = "Mostrar primeiro";
+"Más antiguas primero" = "Mais antigas primeiro";
+"Más cortas primero" = "Mais curtas primeiro";
 "Más escuchadas" = "Mais ouvidas";
+"Más largas primero" = "Mais longas primeiro";
+"Más recientes primero" = "Mais recentes primeiro";
 "Más reproducidas" = "Mais tocadas";
+"Más reproducidas primero" = "Mais tocadas primeiro";
 "Música" = "Música";
 "Naranja" = "Laranja";
 "Ninguna canción cumple las reglas." = "Nenhuma música cumpre as regras.";
@@ -303,6 +313,7 @@
 "REPRODUCIENDO DESDE" = "TOCANDO DE";
 "Reglas" = "Regras";
 "Reintentar las no encontradas" = "Tentar de novo as não encontradas";
+"Reproducciones" = "Reproduções";
 "Reproducción" = "Reprodução";
 "Reproducidas recientemente" = "Tocadas recentemente";
 "Reproducir" = "Tocar";
@@ -377,6 +388,7 @@
 "Volver a leer las etiquetas de todas las canciones" = "Ler de novo as tags de todas as músicas";
 "Volver a lo normal" = "Voltar ao normal";
 "Volver al diseño original" = "Voltar ao design original";
+"Z → A" = "Z → A";
 "canciones" = "músicas";
 "contiene" = "contém";
 "es" = "é";
@@ -395,4 +407,5 @@
 "Álbum no encontrado" = "Álbum não encontrado";
 "Álbumes" = "Álbuns";
 "Álbumes, singles y artistas" = "Álbuns, singles e artistas";
+"Última reproducción" = "Última reprodução";
 "Últimas colas" = "Últimas filas";

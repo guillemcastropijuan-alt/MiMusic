@@ -16,6 +16,7 @@
 "%lld álbumes" = "%lld àlbums";
 "1 canción" = "1 cançó";
 "1 álbum" = "1 àlbum";
+"A → Z" = "A → Z";
 "Abajo" = "A baix";
 "Abre Mi Música" = "Obre Mi Música";
 "Activa las que quieras ver y arrastra ☰ para cambiar el orden. Con menos pestañas, los iconos son más grandes." = "Activa les que vulguis veure i arrossega ☰ per canviar l'ordre. Amb menys pestanyes, les icones són més grans.";
@@ -174,6 +175,8 @@
 "Explorar" = "Explora";
 "Favorita" = "Preferida";
 "Favoritas" = "Preferides";
+"Fecha de modificación" = "Data de modificació";
+"Fecha en que se agregó" = "Data en què es va afegir";
 "Fondo del color de la carátula" = "Fons del color de la caràtula";
 "Formato" = "Format";
 "Fotos de artistas" = "Fotos d'artistes";
@@ -222,8 +225,10 @@
 "Listas y playlists" = "Llistes i playlists";
 "Lo que ocultes no sale en ningún sitio de la app, pero no se borra. También puedes ocultar una canción desde su menú ⋯." = "El que amaguis no surt enlloc de l'app, però no s'esborra. També pots amagar una cançó des del seu menú ⋯.";
 "Los últimos 15 segundos la música se va apagando en vez de cortarse de golpe." = "Els darrers 15 segons la música es va apagant en lloc de tallar-se de cop.";
+"Manualmente" = "Manualment";
 "Marcar" = "Marca";
 "Medir ya toda la biblioteca" = "Mesura ara tota la biblioteca";
+"Menos reproducidas primero" = "Menys reproduïdes primer";
 "Mes" = "Mes";
 "Meses" = "Mesos";
 "Midiendo… %lld de %lld" = "Mesurant… %lld de %lld";
@@ -239,8 +244,13 @@
 "Mostrar la letra" = "Mostra la lletra";
 "Mostrar los nombres" = "Mostra els noms";
 "Mostrar primero" = "Mostra primer";
+"Más antiguas primero" = "Més antigues primer";
+"Más cortas primero" = "Més curtes primer";
 "Más escuchadas" = "Més escoltades";
+"Más largas primero" = "Més llargues primer";
+"Más recientes primero" = "Més recents primer";
 "Más reproducidas" = "Més reproduïdes";
+"Más reproducidas primero" = "Més reproduïdes primer";
 "Música" = "Música";
 "Naranja" = "Taronja";
 "Ninguna canción cumple las reglas." = "Cap cançó no compleix les regles.";
@@ -308,6 +318,7 @@
 "REPRODUCIENDO DESDE" = "REPRODUINT DES DE";
 "Reglas" = "Regles";
 "Reintentar las no encontradas" = "Torna a provar les no trobades";
+"Reproducciones" = "Reproduccions";
 "Reproducción" = "Reproducció";
 "Reproducidas recientemente" = "Reproduïdes recentment";
 "Reproducir" = "Reprodueix";
@@ -382,6 +393,7 @@
 "Volver a leer las etiquetas de todas las canciones" = "Torna a llegir les etiquetes de totes les cançons";
 "Volver a lo normal" = "Torna al normal";
 "Volver al diseño original" = "Torna al disseny original";
+"Z → A" = "Z → A";
 "canciones" = "cançons";
 "contiene" = "conté";
 "es" = "és";
@@ -400,4 +412,5 @@
 "Álbum no encontrado" = "No s'ha trobat l'àlbum";
 "Álbumes" = "Àlbums";
 "Álbumes, singles y artistas" = "Àlbums, senzills i artistes";
+"Última reproducción" = "Última reproducció";
 "Últimas colas" = "Últimes cues";

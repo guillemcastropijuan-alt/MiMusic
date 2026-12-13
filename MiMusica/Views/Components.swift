@@ -217,6 +217,8 @@ struct IconTile: View {
 /// Fondo con la carátula difuminada (cabeceras de álbum y artista)
 struct ArtworkBackdrop: View {
     let song: Song?
+    /// Arriba del todo, color liso (para que empalme con la franja de la cámara)
+    var flatTop = false
 
     var body: some View {
         ZStack {
@@ -227,6 +229,10 @@ struct ArtworkBackdrop: View {
                     .scaledToFill()
                     .blur(radius: 50)
                     .opacity(0.8)
+            }
+            if flatTop {
+                LinearGradient(colors: [ArtworkColors.shared.color(for: song), .clear],
+                               startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.35))
             }
             LinearGradient(colors: [.clear, Color(uiColor: .systemBackground)],
                            startPoint: .center, endPoint: .bottom)

@@ -164,6 +164,12 @@ struct RootView: View {
             if !prefs.tabBarAtTop { TabBarView(tabs: tabs, atTop: false) }
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
+        // La franja de arriba (cámara, hora) del color de la pantalla que estás viendo
+        .background {
+            (router.topFill(router.tab) ?? Color(uiColor: .systemBackground))
+                .ignoresSafeArea()
+                .animation(.easeInOut(duration: 0.3), value: router.tab)
+        }
         .onAppear {
             if !tabs.contains(router.tab) { router.select(tabs.first ?? .settings) }
             prepareNeighbors(of: router.tab, in: tabs)

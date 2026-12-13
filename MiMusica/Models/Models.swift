@@ -153,6 +153,22 @@ final class Router {
 
     func bottomBarHeight(_ tab: AppTab) -> CGFloat { bottomBarEntries[tab]?.last?.height ?? 0 }
 
+    /// Color para la franja de arriba (hora, batería, cámara) según la pantalla visible
+    var topFillEntries: [AppTab: [(id: UUID, color: Color)]] = [:]
+
+    func setTopFill(_ id: UUID, tab: AppTab, color: Color?) {
+        var list = topFillEntries[tab] ?? []
+        if let color {
+            if let i = list.firstIndex(where: { $0.id == id }) { list[i].color = color }
+            else { list.append((id, color)) }
+        } else {
+            list.removeAll { $0.id == id }
+        }
+        topFillEntries[tab] = list
+    }
+
+    func topFill(_ tab: AppTab) -> Color? { topFillEntries[tab]?.last?.color }
+
     /// Zonas donde deslizar a los lados NO cambia de apartado (barra de tiempo, ecualizador…),
     /// en coordenadas de pantalla y por pestaña
     @ObservationIgnored private var noSwipeZones: [UUID: (tab: AppTab, rect: CGRect)] = [:]

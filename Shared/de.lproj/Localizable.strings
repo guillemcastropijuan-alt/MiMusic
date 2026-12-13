@@ -16,6 +16,7 @@
 "%lld álbumes" = "%lld Alben";
 "1 canción" = "1 Titel";
 "1 álbum" = "1 Album";
+"A → Z" = "A → Z";
 "Abajo" = "Unten";
 "Abre Mi Música" = "Mi Música öffnen";
 "Activa las que quieras ver y arrastra ☰ para cambiar el orden. Con menos pestañas, los iconos son más grandes." = "Aktiviere die gewünschten und ziehe ☰ zum Sortieren. Mit weniger Tabs werden die Symbole größer.";
@@ -171,6 +172,8 @@
 "Explorar" = "Entdecken";
 "Favorita" = "Favorit";
 "Favoritas" = "Favoriten";
+"Fecha de modificación" = "Änderungsdatum";
+"Fecha en que se agregó" = "Hinzugefügt am";
 "Fondo del color de la carátula" = "Hintergrund in Coverfarbe";
 "Formato" = "Format";
 "Fotos de artistas" = "Künstlerfotos";
@@ -218,8 +221,10 @@
 "Listas y playlists" = "Listen und Playlists";
 "Lo que ocultes no sale en ningún sitio de la app, pero no se borra. También puedes ocultar una canción desde su menú ⋯." = "Was du ausblendest, erscheint nirgends in der App, wird aber nicht gelöscht. Du kannst einen Titel auch über sein ⋯-Menü ausblenden.";
 "Los últimos 15 segundos la música se va apagando en vez de cortarse de golpe." = "In den letzten 15 Sekunden wird die Musik ausgeblendet, statt abrupt zu stoppen.";
+"Manualmente" = "Manuell";
 "Marcar" = "Markieren";
 "Medir ya toda la biblioteca" = "Jetzt ganze Mediathek messen";
+"Menos reproducidas primero" = "Am wenigsten gespielt zuerst";
 "Mes" = "Monat";
 "Meses" = "Monate";
 "Midiendo… %lld de %lld" = "Messe … %lld von %lld";
@@ -235,8 +240,13 @@
 "Mostrar la letra" = "Songtext zeigen";
 "Mostrar los nombres" = "Beschriftungen zeigen";
 "Mostrar primero" = "Zuerst zeigen";
+"Más antiguas primero" = "Älteste zuerst";
+"Más cortas primero" = "Kürzeste zuerst";
 "Más escuchadas" = "Meistgespielt";
+"Más largas primero" = "Längste zuerst";
+"Más recientes primero" = "Neueste zuerst";
 "Más reproducidas" = "Meistgespielt";
+"Más reproducidas primero" = "Am meisten gespielt zuerst";
 "Música" = "Musik";
 "Naranja" = "Orange";
 "Ninguna canción cumple las reglas." = "Kein Titel erfüllt die Regeln.";
@@ -303,6 +313,7 @@
 "REPRODUCIENDO DESDE" = "WIEDERGABE AUS";
 "Reglas" = "Regeln";
 "Reintentar las no encontradas" = "Nicht gefundene erneut versuchen";
+"Reproducciones" = "Wiedergaben";
 "Reproducción" = "Wiedergabe";
 "Reproducidas recientemente" = "Zuletzt gespielt";
 "Reproducir" = "Abspielen";
@@ -377,6 +388,7 @@
 "Volver a leer las etiquetas de todas las canciones" = "Tags aller Titel neu lesen";
 "Volver a lo normal" = "Zurücksetzen";
 "Volver al diseño original" = "Originaldesign wiederherstellen";
+"Z → A" = "Z → A";
 "canciones" = "Titel";
 "contiene" = "enthält";
 "es" = "ist";
@@ -395,4 +407,5 @@
 "Álbum no encontrado" = "Album nicht gefunden";
 "Álbumes" = "Alben";
 "Álbumes, singles y artistas" = "Alben, Singles und Künstler";
+"Última reproducción" = "Zuletzt gespielt";
 "Últimas colas" = "Letzte Warteschlangen";

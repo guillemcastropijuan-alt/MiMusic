@@ -11,6 +11,14 @@ struct PlaylistDetailView: View {
     @State private var editMode: EditMode = .inactive
     @State private var photoItem: PhotosPickerItem?
     @State private var showBigCover = false
+    @Environment(StatsStore.self) private var stats
+
+    /// Reordena la playlist de verdad (se guarda así)
+    private func apply(_ sort: SongSort, ascending: Bool, to songs: [Song]) {
+        let sorted = sort.sorted(songs, ascending: ascending,
+                                 playCounts: stats.playCounts(), lastPlayed: stats.lastPlayedDates())
+        withAnimation { library.setSongs(sorted, for: playlistID) }
+    }
     @State private var showPhotoPicker = false
     @State private var searchText = ""
 
@@ -88,8 +96,25 @@ struct PlaylistDetailView: View {
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     if !songs.isEmpty {
-                        Button(editMode.isEditing ? "Hecho" : "Ordenar") {
-                            withAnimation { editMode = editMode.isEditing ? .inactive : .active }
+                        if editMode.isEditing {
+                            Button("Hecho") { withAnimation { editMode = .inactive } }
+                        } else {
+                            Menu("Ordenar") {
+                                Button {
+                                    withAnimation { editMode = .active }
+                                } label: {
+                                    Label("Manualmente", systemImage: "line.3.horizontal")
+                                }
+                                Divider()
+                                ForEach(SongSort.allCases) { sort in
+                                    Menu {
+                                        Button(sort.ascendingName) { apply(sort, ascending: true, to: songs) }
+                                        Button(sort.descendingName) { apply(sort, ascending: false, to: songs) }
+                                    } label: {
+                                        Label(sort.name, systemImage: sort.icon)
+                                    }
+                                }
+                            }
                         }
                     }
                     Menu {

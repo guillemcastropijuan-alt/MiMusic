@@ -118,9 +118,15 @@ final class StatsStore {
         case .all:
             return loc("Desde siempre")
         case .week:
-            if r == range(kind: .week, containing: now) { return loc("Esta semana") }
-            formatter.dateFormat = "d MMM yyyy"
-            return loc("Semana del %@", formatter.string(from: r.start))
+            // "Semana del 1 ene – 7 ene 2026": que se vea qué días son
+            let end = Calendar.current.date(byAdding: .day, value: 6, to: r.start) ?? r.start
+            let sameYear = Calendar.current.component(.year, from: r.start) == Calendar.current.component(.year, from: end)
+            formatter.setLocalizedDateFormatFromTemplate(sameYear ? "dMMM" : "dMMMyyyy")
+            let from = formatter.string(from: r.start)
+            formatter.setLocalizedDateFormatFromTemplate("dMMMyyyy")
+            let days = "\(from) – \(formatter.string(from: end))"
+            if r == range(kind: .week, containing: now) { return loc("Esta semana") + " · " + days }
+            return loc("Semana del %@", days)
         case .month:
             formatter.dateFormat = "LLLL yyyy"
             return formatter.string(from: r.start).capitalized
