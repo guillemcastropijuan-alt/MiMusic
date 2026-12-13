@@ -5,8 +5,12 @@ import SwiftUI
 /// Las colaboraciones salen dentro de cada artista por separado.
 struct ArtistsView: View {
     @Environment(LibraryStore.self) private var library
-    @AppStorage("artistsShowAlbumArtists") private var albumArtists = true
+    /// Ajustes: qué tipo sale primero (a la izquierda y al abrir)
+    @AppStorage("artistsAlbumFirst") private var albumFirst = true
+    @State private var chosen: Bool?
     @State private var searchText = ""
+
+    private var albumArtists: Bool { chosen ?? albumFirst }
 
     var body: some View {
         bodyContent.swipeBackEnabled()
@@ -19,9 +23,14 @@ struct ArtistsView: View {
         }
 
         List {
-            Picker("Tipo", selection: $albumArtists) {
-                Text("Artistas").tag(false)
-                Text("Artistas de álbum").tag(true)
+            Picker("Tipo", selection: Binding(get: { albumArtists }, set: { chosen = $0 })) {
+                if albumFirst {
+                    Text("Artistas de álbum").tag(true)
+                    Text("Artistas").tag(false)
+                } else {
+                    Text("Artistas").tag(false)
+                    Text("Artistas de álbum").tag(true)
+                }
             }
             .pickerStyle(.segmented)
             .listRowSeparator(.hidden)

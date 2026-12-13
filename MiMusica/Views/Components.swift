@@ -267,6 +267,9 @@ struct SongMenuItems: View {
         Button { router.editTags([song]) } label: {
             Label("Editar etiquetas", systemImage: "pencil")
         }
+        Button { router.changeArtwork([song]) } label: {
+            Label("Cambiar carátula", systemImage: "photo")
+        }
         Button { library.setExcluded([song.id], true) } label: {
             Label("Ocultar de la biblioteca", systemImage: "eye.slash")
         }

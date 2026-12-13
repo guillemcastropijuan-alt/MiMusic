@@ -228,6 +228,33 @@ final class LibraryStore {
         publish(list)
     }
 
+    /// Cambiar la carátula de una o varias canciones (un álbum entero) por una foto tuya
+    func setCustomArtwork(_ imageData: Data, for ids: [String]) async {
+        guard let image = UIImage(data: imageData) else { return }
+        let side: CGFloat = 600
+        let scale = side / max(1, min(image.size.width, image.size.height))
+        let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let square = UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { _ in
+            image.draw(in: CGRect(x: (side - size.width) / 2, y: (side - size.height) / 2,
+                                  width: size.width, height: size.height))
+        }
+        guard let jpeg = square.jpegData(compressionQuality: 0.85) else { return }
+        for id in ids { try? jpeg.write(to: Paths.customArtworkFile(for: id), options: .atomic) }
+        await reload(ids)
+    }
+
+    /// Volver a la carátula del archivo
+    func removeCustomArtwork(for ids: [String]) async {
+        for id in ids { try? FileManager.default.removeItem(at: Paths.customArtworkFile(for: id)) }
+        await reload(ids)
+    }
+
+    func hasCustomArtwork(_ ids: [String]) -> Bool {
+        ids.contains { FileManager.default.fileExists(atPath: Paths.customArtworkFile(for: $0).path) }
+    }
+
     func hasTagEdits(_ song: Song) -> Bool { tagOverrides[song.id] != nil }
 
     // MARK: - Listas inteligentes

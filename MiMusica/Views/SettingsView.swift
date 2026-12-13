@@ -2,7 +2,6 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct SettingsView: View {
-    @Environment(Router.self) private var router
     @Environment(AppSettings.self) private var design
     @Environment(PlayerManager.self) private var player
     @Environment(LibraryStore.self) private var library
@@ -10,25 +9,16 @@ struct SettingsView: View {
     @State private var showImporter = false
     @State private var language = AppLanguage.current
     @State private var languageChanged = false
-    @State private var singlesDraft = ""
-    @State private var analyzing = false
-    @State private var analyzedNow = 0
 
     var body: some View {
-        let fade = player.crossfadeSeconds
-
         Form {
+            // Cómo se ve y cómo se usa la app
             Section {
                 NavigationLink {
                     CustomizeView()
                 } label: {
                     SettingLabel(title: "Personalización", icon: "paintbrush.fill", color: .brand)
                 }
-            } footer: {
-                Text("Pestañas, barra arriba o abajo, gestos de deslizar, colores y más.")
-            }
-
-            Section {
                 Picker(selection: $language) {
                     ForEach(AppLanguage.allCases) { lang in
                         Text(verbatim: lang.name).tag(lang)
@@ -40,26 +30,42 @@ struct SettingsView: View {
                     lang.apply()
                     languageChanged = true
                 }
+            } header: {
+                Text("Apariencia")
             } footer: {
                 if languageChanged {
                     Text("Cierra la app del todo y vuelve a abrirla para ver el nuevo idioma.")
                         .foregroundStyle(.orange)
                 } else {
-                    Text("Español, catalán o inglés.")
+                    Text("Pestañas, apartados de Biblioteca, barra, gestos, buscador, letras y colores.")
                 }
             }
 
+            // Cómo suena
             Section {
                 NavigationLink {
-                    CompleteDataView()
+                    PlaybackSettingsView()
                 } label: {
-                    SettingLabel(title: "Completar con internet", icon: "icloud.and.arrow.down.fill", color: .teal)
+                    HStack {
+                        SettingLabel(title: "Reproducción", icon: "play.circle.fill", color: .pink)
+                        Spacer()
+                        Text(player.eqSettings.enabled ? player.eqSettings.preset : "")
+                            .foregroundStyle(.secondary)
+                    }
                 }
+            } header: {
+                Text("Sonido")
             } footer: {
-                Text("Busca letras, años, géneros, nº de pista y carátulas que falten. Solo cuando tú lo pidas.")
+                Text("Fundido, sin cortes, ecualizador e igualar volumen.")
             }
 
+            // Cómo se organiza tu música
             Section {
+                NavigationLink {
+                    LibrarySettingsView()
+                } label: {
+                    SettingLabel(title: "Álbumes, singles y artistas", icon: "square.stack.fill", color: .teal)
+                }
                 NavigationLink {
                     ExcludedView()
                 } label: {
@@ -71,20 +77,69 @@ struct SettingsView: View {
                         }
                     }
                 }
-            } footer: {
-                Text("Audios que no quieres ver en la app (notas de voz, pruebas…).")
-            }
-
-            Section {
+                NavigationLink {
+                    CompleteDataView()
+                } label: {
+                    SettingLabel(title: "Completar con internet", icon: "icloud.and.arrow.down.fill", color: .blue)
+                }
                 NavigationLink {
                     SampleRateView()
                 } label: {
                     SettingLabel(title: "Frecuencia de las canciones", icon: "waveform", color: .orange)
                 }
+            } header: {
+                Text("Música")
             } footer: {
-                Text("Mira qué canciones están a 44,1 kHz, 48 kHz u otras.")
+                Text("Excluir: audios que no quieres ver (notas de voz, pruebas…). Internet: letras, años y carátulas que falten, solo cuando tú lo pidas.")
             }
 
+            Section {
+                LabeledContent("Canciones", value: "\(library.songs.count)")
+                LabeledContent("Escuchas registradas", value: "\(stats.events.count)")
+                Button("Importar canciones desde Archivos") { showImporter = true }
+                Button {
+                    Task { await library.rescan(force: true) }
+                } label: {
+                    if library.isScanning {
+                        HStack {
+                            Text("Leyendo canciones…")
+                            Spacer()
+                            ProgressView()
+                        }
+                    } else {
+                        Text("Volver a leer las etiquetas de todas las canciones")
+                    }
+                }
+                .disabled(library.isScanning)
+            } header: {
+                Text("Biblioteca")
+            } footer: {
+                Text("Una canción cuenta como escuchada cuando oyes al menos la mitad (o 4 minutos si es muy larga).")
+            }
+        }
+        .navigationTitle("Ajustes")
+        .navigationBarTitleDisplayMode(design.prefs.largeTitles ? .large : .inline)
+        .fileImporter(isPresented: $showImporter,
+                      allowedContentTypes: [.audio],
+                      allowsMultipleSelection: true) { result in
+            if case .success(let urls) = result {
+                Task { await library.importFiles(urls) }
+            }
+        }
+    }
+}
+
+/// Ajustes › Reproducción
+struct PlaybackSettingsView: View {
+    @Environment(Router.self) private var router
+    @Environment(PlayerManager.self) private var player
+    @Environment(LibraryStore.self) private var library
+    @State private var analyzing = false
+    @State private var analyzedNow = 0
+
+    var body: some View {
+        let fade = player.crossfadeSeconds
+        Form {
             Section {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
@@ -150,6 +205,32 @@ struct SettingsView: View {
                 Text("Cada canción se mide una vez y se sube o baja para que todas suenen parecido. Si no mides la biblioteca entera, se va midiendo sola mientras escuchas.")
             }
 
+        }
+        .navigationTitle("Reproducción")
+        .navigationBarTitleDisplayMode(.inline)
+        .swipeBackEnabled()
+    }
+
+    private func analyzeLibrary() async {
+        analyzing = true
+        analyzedNow = 0
+        for song in library.songs {
+            await LoudnessStore.shared.analyze(songID: song.id, url: song.url)
+            analyzedNow += 1
+        }
+        analyzing = false
+    }
+}
+
+/// Ajustes › Álbumes, singles y artistas
+struct LibrarySettingsView: View {
+    @Environment(AppSettings.self) private var design
+    @Environment(LibraryStore.self) private var library
+    @AppStorage("artistsAlbumFirst") private var albumArtistsFirst = true
+    @State private var singlesDraft = ""
+
+    var body: some View {
+        Form {
             Section {
                 Toggle(isOn: Binding(
                     get: { library.hideSingles },
@@ -166,14 +247,25 @@ struct SettingsView: View {
                             .onSubmit { library.setSinglesName(singlesDraft) }
                             .onAppear { singlesDraft = library.singlesName }
                     }
+                    Toggle("Casilla de Singles en Álbumes", isOn: design.binding(\.singlesInAlbums))
+                    if design.prefs.singlesInAlbums {
+                        Picker("Posición", selection: design.binding(\.singlesAtEnd)) {
+                            Text("Al principio").tag(false)
+                            Text("Al final").tag(true)
+                        }
+                    }
                 }
             } header: {
                 Text("Singles")
             } footer: {
-                Text("Las canciones cuyo álbum se llama así no salen en Álbumes: tienen su propio apartado (primera casilla de Álbumes y en Listas).")
+                Text("Las canciones cuyo álbum se llama así no salen como un álbum más: tienen su propia casilla en Álbumes (si la activas) y su apartado en Biblioteca.")
             }
 
             Section {
+                Picker("Mostrar primero", selection: $albumArtistsFirst) {
+                    Text("Artistas de álbum").tag(true)
+                    Text("Artistas").tag(false)
+                }
                 NavigationLink {
                     ArtistExceptionsView()
                 } label: {
@@ -188,50 +280,10 @@ struct SettingsView: View {
             } footer: {
                 Text("Las colaboraciones («Bruno Mars, Anderson .Paak», «Ye feat. …») se separan en cada artista. Aquí pones los nombres que llevan coma o «&» y son un solo artista, como «Tyler, The Creator».")
             }
-
-            Section {
-                LabeledContent("Canciones", value: "\(library.songs.count)")
-                LabeledContent("Escuchas registradas", value: "\(stats.events.count)")
-                Button("Importar canciones desde Archivos") { showImporter = true }
-                Button {
-                    Task { await library.rescan(force: true) }
-                } label: {
-                    if library.isScanning {
-                        HStack {
-                            Text("Leyendo canciones…")
-                            Spacer()
-                            ProgressView()
-                        }
-                    } else {
-                        Text("Volver a leer las etiquetas de todas las canciones")
-                    }
-                }
-                .disabled(library.isScanning)
-            } header: {
-                Text("Biblioteca")
-            } footer: {
-                Text("Una canción cuenta como escuchada cuando oyes al menos la mitad (o 4 minutos si es muy larga).")
-            }
         }
-        .navigationTitle("Ajustes")
-        .navigationBarTitleDisplayMode(design.prefs.largeTitles ? .large : .inline)
-        .fileImporter(isPresented: $showImporter,
-                      allowedContentTypes: [.audio],
-                      allowsMultipleSelection: true) { result in
-            if case .success(let urls) = result {
-                Task { await library.importFiles(urls) }
-            }
-        }
-    }
-
-    private func analyzeLibrary() async {
-        analyzing = true
-        analyzedNow = 0
-        for song in library.songs {
-            await LoudnessStore.shared.analyze(songID: song.id, url: song.url)
-            analyzedNow += 1
-        }
-        analyzing = false
+        .navigationTitle("Álbumes, singles y artistas")
+        .navigationBarTitleDisplayMode(.inline)
+        .swipeBackEnabled()
     }
 }
 

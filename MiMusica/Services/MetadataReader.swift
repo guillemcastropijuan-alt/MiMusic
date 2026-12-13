@@ -109,7 +109,13 @@ enum MetadataReader {
         let artURL = Paths.artworkFile(for: file.relativePath)
         try? FileManager.default.removeItem(at: artURL)
         var hasArtwork = false
-        if let data = artworkData {
+        let custom = Paths.customArtworkFile(for: file.relativePath)
+        if FileManager.default.fileExists(atPath: custom.path) {
+            // La que has elegido tú manda sobre la del archivo
+            hasArtwork = (try? FileManager.default.copyItem(at: custom, to: artURL)) != nil
+            artworkData = nil
+        }
+        if !hasArtwork, let data = artworkData {
             hasArtwork = autoreleasepool {
                 guard let jpeg = thumbnailJPEG(from: data, maxSide: 500) else { return false }
                 return (try? jpeg.write(to: artURL)) != nil

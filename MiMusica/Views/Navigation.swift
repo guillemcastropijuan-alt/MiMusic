@@ -143,15 +143,23 @@ private struct PinnedSearch: ViewModifier {
     let prompt: String
     let place: SearchPlace
     @Environment(AppSettings.self) private var settings
-    @Environment(\.miniPlayerGap) private var gap
+    @Environment(Router.self) private var router
+    @Environment(\.appTab) private var tab
     @FocusState private var focused: Bool
+    @State private var barHeight: CGFloat = 0
 
     func body(content: Content) -> some View {
         let bottom = settings.prefs.searchAtBottom(place)
         content.safeAreaInset(edge: bottom ? .bottom : .top, spacing: 0) {
             bar(bottom: bottom)
-                .padding(.bottom, bottom && !focused ? gap : 0)
+                // Abajo del todo; el mini reproductor se coloca justo encima
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
+                    barHeight = h
+                    router.bottomBars[tab] = bottom ? h : 0
+                }
+                .onAppear { router.bottomBars[tab] = bottom ? barHeight : 0 }
         }
+        .onDisappear { router.bottomBars[tab] = 0 }
     }
 
     private func bar(bottom: Bool) -> some View {

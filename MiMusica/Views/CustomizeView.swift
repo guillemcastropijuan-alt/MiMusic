@@ -3,6 +3,8 @@ import SwiftUI
 /// Ajustes › Personalización: pestañas, barra, gestos, reproductor y aspecto
 struct CustomizeView: View {
     @Environment(AppSettings.self) private var design
+    /// Apartado que se ha quedado sin forma de entrar
+    @State private var lockedItem: LibraryItem?
 
     var body: some View {
         let prefs = design.prefs
@@ -23,7 +25,10 @@ struct CustomizeView: View {
                         } else {
                             Toggle("", isOn: Binding(
                                 get: { !design.prefs.hiddenTabs.contains(tab) },
-                                set: { design.setTab(tab, visible: $0) }
+                                set: { visible in
+                                    design.setTab(tab, visible: visible)
+                                    checkLocked(LibraryItem.allCases.first { $0.tab == tab })
+                                }
                             ))
                             .labelsHidden()
                         }
@@ -34,9 +39,26 @@ struct CustomizeView: View {
             } header: {
                 Text("Pestañas")
             } footer: {
-                Text("Activa las que quieras ver y arrastra ☰ para cambiar el orden. Con menos pestañas, los iconos son más grandes. Artistas y Géneros también están siempre dentro de Biblioteca.")
+                Text("Activa las que quieras ver y arrastra ☰ para cambiar el orden. Con menos pestañas, los iconos son más grandes.")
             }
             .environment(\.editMode, .constant(.active))
+
+            // Qué sale dentro de Biblioteca › Explorar
+            Section {
+                ForEach(LibraryItem.allCases) { item in
+                    Toggle(item.name, isOn: Binding(
+                        get: { design.prefs.showsInLibrary(item) },
+                        set: { visible in
+                            design.setLibrary(item, visible: visible)
+                            checkLocked(item)
+                        }
+                    ))
+                }
+            } header: {
+                Text("Apartados dentro de Biblioteca")
+            } footer: {
+                Text("Por ejemplo, si ya tienes Álbumes en la barra, puedes quitarlo de Biblioteca para no tenerlo repetido.")
+            }
 
             Section("Barra de pestañas") {
                 Picker("Posición", selection: design.binding(\.tabBarAtTop)) {
@@ -125,8 +147,23 @@ struct CustomizeView: View {
                 Button("Volver al diseño original", role: .destructive) { design.reset() }
             }
         }
+        .alert(lockedItem.map { loc("No podrás entrar en %@", $0.name) } ?? "",
+               isPresented: Binding(get: { lockedItem != nil }, set: { if !$0 { lockedItem = nil } })) {
+            Button("Dejarlo cerrado", role: .cancel) { lockedItem = nil }
+            Button("Mostrar en Biblioteca") {
+                if let item = lockedItem { design.setLibrary(item, visible: true) }
+                lockedItem = nil
+            }
+        } message: {
+            Text("No está en la barra de pestañas ni dentro de Biblioteca. Para volver a verlo, activa alguna de las dos opciones aquí en Personalización.")
+        }
         .navigationTitle("Personalización")
         .swipeBackEnabled()
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func checkLocked(_ item: LibraryItem?) {
+        guard let item, design.prefs.isUnreachable(item) else { return }
+        lockedItem = item
     }
 }

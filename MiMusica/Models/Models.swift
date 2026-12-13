@@ -135,6 +135,9 @@ final class Router {
 
     private struct WeakScroll { weak var view: UIScrollView? }
 
+    /// Alto de la barra de búsqueda de abajo en cada pestaña (el mini reproductor se pone encima)
+    var bottomBars: [AppTab: CGFloat] = [:]
+
     /// Zonas donde deslizar a los lados NO cambia de apartado (barra de tiempo, ecualizador…),
     /// en coordenadas de pantalla y por pestaña
     @ObservationIgnored private var noSwipeZones: [UUID: (tab: AppTab, rect: CGRect)] = [:]
@@ -199,6 +202,14 @@ final class Router {
         popHandlers[tab] = nil
         handler.pop()
         return true
+    }
+
+    /// Cambiar carátula (de una canción o de un álbum entero)
+    var artworkEditor: SongSelection?
+
+    func changeArtwork(_ songs: [Song]) {
+        guard !songs.isEmpty else { return }
+        artworkEditor = SongSelection(songs: songs)
     }
 
     func editTags(_ songs: [Song]) {

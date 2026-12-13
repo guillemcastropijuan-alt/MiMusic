@@ -129,6 +129,7 @@ struct RootView: View {
                         MiniPlayerView()
                             .padding(.top, 4)
                             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { miniHeight = $0 }
+                            .padding(.bottom, router.bottomBars[router.tab] ?? 0)
                             .opacity(opacity)
                             .allowsHitTesting(opacity > 0.5)
                             .animation(.easeOut(duration: 0.2), value: router.tab)
@@ -175,6 +176,9 @@ struct RootView: View {
         }
         .sheet(item: $router.songInfo) { song in
             SongInfoSheet(song: song)
+        }
+        .sheet(item: $router.artworkEditor) { selection in
+            ArtworkEditorSheet(songs: selection.songs)
         }
     }
 
@@ -230,9 +234,9 @@ struct RootView: View {
     /// Mientras arrastras a los lados (gesto de UIKit), el apartado sigue al dedo
     private func swipeChanged(_ dx: CGFloat, tabs: [AppTab]) {
         dragAxis = .horizontal
-        // Mientras arrastras no se mueve nada: la animación solo sale si de verdad cambias
-        // de apartado al soltar (así un amago nunca se ve)
-        _ = dx
+        // El apartado sigue al dedo poco a poco; un amago corto (zona muerta) no mueve nada
+        let dead: CGFloat = 40
+        dragX = abs(dx) <= dead ? 0 : dx - (dx > 0 ? dead : -dead)
     }
 
     /// Al soltar: cambia de apartado si has arrastrado lo suficiente; si no, vuelve a su sitio
@@ -241,7 +245,7 @@ struct RootView: View {
         downStartedAtTop = false
         let index = tabs.firstIndex(of: router.tab) ?? 0
         let target = dx < 0 ? tabs[safe: index + 1] : tabs[safe: index - 1]
-        if let target, abs(dx) > width * 0.25 || (abs(px) > width * 0.5 && abs(dx) > 40) {
+        if let target, abs(dx) > width * 0.3 || (abs(px) > width * 0.6 && abs(dx) > 40) {
             withAnimation(.spring(duration: 0.28)) {
                 dragX = dx < 0 ? -width : width
             } completion: {

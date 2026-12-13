@@ -48,6 +48,19 @@ enum Paths {
         return url
     }()
 
+    /// Carátulas que eliges tú (tienen prioridad sobre la del archivo)
+    static let customArtwork: URL = {
+        let url = support.appendingPathComponent("ArtworkCustom", isDirectory: true)
+        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        return url
+    }()
+
+    static func customArtworkFile(for songID: String) -> URL {
+        let digest = Insecure.SHA1.hash(data: Data(songID.utf8))
+        let name = digest.map { String(format: "%02x", $0) }.joined()
+        return customArtwork.appendingPathComponent(name + ".jpg")
+    }
+
     static func onlineArtworkFile(for songID: String) -> URL {
         let digest = Insecure.SHA1.hash(data: Data(songID.utf8))
         let name = digest.map { String(format: "%02x", $0) }.joined()

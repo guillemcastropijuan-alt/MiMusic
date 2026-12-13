@@ -30,36 +30,37 @@ struct QueueView: View {
         ScrollViewReader { proxy in
             List {
                 if !player.queues.isEmpty {
-                    // Selector de colas (como "3. Bruno Mars ⌄" en Musicolet)
+                    // Selector de colas: la app recuerda las 10 últimas y eliges cuál escuchar.
+                    // Con una sola cola es solo el título (sin desplegable).
                     HStack {
-                        Menu {
-                            ForEach(Array(player.queues.enumerated()), id: \.element.id) { i, record in
-                                Button {
-                                    player.switchToQueue(record.id)
-                                } label: {
-                                    let isActive = record.id == player.activeQueueID
-                                    Text("\(i + 1). \(record.name)")
-                                    Text(verbatim: isActive ? loc("Sonando · %lld canciones", queue.count) : loc("%lld canciones", record.songIDs.count))
+                        if player.queues.count > 1 {
+                            Menu {
+                                Section("Últimas colas") {
+                                    ForEach(Array(player.queues.enumerated()), id: \.element.id) { i, record in
+                                        Button {
+                                            player.switchToQueue(record.id)
+                                        } label: {
+                                            let isActive = record.id == player.activeQueueID
+                                            Text("\(i + 1). \(record.name)")
+                                            Text(verbatim: isActive ? loc("Sonando · %lld canciones", queue.count) : loc("%lld canciones", record.songIDs.count))
+                                        }
+                                    }
                                 }
+                            } label: {
+                                HStack(spacing: 6) {
+                                    Text("\(player.activeQueueNumber ?? 1). \(player.activeQueueName)")
+                                        .font(.title3.bold())
+                                        .lineLimit(1)
+                                    Image(systemName: "chevron.down").font(.subheadline.weight(.bold))
+                                }
+                                .foregroundStyle(.primary)
                             }
-                        } label: {
-                            HStack(spacing: 6) {
-                                Text(player.queues.count > 1
-                                     ? "\(player.activeQueueNumber ?? 1). \(player.activeQueueName)"
-                                     : player.activeQueueName)
-                                    .font(.title3.bold())
-                                    .lineLimit(1)
-                                Image(systemName: "chevron.down").font(.subheadline.weight(.bold))
-                            }
-                            .foregroundStyle(.primary)
+                        } else {
+                            Text(player.activeQueueName)
+                                .font(.title3.bold())
+                                .lineLimit(1)
                         }
                         Spacer()
-                        Button(role: .destructive) {
-                            if let id = player.activeQueueID { player.closeQueue(id) }
-                        } label: {
-                            Image(systemName: "xmark").font(.title3.weight(.semibold))
-                        }
-                        .foregroundStyle(.secondary)
                     }
                     .buttonStyle(.borderless)
                     .listRowSeparator(.hidden)

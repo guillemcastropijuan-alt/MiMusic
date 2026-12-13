@@ -14,15 +14,17 @@ struct AlbumsView: View {
             $0.artist.localizedStandardContains(searchText)
         }
 
-        let showSinglesTile = library.hideSingles && !library.singles.isEmpty
+        let showSinglesTile = library.hideSingles && design.prefs.singlesInAlbums && !library.singles.isEmpty
             && (searchText.isEmpty || library.singlesName.localizedStandardContains(searchText))
 
         ScrollView {
             AlbumGrid(albums: albums,
                       columns: Array(repeating: GridItem(.flexible(), spacing: 10),
                                      count: max(2, min(4, design.prefs.albumColumns))),
-                      singles: showSinglesTile ? library.singles : [])
+                      singles: showSinglesTile ? library.singles : [],
+                      singlesAtEnd: design.prefs.singlesAtEnd)
                 .padding(10)
+                .reportsScrollTop()
         }
         .navigationTitle("Álbumes")
         .navigationBarTitleDisplayMode(design.prefs.largeTitles ? .large : .inline)
@@ -62,6 +64,7 @@ struct AlbumGrid: View {
     var columns: [GridItem] = Array(repeating: GridItem(.flexible(), spacing: 10), count: 3)
     /// Si no está vacío, primera casilla "Singles"
     var singles: [Song] = []
+    var singlesAtEnd = false
     /// Dentro de una List, cada NavigationLink de la cuadrícula se abriría a la vez
     /// (tocar uno abría todos los álbumes). Ahí se usa esto y la pantalla abre el álbum.
     var openAlbum: Binding<String?>? = nil
@@ -69,7 +72,13 @@ struct AlbumGrid: View {
 
     var body: some View {
         LazyVGrid(columns: columns, spacing: 18) {
-            if !singles.isEmpty {
+            if !singles.isEmpty && !singlesAtEnd { singlesTile }
+            albumCells
+            if !singles.isEmpty && singlesAtEnd { singlesTile }
+        }
+    }
+
+    private var singlesTile: some View {
                 NavigationLink {
                     SongListView(title: library.singlesName, songs: singles)
                 } label: {
@@ -90,7 +99,10 @@ struct AlbumGrid: View {
                     }
                 }
                 .buttonStyle(.plain)
-            }
+    }
+
+    @ViewBuilder
+    private var albumCells: some View {
             ForEach(albums) { album in
                 if let openAlbum {
                     Button {
@@ -108,7 +120,6 @@ struct AlbumGrid: View {
                     .buttonStyle(.plain)
                 }
             }
-        }
     }
 }
 
@@ -205,6 +216,11 @@ struct AlbumDetailView: View {
             .pinnedSearch($searchText, prompt: "Buscar en este álbum", place: .albumDetail)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { router.changeArtwork(album.songs) } label: {
+                        Label("Cambiar carátula del álbum", systemImage: "photo")
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { router.editTags(album.songs) } label: {
                         Label("Editar álbum", systemImage: "pencil")

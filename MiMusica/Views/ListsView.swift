@@ -18,19 +18,28 @@ struct ListsView: View {
             searchResults
           } else {
             Section {
-                NavigationLink { AlbumsView().swipeBackEnabled() } label: {
-                    ListRow(title: "Álbumes", icon: "square.stack.fill", color: .orange)
+                let p = design.prefs
+                if p.showsInLibrary(.albums) {
+                    NavigationLink { AlbumsView().swipeBackEnabled() } label: {
+                        ListRow(title: "Álbumes", icon: "square.stack.fill", color: .orange)
+                    }
                 }
-                NavigationLink { ArtistsView() } label: {
-                    ListRow(title: "Artistas", icon: "music.mic", color: .pink)
+                if p.showsInLibrary(.artists) {
+                    NavigationLink { ArtistsView() } label: {
+                        ListRow(title: "Artistas", icon: "music.mic", color: .pink)
+                    }
                 }
-                NavigationLink { GroupListView(kind: .genre) } label: {
-                    ListRow(title: "Géneros", icon: "guitars.fill", color: .mint)
+                if p.showsInLibrary(.genres) {
+                    NavigationLink { GroupListView(kind: .genre) } label: {
+                        ListRow(title: "Géneros", icon: "guitars.fill", color: .mint)
+                    }
                 }
-                NavigationLink { GroupListView(kind: .year) } label: {
-                    ListRow(title: "Por año", icon: "calendar", color: .green)
+                if p.showsInLibrary(.years) {
+                    NavigationLink { GroupListView(kind: .year) } label: {
+                        ListRow(title: "Por año", icon: "calendar", color: .green)
+                    }
                 }
-                if library.hideSingles {
+                if library.hideSingles && p.showsInLibrary(.singles) {
                     NavigationLink {
                         SongListView(title: library.singlesName, songs: library.singles,
                                      emptyText: loc("No hay canciones con el álbum «%@».", library.singlesName))
@@ -79,35 +88,6 @@ struct ListsView: View {
             }
 
             Section {
-                ForEach(library.smartLists) { list in
-                    NavigationLink {
-                        SmartListDetailView(listID: list.id)
-                    } label: {
-                        HStack(spacing: 14) {
-                            IconTile(systemName: "wand.and.stars", color: .indigo, size: 34)
-                            Text(list.name).font(.body.weight(.medium))
-                        }
-                        .padding(.vertical, 3)
-                    }
-                    .contextMenu {
-                        Button(role: .destructive) {
-                            if let i = library.smartLists.firstIndex(where: { $0.id == list.id }) {
-                                library.deleteSmartLists(at: IndexSet(integer: i))
-                            }
-                        } label: {
-                            Label("Borrar lista", systemImage: "trash")
-                        }
-                    }
-                }
-
-                Button { newSmartList = SmartList() } label: {
-                    Label("Nueva lista inteligente", systemImage: "plus")
-                }
-            } header: {
-                Text("Listas inteligentes")
-            }
-
-            Section {
                 ForEach(library.playlists) { playlist in
                     NavigationLink {
                         PlaylistDetailView(playlistID: playlist.id)
@@ -137,6 +117,35 @@ struct ListsView: View {
                 }
             } header: {
                 Text("Tus listas")
+            }
+
+            Section {
+                ForEach(library.smartLists) { list in
+                    NavigationLink {
+                        SmartListDetailView(listID: list.id)
+                    } label: {
+                        HStack(spacing: 14) {
+                            IconTile(systemName: "wand.and.stars", color: .indigo, size: 34)
+                            Text(list.name).font(.body.weight(.medium))
+                        }
+                        .padding(.vertical, 3)
+                    }
+                    .contextMenu {
+                        Button(role: .destructive) {
+                            if let i = library.smartLists.firstIndex(where: { $0.id == list.id }) {
+                                library.deleteSmartLists(at: IndexSet(integer: i))
+                            }
+                        } label: {
+                            Label("Borrar lista", systemImage: "trash")
+                        }
+                    }
+                }
+
+                Button { newSmartList = SmartList() } label: {
+                    Label("Nueva lista inteligente", systemImage: "plus")
+                }
+            } header: {
+                Text("Listas inteligentes")
             }
           }
         }

@@ -74,6 +74,30 @@ enum SearchPlace: String, CaseIterable, Identifiable {
     }
 }
 
+/// Entradas de Biblioteca › Explorar
+enum LibraryItem: String, CaseIterable, Identifiable {
+    case albums, artists, genres, years, singles
+    var id: String { rawValue }
+    var name: String {
+        switch self {
+        case .albums: return loc("Álbumes")
+        case .artists: return loc("Artistas")
+        case .genres: return loc("Géneros")
+        case .years: return loc("Por año")
+        case .singles: return loc("Singles")
+        }
+    }
+    /// La pestaña de la barra que lleva a lo mismo (si la hay)
+    var tab: AppTab? {
+        switch self {
+        case .albums: return .albums
+        case .artists: return .artists
+        case .genres: return .genres
+        default: return nil
+        }
+    }
+}
+
 /// Posición de la letra
 enum LyricsAlign: String, Codable, CaseIterable, Identifiable {
     case leading, center, trailing
@@ -103,8 +127,23 @@ struct DesignPrefs: Codable, Equatable {
     var lyricsSerif = false
     /// Barra de búsqueda abajo (true) o arriba (false), por sitio
     var searchBottom: [String: Bool] = [:]
+    /// Casilla de Singles en Álbumes y si va al principio o al final
+    var singlesInAlbums = true
+    var singlesAtEnd = false
+    /// Apartados que NO salen en Biblioteca › Explorar (por defecto salen todos)
+    var libraryHidden: [String] = []
 
     init() {}
+
+    func showsInLibrary(_ item: LibraryItem) -> Bool { !libraryHidden.contains(item.rawValue) }
+
+    /// Ni en la barra ni en Biblioteca (ni casilla en Álbumes, para Singles): no se puede entrar
+    func isUnreachable(_ item: LibraryItem) -> Bool {
+        guard !showsInLibrary(item) else { return false }
+        if let tab = item.tab { return hiddenTabs.contains(tab) }
+        if item == .singles { return !singlesInAlbums || hiddenTabs.contains(.albums) }
+        return true
+    }
 
     func searchAtBottom(_ place: SearchPlace) -> Bool {
         searchBottom[place.rawValue] ?? place.defaultBottom
@@ -132,6 +171,9 @@ struct DesignPrefs: Codable, Equatable {
         lyricsAlign = (try? c.decode(LyricsAlign.self, forKey: .lyricsAlign)) ?? d.lyricsAlign
         lyricsSerif = (try? c.decode(Bool.self, forKey: .lyricsSerif)) ?? d.lyricsSerif
         searchBottom = (try? c.decode([String: Bool].self, forKey: .searchBottom)) ?? d.searchBottom
+        singlesInAlbums = (try? c.decode(Bool.self, forKey: .singlesInAlbums)) ?? d.singlesInAlbums
+        singlesAtEnd = (try? c.decode(Bool.self, forKey: .singlesAtEnd)) ?? d.singlesAtEnd
+        libraryHidden = (try? c.decode([String].self, forKey: .libraryHidden)) ?? d.libraryHidden
         // Si aparece una pestaña nueva en una versión futura, se añade al final
         for tab in AppTab.allCases where !tabOrder.contains(tab) { tabOrder.append(tab) }
     }
@@ -182,6 +224,13 @@ final class AppSettings {
         update { p in
             p.hiddenTabs.removeAll { $0 == tab }
             if !visible { p.hiddenTabs.append(tab) }
+        }
+    }
+
+    func setLibrary(_ item: LibraryItem, visible: Bool) {
+        update { p in
+            p.libraryHidden.removeAll { $0 == item.rawValue }
+            if !visible { p.libraryHidden.append(item.rawValue) }
         }
     }
 
