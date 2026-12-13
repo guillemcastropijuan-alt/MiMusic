@@ -98,6 +98,14 @@ struct SettingsView: View {
             Section {
                 LabeledContent("Canciones", value: "\(library.songs.count)")
                 LabeledContent("Escuchas registradas", value: "\(stats.events.count)")
+                // Si el widget puede leer lo que suena (depende de cómo se instaló la app)
+                LabeledContent {
+                    Text(verbatim: WidgetShared.container != nil ? "✓" : "✗ " + WidgetShared.appGroup)
+                        .font(.caption)
+                        .multilineTextAlignment(.trailing)
+                } label: {
+                    Text(verbatim: "Widget")
+                }
                 Button("Importar canciones desde Archivos") { showImporter = true }
                 Button {
                     Task { await library.rescan(force: true) }

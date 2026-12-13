@@ -584,3 +584,35 @@ struct ScrollSectionHeader: View {
         .background(Color(uiColor: .systemBackground))
     }
 }
+
+
+// MARK: - Botones de arriba en blanco
+
+extension View {
+    /// Atrás y los botones de la barra en blanco (para pantallas con fondo de color)
+    func whiteNavigationBarItems() -> some View {
+        background(NavBarTintSetter())
+    }
+}
+
+private struct NavBarTintSetter: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Controller { Controller() }
+    func updateUIViewController(_ controller: Controller, context: Context) {}
+
+    final class Controller: UIViewController {
+        override func viewWillAppear(_ animated: Bool) {
+            super.viewWillAppear(animated)
+            navigationController?.navigationBar.tintColor = .white
+        }
+
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            navigationController?.navigationBar.tintColor = .white
+        }
+
+        override func viewWillDisappear(_ animated: Bool) {
+            super.viewWillDisappear(animated)
+            navigationController?.navigationBar.tintColor = nil
+        }
+    }
+}

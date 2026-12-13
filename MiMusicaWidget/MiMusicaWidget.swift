@@ -54,9 +54,19 @@ struct NowPlayingWidgetView: View {
             } else {
                 VStack(spacing: 6) {
                     Image(systemName: "music.note").font(.title)
-                    Text("Abre Mi Música").font(.caption)
+                    if WidgetShared.container == nil {
+                        // Para saber por qué no llegan los datos
+                        Text(verbatim: "Sin acceso a los datos de la app")
+                            .font(.caption2).multilineTextAlignment(.center)
+                        Text(verbatim: WidgetShared.appGroup)
+                            .font(.system(size: 8)).multilineTextAlignment(.center)
+                    } else {
+                        Text("Abre Mi Música").font(.caption)
+                        Text(verbatim: WidgetShared.appGroup).font(.system(size: 8))
+                    }
                 }
                 .foregroundStyle(.secondary)
+                .padding(4)
             }
         }
         .containerBackground(for: .widget) {

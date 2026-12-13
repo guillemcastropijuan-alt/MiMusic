@@ -175,18 +175,18 @@ struct AlbumDetailView: View {
                             ArtistDetailView(artistID: artistEntry.id, albumArtists: true)
                         } label: {
                             HStack(spacing: 4) {
-                                Text(album.artist)
+                                Text(album.artist).foregroundStyle(.white)
                                 Image(systemName: "chevron.right").font(.caption.weight(.bold))
+                                    .foregroundStyle(.tint)
                             }
                             .font(.title3.weight(.medium))
-                            .foregroundStyle(.tint)
                             .multilineTextAlignment(.center)
                         }
                         .buttonStyle(.plain)
                     } else {
                         Text(album.artist)
                             .font(.title3.weight(.medium))
-                            .foregroundStyle(.tint)
+                            .foregroundStyle(.white)
                             .multilineTextAlignment(.center)
                     }
                     Text([album.year.map { String($0) }, genre,
@@ -220,6 +220,7 @@ struct AlbumDetailView: View {
                     }
                 }
             }
+            .whiteNavigationBarItems()
             .pinnedSearch($searchText, prompt: "Buscar en este álbum", place: .albumDetail)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -233,7 +234,9 @@ struct AlbumDetailView: View {
                         }
                     } label: {
                         Label("Editar álbum", systemImage: "pencil")
+                            .foregroundStyle(.white)
                     }
+                    .tint(.white)
                 }
             }
             .sheet(item: $songForPlaylist) { song in
