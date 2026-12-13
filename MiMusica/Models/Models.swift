@@ -143,9 +143,14 @@ final class Router {
     func setBottomBar(_ id: UUID, tab: AppTab, height: CGFloat?) {
         var list = bottomBarEntries[tab] ?? []
         if let height {
-            if let i = list.firstIndex(where: { $0.id == id }) { list[i].height = height }
-            else { list.append((id, height)) }
+            if let i = list.firstIndex(where: { $0.id == id }) {
+                guard abs(list[i].height - height) > 0.5 else { return }
+                list[i].height = height
+            } else {
+                list.append((id, height))
+            }
         } else {
+            guard list.contains(where: { $0.id == id }) else { return }
             list.removeAll { $0.id == id }
         }
         bottomBarEntries[tab] = list
@@ -154,14 +159,20 @@ final class Router {
     func bottomBarHeight(_ tab: AppTab) -> CGFloat { bottomBarEntries[tab]?.last?.height ?? 0 }
 
     /// Color para la franja de arriba (hora, batería, cámara) según la pantalla visible
-    var topFillEntries: [AppTab: [(id: UUID, color: Color)]] = [:]
+    var topFillEntries: [AppTab: [(id: UUID, key: String, color: Color)]] = [:]
 
-    func setTopFill(_ id: UUID, tab: AppTab, color: Color?) {
+    /// Solo cambia algo si de verdad cambia (si no, se redibujaría sin parar)
+    func setTopFill(_ id: UUID, tab: AppTab, key: String, color: Color?) {
         var list = topFillEntries[tab] ?? []
         if let color {
-            if let i = list.firstIndex(where: { $0.id == id }) { list[i].color = color }
-            else { list.append((id, color)) }
+            if let i = list.firstIndex(where: { $0.id == id }) {
+                guard list[i].key != key else { return }
+                list[i] = (id, key, color)
+            } else {
+                list.append((id, key, color))
+            }
         } else {
+            guard list.contains(where: { $0.id == id }) else { return }
             list.removeAll { $0.id == id }
         }
         topFillEntries[tab] = list

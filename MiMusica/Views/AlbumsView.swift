@@ -229,7 +229,7 @@ struct AlbumDetailView: View {
                     .ignoresSafeArea()
                 }
             }
-            .topAreaColor(ArtworkColors.shared.color(for: album.coverSong).blended(0.7))
+            .topAreaColor(ArtworkColors.shared.color(for: album.coverSong).blended(0.7), key: album.id)
             .pinnedSearch($searchText, prompt: "Buscar en este álbum", place: .albumDetail)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

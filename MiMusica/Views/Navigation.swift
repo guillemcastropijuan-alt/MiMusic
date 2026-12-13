@@ -121,22 +121,24 @@ private struct BlocksTabSwipe: ViewModifier {
 
 extension View {
     /// La zona de la hora, la batería y la cámara se pinta de este color en esta pantalla
-    func topAreaColor(_ color: Color) -> some View {
-        modifier(TopAreaColor(color: color))
+    /// `key` identifica el color (la canción, el álbum): solo se actualiza cuando cambia
+    func topAreaColor(_ color: Color, key: String) -> some View {
+        modifier(TopAreaColor(color: color, key: key))
     }
 }
 
 private struct TopAreaColor: ViewModifier {
     let color: Color
+    let key: String
     @Environment(\.appTab) private var tab
     @Environment(Router.self) private var router
     @State private var id = UUID()
 
     func body(content: Content) -> some View {
         content
-            .onAppear { router.setTopFill(id, tab: tab, color: color) }
-            .onChange(of: color) { _, c in router.setTopFill(id, tab: tab, color: c) }
-            .onDisappear { router.setTopFill(id, tab: tab, color: nil) }
+            .onAppear { router.setTopFill(id, tab: tab, key: key, color: color) }
+            .onChange(of: key) { _, k in router.setTopFill(id, tab: tab, key: k, color: color) }
+            .onDisappear { router.setTopFill(id, tab: tab, key: key, color: nil) }
     }
 }
 
