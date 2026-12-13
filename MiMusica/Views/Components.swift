@@ -512,3 +512,53 @@ struct SongInfoSheet: View {
         }
     }
 }
+
+
+// MARK: - Pantallas con cabecera de color (álbum, artista)
+
+/// Fondo de la cabecera: opaco y con el borde de arriba liso, igual que la franja de arriba
+struct HeaderBackdrop: View {
+    let song: Song?
+    var height: CGFloat = 340
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            Color(uiColor: .systemBackground)
+            ArtworkBackdrop(song: song, flatTop: true)
+                .opacity(0.7)
+        }
+        .frame(height: height)
+    }
+}
+
+extension View {
+    /// La zona de la cámara, la barra de arriba y el hueco que sale al tirar hacia abajo
+    /// llevan el color de la carátula (nunca negro). Las filas deben tener su propio fondo.
+    func colorHeaderScreen(song: Song?, key: String) -> some View {
+        let top = ArtworkColors.shared.color(for: song).blended(0.7)
+        return self
+            .scrollContentBackground(.hidden)
+            .background {
+                GeometryReader { g in
+                    let minY = g.frame(in: .global).minY
+                    let band = minY + g.safeAreaInsets.top + 24
+                    VStack(spacing: 0) {
+                        top.frame(height: band + g.size.height * 0.55)
+                        LinearGradient(colors: [top, Color(uiColor: .systemBackground)],
+                                       startPoint: .top, endPoint: .bottom)
+                            .frame(height: 160)
+                        Color(uiColor: .systemBackground)
+                    }
+                    .frame(height: g.size.height + minY + 60, alignment: .top)
+                    .offset(y: -minY)
+                }
+            }
+            .topAreaColor(top, key: key)
+            .toolbarBackground(.hidden, for: .navigationBar)
+    }
+
+    /// Fondo normal para las filas de esas pantallas
+    func plainRowBackground() -> some View {
+        listRowBackground(Color(uiColor: .systemBackground))
+    }
+}

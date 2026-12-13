@@ -142,19 +142,19 @@ struct ArtistDetailView: View {
                 .padding(.horizontal, 20)
                 .frame(maxWidth: .infinity)
                 .background(alignment: .top) {
-                    ArtworkBackdrop(song: artist.coverSong)
-                        .frame(height: 320)
-                        .opacity(0.7)
+                    HeaderBackdrop(song: artist.coverSong, height: 320)
                 }
                 .reportsScrollTop()
                 .listRowInsets(EdgeInsets())
                 .listRowSeparator(.hidden)
+                .plainRowBackground()
 
                 if !artist.albums.isEmpty {
                     Section("Álbumes") {
                         AlbumGrid(albums: artist.albums, openAlbum: $openAlbumID)
                             .padding(.vertical, 6)
                             .listRowSeparator(.hidden)
+                            .plainRowBackground()
                     }
                 }
 
@@ -165,10 +165,12 @@ struct ArtistDetailView: View {
                         }
                         .buttonStyle(.plain)
                         .songMenu(song: song, onAddToPlaylist: { songForPlaylist = song })
+                        .plainRowBackground()
                     }
                 }
             }
             .listStyle(.plain)
+            .colorHeaderScreen(song: artist.coverSong, key: "artist:" + artist.name)
             .navigationTitle(artist.name)
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(item: $openAlbumID) { id in

@@ -183,13 +183,7 @@ struct AlbumDetailView: View {
                 .padding(.horizontal, 20)
                 .frame(maxWidth: .infinity)
                 .background(alignment: .top) {
-                    // Opaco y con el borde de arriba liso, del mismo color que la franja de arriba
-                    ZStack(alignment: .top) {
-                        Color(uiColor: .systemBackground)
-                        ArtworkBackdrop(song: album.coverSong, flatTop: true)
-                            .opacity(0.7)
-                    }
-                    .frame(height: 340)
+                    HeaderBackdrop(song: album.coverSong)
                 }
                 .reportsScrollTop()
                 .listRowInsets(EdgeInsets())
@@ -218,29 +212,8 @@ struct AlbumDetailView: View {
                 }
             }
             .listStyle(.plain)
-            // Detrás de la barra de arriba y de la cámara, el color de la carátula (sin franja negra)
-            .scrollContentBackground(.hidden)
-            .background {
-                let top = ArtworkColors.shared.color(for: album.coverSong).blended(0.7)
-                // Desde arriba del todo hasta un poco por debajo de la barra (atrás, lápiz…)
-                GeometryReader { g in
-                    let minY = g.frame(in: .global).minY
-                    let band = minY + g.safeAreaInsets.top + 24
-                    // Al tirar hacia abajo, el hueco que aparece sobre la carátula también
-                    // es del color del álbum (las canciones tienen su propio fondo)
-                    VStack(spacing: 0) {
-                        top.frame(height: band + g.size.height * 0.55)
-                        LinearGradient(colors: [top, Color(uiColor: .systemBackground)],
-                                       startPoint: .top, endPoint: .bottom)
-                            .frame(height: 160)
-                        Color(uiColor: .systemBackground)
-                    }
-                    .frame(height: g.size.height + minY + 60, alignment: .top)
-                    .offset(y: -minY)
-                }
-            }
-            .topAreaColor(ArtworkColors.shared.color(for: album.coverSong).blended(0.7), key: album.id)
-            .toolbarBackground(.hidden, for: .navigationBar)
+            // Arriba (cámara, barra, y al tirar hacia abajo) el color del álbum, nunca negro
+            .colorHeaderScreen(song: album.coverSong, key: album.id)
             .pinnedSearch($searchText, prompt: "Buscar en este álbum", place: .albumDetail)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
