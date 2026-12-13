@@ -194,6 +194,7 @@ struct AlbumDetailView: View {
                 .reportsScrollTop()
                 .listRowInsets(EdgeInsets())
                 .listRowSeparator(.hidden)
+                .listRowBackground(Color(uiColor: .systemBackground))
 
                 // Si el álbum tiene varios discos, cada uno en su apartado
                 let discs = Array(Set(album.songs.map { $0.discNumber ?? 1 })).sorted()
@@ -225,8 +226,13 @@ struct AlbumDetailView: View {
                 GeometryReader { g in
                     let minY = g.frame(in: .global).minY
                     let band = minY + g.safeAreaInsets.top + 24
+                    // Al tirar hacia abajo, el hueco que aparece sobre la carátula también
+                    // es del color del álbum (las canciones tienen su propio fondo)
                     VStack(spacing: 0) {
-                        top.frame(height: band)
+                        top.frame(height: band + g.size.height * 0.55)
+                        LinearGradient(colors: [top, Color(uiColor: .systemBackground)],
+                                       startPoint: .top, endPoint: .bottom)
+                            .frame(height: 160)
                         Color(uiColor: .systemBackground)
                     }
                     .frame(height: g.size.height + minY + 60, alignment: .top)
@@ -292,5 +298,6 @@ struct AlbumDetailView: View {
         }
         .buttonStyle(.plain)
         .songMenu(song: song, onAddToPlaylist: { songForPlaylist = song })
+        .listRowBackground(Color(uiColor: .systemBackground))
     }
 }
