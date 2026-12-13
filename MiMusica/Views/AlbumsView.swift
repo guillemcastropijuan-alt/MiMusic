@@ -221,15 +221,20 @@ struct AlbumDetailView: View {
             .scrollContentBackground(.hidden)
             .background {
                 let top = ArtworkColors.shared.color(for: album.coverSong).blended(0.7)
+                // Desde arriba del todo hasta un poco por debajo de la barra (atrás, lápiz…)
                 GeometryReader { g in
+                    let minY = g.frame(in: .global).minY
+                    let band = minY + g.safeAreaInsets.top + 24
                     VStack(spacing: 0) {
-                        top.frame(height: g.safeAreaInsets.top + 1)
+                        top.frame(height: band)
                         Color(uiColor: .systemBackground)
                     }
-                    .ignoresSafeArea()
+                    .frame(height: g.size.height + minY + 60, alignment: .top)
+                    .offset(y: -minY)
                 }
             }
             .topAreaColor(ArtworkColors.shared.color(for: album.coverSong).blended(0.7), key: album.id)
+            .toolbarBackground(.hidden, for: .navigationBar)
             .pinnedSearch($searchText, prompt: "Buscar en este álbum", place: .albumDetail)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
