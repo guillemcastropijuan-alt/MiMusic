@@ -49,6 +49,31 @@ enum ArtworkTapAction: String, Codable, CaseIterable, Identifiable {
     }
 }
 
+/// Sitios con buscador propio; en cada uno eliges si la barra va arriba o abajo
+enum SearchPlace: String, CaseIterable, Identifiable {
+    case albums, albumDetail, artists, queue, library, songLists, groups, allSongs
+    var id: String { rawValue }
+    var name: String {
+        switch self {
+        case .albums: return loc("Todos los álbumes")
+        case .albumDetail: return loc("Dentro de un álbum")
+        case .artists: return loc("Artistas")
+        case .queue: return loc("Cola")
+        case .library: return loc("Biblioteca")
+        case .songLists: return loc("Listas y playlists")
+        case .groups: return loc("Géneros y años")
+        case .allSongs: return loc("Todas las canciones")
+        }
+    }
+    /// Como Musicolet: arriba en las cuadrículas, abajo en las listas de canciones
+    var defaultBottom: Bool {
+        switch self {
+        case .queue, .albumDetail, .songLists, .allSongs: return true
+        default: return false
+        }
+    }
+}
+
 /// Posición de la letra
 enum LyricsAlign: String, Codable, CaseIterable, Identifiable {
     case leading, center, trailing
@@ -76,8 +101,14 @@ struct DesignPrefs: Codable, Equatable {
     var lyricsSize = 1
     var lyricsAlign: LyricsAlign = .leading
     var lyricsSerif = false
+    /// Barra de búsqueda abajo (true) o arriba (false), por sitio
+    var searchBottom: [String: Bool] = [:]
 
     init() {}
+
+    func searchAtBottom(_ place: SearchPlace) -> Bool {
+        searchBottom[place.rawValue] ?? place.defaultBottom
+    }
 
     // Lee con valores por defecto lo que falte (para versiones futuras)
     init(from decoder: Decoder) throws {
@@ -100,6 +131,7 @@ struct DesignPrefs: Codable, Equatable {
         lyricsSize = (try? c.decode(Int.self, forKey: .lyricsSize)) ?? d.lyricsSize
         lyricsAlign = (try? c.decode(LyricsAlign.self, forKey: .lyricsAlign)) ?? d.lyricsAlign
         lyricsSerif = (try? c.decode(Bool.self, forKey: .lyricsSerif)) ?? d.lyricsSerif
+        searchBottom = (try? c.decode([String: Bool].self, forKey: .searchBottom)) ?? d.searchBottom
         // Si aparece una pestaña nueva en una versión futura, se añade al final
         for tab in AppTab.allCases where !tabOrder.contains(tab) { tabOrder.append(tab) }
     }

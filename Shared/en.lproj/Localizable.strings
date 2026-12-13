@@ -53,6 +53,7 @@
 "Aún no hay música" = "No music yet";
 "Bajar el volumen poco a poco al final" = "Fade out at the end";
 "Bandas (dB)" = "Bands (dB)";
+"Barra de búsqueda" = "Search bar";
 "Barra de pestañas" = "Tab bar";
 "Biblioteca" = "Library";
 "Borrar" = "Delete";
@@ -71,6 +72,8 @@
 "Buscar canción" = "Search song";
 "Buscar en Biblioteca" = "Search Library";
 "Buscar en esta cola" = "Search this queue";
+"Buscar en esta lista" = "Search this list";
+"Buscar en este álbum" = "Search this album";
 "Buscar en internet" = "Search online";
 "Buscar género" = "Search genre";
 "Buscar álbum" = "Search album";
@@ -104,6 +107,7 @@
 "Crear" = "Create";
 "Datos de iTunes y letras de LRCLIB: gratis, sin cuenta y sin anuncios. Sin internet la app funciona igual." = "Data from iTunes and lyrics from LRCLIB: free, no account and no ads. Without internet the app works just the same.";
 "Deja la app abierta mientras busca. Con muchos álbumes puede tardar un rato (iTunes solo deja unas 20 consultas por minuto)." = "Keep the app open while it searches. With many albums it can take a while (iTunes only allows about 20 lookups per minute).";
+"Dentro de un álbum" = "Inside an album";
 "Desactivado" = "Off";
 "Desde siempre" = "All time";
 "Deshacer mis cambios y usar lo del archivo" = "Undo my changes and use the file's tags";
@@ -126,6 +130,7 @@
 "Electrónica" = "Electronic";
 "Elegir foto" = "Choose photo";
 "Elegir periodo" = "Choose period";
+"Elige en cada sitio si el buscador va arriba o abajo. Siempre se queda fijo, aunque bajes por la lista." = "Choose for each place whether the search bar goes at the top or bottom. It always stays put, even when you scroll.";
 "Elige una canción en Álbumes, Artistas o Listas." = "Pick a song in Albums, Artists or Playlists.";
 "Error importando %@: %@" = "Error importing %@: %@";
 "Escribirla yo" = "Write it myself";
@@ -155,6 +160,7 @@
 "Guardar" = "Save";
 "Género" = "Genre";
 "Géneros" = "Genres";
+"Géneros y años" = "Genres and years";
 "Hacia abajo vuelve a la pantalla anterior del mismo apartado (por ejemplo, de un álbum a todos los álbumes). Funciona estando arriba del todo de la lista." = "Swiping down goes back to the previous screen in the same tab (for example, from an album to all albums). It works when you're at the very top of the list.";
 "Hecho" = "Done";
 "Hip-Hop" = "Hip-Hop";
@@ -183,6 +189,7 @@
 "Lista inteligente" = "Smart playlist";
 "Listas" = "Playlists";
 "Listas inteligentes" = "Smart playlists";
+"Listas y playlists" = "Lists and playlists";
 "Lo que ocultes no sale en ningún sitio de la app, pero no se borra. También puedes ocultar una canción desde su menú ⋯." = "Anything you hide won't appear anywhere in the app, but it isn't deleted. You can also hide a song from its ⋯ menu.";
 "Los últimos 15 segundos la música se va apagando en vez de cortarse de golpe." = "In the last 15 seconds the music fades out instead of stopping abruptly.";
 "Marcar" = "Mark";
@@ -306,6 +313,7 @@
 "Todas las canciones" = "All songs";
 "Todas las reglas" = "All rules";
 "Todo %@" = "All of %@";
+"Todos los álbumes" = "All albums";
 "Tono" = "Pitch";
 "Tras %lld canciones" = "After %lld songs";
 "Tu canción nº 1" = "Your #1 song";

@@ -26,7 +26,7 @@ struct AlbumsView: View {
         }
         .navigationTitle("Álbumes")
         .navigationBarTitleDisplayMode(design.prefs.largeTitles ? .large : .inline)
-        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Buscar álbum")
+        .pinnedSearch($searchText, prompt: "Buscar álbum", place: .albums)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button { showImporter = true } label: { Image(systemName: "plus") }
@@ -131,9 +131,15 @@ struct AlbumDetailView: View {
     @Environment(PlayerManager.self) private var player
     @Environment(Router.self) private var router
     @State private var songForPlaylist: Song?
+    @State private var searchText = ""
 
     var body: some View {
         bodyContent.swipeBackEnabled()
+    }
+
+    private func matches(_ song: Song) -> Bool {
+        searchText.isEmpty || song.title.localizedStandardContains(searchText)
+            || song.artist.localizedStandardContains(searchText)
     }
 
     @ViewBuilder
@@ -179,7 +185,7 @@ struct AlbumDetailView: View {
                 if discs.count > 1 {
                     ForEach(discs, id: \.self) { disc in
                         Section {
-                            ForEach(Array(album.songs.enumerated()).filter { ($0.element.discNumber ?? 1) == disc },
+                            ForEach(Array(album.songs.enumerated()).filter { ($0.element.discNumber ?? 1) == disc && matches($0.element) },
                                     id: \.element.id) { index, song in
                                 trackRow(album: album, song: song, index: index)
                             }
@@ -190,12 +196,13 @@ struct AlbumDetailView: View {
                         }
                     }
                 } else {
-                    ForEach(Array(album.songs.enumerated()), id: \.element.id) { index, song in
+                    ForEach(Array(album.songs.enumerated()).filter { matches($0.element) }, id: \.element.id) { index, song in
                         trackRow(album: album, song: song, index: index)
                     }
                 }
             }
             .listStyle(.plain)
+            .pinnedSearch($searchText, prompt: "Buscar en este álbum", place: .albumDetail)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {

@@ -11,6 +11,7 @@ struct PlaylistDetailView: View {
     @State private var editMode: EditMode = .inactive
     @State private var photoItem: PhotosPickerItem?
     @State private var showPhotoPicker = false
+    @State private var searchText = ""
 
     var body: some View {
         bodyContent.swipeBackEnabled()
@@ -55,24 +56,28 @@ struct PlaylistDetailView: View {
                 .listRowSeparator(.hidden)
                 .reportsScrollTop()
 
-                ForEach(Array(songs.enumerated()), id: \.element.id) { index, song in
-                    Button { player.play(songs, startAt: index, from: playlist.name) } label: {
+                let shown = searchText.isEmpty ? songs : songs.filter {
+                    $0.title.localizedStandardContains(searchText) || $0.artist.localizedStandardContains(searchText)
+                }
+                ForEach(Array(shown.enumerated()), id: \.element.id) { index, song in
+                    Button { player.play(shown, startAt: index, from: playlist.name) } label: {
                         SongRow(song: song)
                     }
                     .buttonStyle(.plain)
                 }
-                .onDelete(perform: editMode.isEditing ? { (offsets: IndexSet) -> Void in
+                .onDelete(perform: editMode.isEditing && searchText.isEmpty ? { (offsets: IndexSet) -> Void in
                     var updated = songs
                     updated.remove(atOffsets: offsets)
                     library.setSongs(updated, for: playlistID)
                 } : nil)
-                .onMove { from, to in
+                .onMove(perform: searchText.isEmpty ? { from, to in
                     var updated = songs
                     updated.move(fromOffsets: from, toOffset: to)
                     library.setSongs(updated, for: playlistID)
-                }
+                } : nil)
             }
             .listStyle(.plain)
+            .pinnedSearch($searchText, prompt: "Buscar en esta lista", place: .songLists)
             .environment(\.editMode, $editMode)
             .navigationTitle(playlist.name)
             .navigationBarTitleDisplayMode(.inline)

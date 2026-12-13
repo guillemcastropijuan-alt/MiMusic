@@ -53,6 +53,7 @@
 "Aún no hay música" = "Encara no hi ha música";
 "Bajar el volumen poco a poco al final" = "Abaixa el volum a poc a poc al final";
 "Bandas (dB)" = "Bandes (dB)";
+"Barra de búsqueda" = "Barra de cerca";
 "Barra de pestañas" = "Barra de pestanyes";
 "Biblioteca" = "Biblioteca";
 "Borrar" = "Esborra";
@@ -71,6 +72,8 @@
 "Buscar canción" = "Cerca una cançó";
 "Buscar en Biblioteca" = "Cerca a la Biblioteca";
 "Buscar en esta cola" = "Cerca en aquesta cua";
+"Buscar en esta lista" = "Cerca en aquesta llista";
+"Buscar en este álbum" = "Cerca en aquest àlbum";
 "Buscar en internet" = "Cerca a internet";
 "Buscar género" = "Cerca un gènere";
 "Buscar álbum" = "Cerca un àlbum";
@@ -104,6 +107,7 @@
 "Crear" = "Crea";
 "Datos de iTunes y letras de LRCLIB: gratis, sin cuenta y sin anuncios. Sin internet la app funciona igual." = "Dades d'iTunes i lletres de LRCLIB: gratis, sense compte i sense anuncis. Sense internet l'app funciona igual.";
 "Deja la app abierta mientras busca. Con muchos álbumes puede tardar un rato (iTunes solo deja unas 20 consultas por minuto)." = "Deixa l'app oberta mentre cerca. Amb molts àlbums pot trigar una estona (iTunes només deixa unes 20 consultes per minut).";
+"Dentro de un álbum" = "Dins d'un àlbum";
 "Desactivado" = "Desactivat";
 "Desde siempre" = "Des de sempre";
 "Deshacer mis cambios y usar lo del archivo" = "Desfés els meus canvis i fes servir el que diu el fitxer";
@@ -126,6 +130,7 @@
 "Electrónica" = "Electrònica";
 "Elegir foto" = "Tria una foto";
 "Elegir periodo" = "Tria el període";
+"Elige en cada sitio si el buscador va arriba o abajo. Siempre se queda fijo, aunque bajes por la lista." = "Tria a cada lloc si el cercador va a dalt o a baix. Sempre es queda fix, encara que baixis per la llista.";
 "Elige una canción en Álbumes, Artistas o Listas." = "Tria una cançó a Àlbums, Artistes o Llistes.";
 "Error importando %@: %@" = "Error en importar %@: %@";
 "Escribirla yo" = "Escriure-la jo";
@@ -155,6 +160,7 @@
 "Guardar" = "Desa";
 "Género" = "Gènere";
 "Géneros" = "Gèneres";
+"Géneros y años" = "Gèneres i anys";
 "Hacia abajo vuelve a la pantalla anterior del mismo apartado (por ejemplo, de un álbum a todos los álbumes). Funciona estando arriba del todo de la lista." = "Cap avall torna a la pantalla anterior del mateix apartat (per exemple, d'un àlbum a tots els àlbums). Funciona quan ets a dalt de tot de la llista.";
 "Hecho" = "Fet";
 "Hip-Hop" = "Hip-hop";
@@ -183,6 +189,7 @@
 "Lista inteligente" = "Llista intel·ligent";
 "Listas" = "Llistes";
 "Listas inteligentes" = "Llistes intel·ligents";
+"Listas y playlists" = "Llistes i playlists";
 "Lo que ocultes no sale en ningún sitio de la app, pero no se borra. También puedes ocultar una canción desde su menú ⋯." = "El que amaguis no surt enlloc de l'app, però no s'esborra. També pots amagar una cançó des del seu menú ⋯.";
 "Los últimos 15 segundos la música se va apagando en vez de cortarse de golpe." = "Els darrers 15 segons la música es va apagant en lloc de tallar-se de cop.";
 "Marcar" = "Marca";
@@ -306,6 +313,7 @@
 "Todas las canciones" = "Totes les cançons";
 "Todas las reglas" = "Totes les regles";
 "Todo %@" = "Tot %@";
+"Todos los álbumes" = "Tots els àlbums";
 "Tono" = "To";
 "Tras %lld canciones" = "Després de %lld cançons";
 "Tu canción nº 1" = "La teva cançó núm. 1";

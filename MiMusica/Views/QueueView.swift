@@ -118,7 +118,7 @@ struct QueueView: View {
             }
             .listStyle(.plain)
             .environment(\.editMode, $editMode)
-            .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Buscar en esta cola")
+            .pinnedSearch($searchText, prompt: "Buscar en esta cola", place: .queue)
             .onAppear {
                 proxy.scrollTo(currentIndex, anchor: .center)
             }

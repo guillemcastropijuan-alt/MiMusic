@@ -115,3 +115,69 @@ private struct BlocksTabSwipe: ViewModifier {
             .onDisappear { router.setNoSwipeZone(id, tab: tab, rect: nil) }
     }
 }
+
+
+// MARK: - Barra de búsqueda fija
+
+private struct MiniPlayerGapKey: EnvironmentKey {
+    static let defaultValue: CGFloat = 0
+}
+
+extension EnvironmentValues {
+    /// Alto del mini reproductor que flota abajo (para que la barra de abajo no quede debajo)
+    var miniPlayerGap: CGFloat {
+        get { self[MiniPlayerGapKey.self] }
+        set { self[MiniPlayerGapKey.self] = newValue }
+    }
+}
+
+extension View {
+    /// Buscador siempre visible (no se esconde al bajar), arriba o abajo según Personalización
+    func pinnedSearch(_ text: Binding<String>, prompt: String, place: SearchPlace) -> some View {
+        modifier(PinnedSearch(text: text, prompt: prompt, place: place))
+    }
+}
+
+private struct PinnedSearch: ViewModifier {
+    @Binding var text: String
+    let prompt: String
+    let place: SearchPlace
+    @Environment(AppSettings.self) private var settings
+    @Environment(\.miniPlayerGap) private var gap
+    @FocusState private var focused: Bool
+
+    func body(content: Content) -> some View {
+        let bottom = settings.prefs.searchAtBottom(place)
+        content.safeAreaInset(edge: bottom ? .bottom : .top, spacing: 0) {
+            bar(bottom: bottom)
+                .padding(.bottom, bottom && !focused ? gap : 0)
+        }
+    }
+
+    private func bar(bottom: Bool) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+            TextField(loc(prompt), text: $text)
+                .focused($focused)
+                .submitLabel(.search)
+                .autocorrectionDisabled()
+            if !text.isEmpty {
+                Button { text = "" } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+            }
+            if focused {
+                Button("Cancelar") { text = ""; focused = false }
+                    .font(.subheadline)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(.bar)
+        .overlay(alignment: bottom ? .top : .bottom) { Divider() }
+    }
+}

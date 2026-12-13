@@ -67,6 +67,24 @@ struct CustomizeView: View {
                 Toggle("Mini reproductor", isOn: design.binding(\.showMiniPlayer))
             }
 
+            Section {
+                ForEach(SearchPlace.allCases) { place in
+                    Picker(selection: Binding(
+                        get: { design.prefs.searchAtBottom(place) },
+                        set: { bottom in design.update { $0.searchBottom[place.rawValue] = bottom } }
+                    )) {
+                        Text("Arriba").tag(false)
+                        Text("Abajo").tag(true)
+                    } label: {
+                        Text(verbatim: place.name)
+                    }
+                }
+            } header: {
+                Text("Barra de búsqueda")
+            } footer: {
+                Text("Elige en cada sitio si el buscador va arriba o abajo. Siempre se queda fijo, aunque bajes por la lista.")
+            }
+
             Section("Letras") {
                 LyricsAppearanceControls()
                     .padding(.vertical, 6)

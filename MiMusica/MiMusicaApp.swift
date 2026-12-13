@@ -105,6 +105,7 @@ struct RootView: View {
                                 // y no hay ese "estirón" de medio segundo.
                                 // (como margen de las listas: llega también a las de Listas y Ajustes,
                                 // donde el hueco por zona segura no se respetaba)
+                                .environment(\.miniPlayerGap, bottomGap(for: tab, prefs: prefs))
                                 .contentMargins(.bottom, bottomGap(for: tab, prefs: prefs), for: .scrollContent)
                                 .contentMargins(.bottom, bottomGap(for: tab, prefs: prefs), for: .scrollIndicators)
                                 // Cada apartado recortado a su sitio: así su fondo (p. ej. la carátula
@@ -229,9 +230,9 @@ struct RootView: View {
     /// Mientras arrastras a los lados (gesto de UIKit), el apartado sigue al dedo
     private func swipeChanged(_ dx: CGFloat, tabs: [AppTab]) {
         dragAxis = .horizontal
-        // Zona muerta: un amago corto no mueve nada (y al soltar no hay animación de vuelta)
-        let dead: CGFloat = 60
-        dragX = abs(dx) <= dead ? 0 : dx - (dx > 0 ? dead : -dead)
+        // Mientras arrastras no se mueve nada: la animación solo sale si de verdad cambias
+        // de apartado al soltar (así un amago nunca se ve)
+        _ = dx
     }
 
     /// Al soltar: cambia de apartado si has arrastrado lo suficiente; si no, vuelve a su sitio
@@ -240,7 +241,7 @@ struct RootView: View {
         downStartedAtTop = false
         let index = tabs.firstIndex(of: router.tab) ?? 0
         let target = dx < 0 ? tabs[safe: index + 1] : tabs[safe: index - 1]
-        if let target, abs(dx) > width * 0.3 || abs(px) > width * 0.6 {
+        if let target, abs(dx) > width * 0.25 || (abs(px) > width * 0.5 && abs(dx) > 40) {
             withAnimation(.spring(duration: 0.28)) {
                 dragX = dx < 0 ? -width : width
             } completion: {

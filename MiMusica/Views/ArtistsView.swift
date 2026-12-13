@@ -46,7 +46,7 @@ struct ArtistsView: View {
         .listStyle(.plain)
         .navigationTitle(albumArtists ? "Artistas de álbum" : "Artistas")
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: albumArtists ? "Buscar artista de álbum" : "Buscar artista")
+        .pinnedSearch($searchText, prompt: albumArtists ? "Buscar artista de álbum" : "Buscar artista", place: .artists)
         .overlay {
             if library.songs.isEmpty {
                 ContentUnavailableView("Aún no hay música", systemImage: "person")

@@ -141,8 +141,7 @@ struct ListsView: View {
           }
         }
         .listStyle(.insetGrouped)
-        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always),
-                    prompt: "Buscar en Biblioteca")
+        .pinnedSearch($searchText, prompt: "Buscar en Biblioteca", place: .library)
         .sheet(item: $songForPlaylist) { song in
             AddToPlaylistSheet(songIDs: [song.id])
         }
@@ -253,7 +252,7 @@ struct SongListView: View {
             }
         }
         .listStyle(.plain)
-        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Buscar canción")
+        .pinnedSearch($searchText, prompt: "Buscar en esta lista", place: .songLists)
         .navigationTitle(loc(title))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $songForPlaylist) { song in
