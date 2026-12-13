@@ -158,8 +158,10 @@ struct AlbumDetailView: View {
         if let album = library.album(withID: albumID) {
             let totalMinutes = Int(album.songs.reduce(0) { $0 + $1.duration } / 60)
             let genre = album.songs.compactMap(\.genre).first
-            List {
-                // Cabecera con la carátula difuminada de fondo
+            let artistEntry = library.artists(albumArtists: true)
+                .first { $0.name.caseInsensitiveCompare(album.artist) == .orderedSame }
+            ColorHeaderScroll(song: album.coverSong, key: album.id) {
+                // Cabecera: carátula, nombre, artista (se puede tocar) y datos
                 VStack(spacing: 8) {
                     ArtworkView(song: album.coverSong, size: 230, cornerRadius: 14)
                         .shadow(color: .black.opacity(0.35), radius: 22, y: 12)
@@ -168,28 +170,37 @@ struct AlbumDetailView: View {
                     Text(album.name)
                         .font(.title2.bold())
                         .multilineTextAlignment(.center)
-                    Text(album.artist)
-                        .font(.title3.weight(.medium))
-                        .foregroundStyle(.tint)
+                    if let artistEntry {
+                        NavigationLink {
+                            ArtistDetailView(artistID: artistEntry.id, albumArtists: true)
+                        } label: {
+                            HStack(spacing: 4) {
+                                Text(album.artist)
+                                Image(systemName: "chevron.right").font(.caption.weight(.bold))
+                            }
+                            .font(.title3.weight(.medium))
+                            .foregroundStyle(.tint)
+                            .multilineTextAlignment(.center)
+                        }
+                        .buttonStyle(.plain)
+                    } else {
+                        Text(album.artist)
+                            .font(.title3.weight(.medium))
+                            .foregroundStyle(.tint)
+                            .multilineTextAlignment(.center)
+                    }
                     Text([album.year.map { String($0) }, genre,
                           loc("%lld canciones", album.songs.count), loc("%lld min", totalMinutes)]
                         .compactMap { $0 }.joined(separator: " · "))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
                     PlayShuffleButtons(songs: album.songs, name: album.name)
                         .padding(.top, 10)
-                        .padding(.bottom, 8)
+                        .padding(.bottom, 12)
                 }
                 .padding(.horizontal, 20)
-                .frame(maxWidth: .infinity)
-                .background(alignment: .top) {
-                    HeaderBackdrop(song: album.coverSong)
-                }
-                .reportsScrollTop()
-                .listRowInsets(EdgeInsets())
-                .listRowSeparator(.hidden)
-                .listRowBackground(Color(uiColor: .systemBackground))
-
+            } content: {
                 // Si el álbum tiene varios discos, cada uno en su apartado
                 let discs = Array(Set(album.songs.map { $0.discNumber ?? 1 })).sorted()
                 if discs.count > 1 {
@@ -200,9 +211,7 @@ struct AlbumDetailView: View {
                                 trackRow(album: album, song: song, index: index)
                             }
                         } header: {
-                            Label("Disco \(disc)", systemImage: "opticaldisc")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(.secondary)
+                            ScrollSectionHeader(title: loc("Disco %lld", disc), icon: "opticaldisc")
                         }
                     }
                 } else {
@@ -211,9 +220,6 @@ struct AlbumDetailView: View {
                     }
                 }
             }
-            .listStyle(.plain)
-            // Arriba (cámara, barra, y al tirar hacia abajo) el color del álbum, nunca negro
-            .colorHeaderScreen(song: album.coverSong, key: album.id)
             .pinnedSearch($searchText, prompt: "Buscar en este álbum", place: .albumDetail)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -266,11 +272,14 @@ struct AlbumDetailView: View {
                     .font(.subheadline.monospacedDigit())
                     .foregroundStyle(.secondary)
             }
-            .padding(.vertical, 4)
+            .padding(.vertical, 10)
+            .padding(.horizontal, 16)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .songMenu(song: song, onAddToPlaylist: { songForPlaylist = song })
-        .listRowBackground(Color(uiColor: .systemBackground))
+        .overlay(alignment: .bottom) {
+            Divider().padding(.leading, 54)
+        }
     }
 }

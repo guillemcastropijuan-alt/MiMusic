@@ -4,7 +4,32 @@ import Foundation
 /// Código compartido entre la app y el widget
 enum WidgetShared {
     /// Grupo de apps para compartir datos con el widget
-    static let appGroup = "group.com.guillem.mimusica"
+    /// Al instalar con Sideloadly el grupo se cambia de nombre: se lee del perfil que lleva la app
+    /// (embedded.mobileprovision) y, si no hay, se usa el nuestro.
+    static let appGroup: String = {
+        let fallback = "group.com.guillem.mimusica"
+        var bundleURL = Bundle.main.bundleURL
+        // El widget vive dentro de la app (PlugIns/…appex): se mira primero el suyo y luego el de la app
+        var candidates = [bundleURL.appendingPathComponent("embedded.mobileprovision")]
+        if bundleURL.pathExtension == "appex" {
+            bundleURL = bundleURL.deletingLastPathComponent().deletingLastPathComponent()
+            candidates.append(bundleURL.appendingPathComponent("embedded.mobileprovision"))
+        }
+        for url in candidates {
+            guard let data = try? Data(contentsOf: url),
+                  let start = data.range(of: Data("<?xml".utf8)),
+                  let end = data.range(of: Data("</plist>".utf8), in: start.lowerBound..<data.endIndex)
+            else { continue }
+            let plistData = data.subdata(in: start.lowerBound..<end.upperBound)
+            guard let plist = try? PropertyListSerialization.propertyList(from: plistData, format: nil) as? [String: Any],
+                  let ents = plist["Entitlements"] as? [String: Any],
+                  let groups = ents["com.apple.security.application-groups"] as? [String],
+                  !groups.isEmpty
+            else { continue }
+            return groups.first { $0.lowercased().contains("mimusica") } ?? groups[0]
+        }
+        return fallback
+    }()
     static let widgetKind = "MiMusicaNowPlaying"
 
     /// Lo que el widget necesita saber de la canción que suena

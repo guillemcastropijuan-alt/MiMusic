@@ -35,6 +35,7 @@
 "Aleatorio" = "Shuffle";
 "Aleatorio en una cola nueva" = "Shuffle in a new queue";
 "Alguna regla" = "Any rule";
+"Amarillo" = "Yellow";
 "Apariencia" = "Appearance";
 "Apariencia de la letra" = "Lyrics appearance";
 "Apartados dentro de Biblioteca" = "Sections inside Library";
@@ -118,6 +119,7 @@
 "Casilla de Singles en Álbumes" = "Singles tile in Albums";
 "Cerrar" = "Close";
 "Cerrar esta cola" = "Close this queue";
+"Cian" = "Cyan";
 "Cierra la app del todo y vuelve a abrirla para ver el nuevo idioma." = "Fully close the app and open it again to see the new language.";
 "Clásica" = "Classical";
 "Cola" = "Queue";
@@ -127,6 +129,7 @@
 "Completar con internet" = "Fill in from the internet";
 "Completo" = "Complete";
 "Condición" = "Condition";
+"Coral" = "Coral";
 "Crear" = "Create";
 "Crear tarjetas para compartir" = "Create cards to share";
 "Datos de iTunes y letras de LRCLIB: gratis, sin cuenta y sin anuncios. Sin internet la app funciona igual." = "Data from iTunes and lyrics from LRCLIB: free, no account and no ads. Without internet the app works just the same.";
@@ -151,6 +154,7 @@
 "Editar álbum" = "Edit album";
 "Ej.: Tyler, The Creator" = "E.g.: Tyler, The Creator";
 "Ejemplos: Género contiene «rap» · Año menos de 2015 · Escuchas menos de 3 · Escuchada hace más de 60 días." = "Examples: Genre contains “rap” · Year less than 2015 · Plays less than 3 · Played more than 60 days ago.";
+"El nombre de cada apartado (Álbumes, Biblioteca, Buscar, Ajustes) sale grande arriba a la izquierda y se hace pequeño al bajar. Desactivado, sale siempre pequeño y centrado, y cabe más contenido." = "Each section's name (Albums, Library, Search, Settings) appears big at the top left and shrinks as you scroll. When off, it's always small and centered, and more content fits.";
 "El número indica cuántas canciones no lo tienen. Solo se rellena lo que falta: nunca se cambia lo que ya tienes. Si algo sale mal, lo puedes corregir en «Editar etiquetas»." = "The number shows how many songs are missing it. Only what's missing is filled in: what you already have is never changed. If something goes wrong, you can fix it in “Edit tags”.";
 "Electrónica" = "Electronic";
 "Elegir foto" = "Choose photo";
@@ -181,11 +185,13 @@
 "Formato" = "Format";
 "Fotos de artistas" = "Artist photos";
 "Frecuencia de las canciones" = "Song sample rates";
+"Fucsia" = "Fuchsia";
 "Fuente" = "Font";
 "Fundido entre canciones" = "Crossfade";
 "Fundido, sin cortes, ecualizador e igualar volumen." = "Crossfade, gapless, equalizer and volume leveling.";
 "Fundido: cuando una canción está acabando, baja de volumen mientras empieza la siguiente. «Sin cortes» enlaza las canciones sin silencio (álbumes en directo, mezclas); solo funciona con el fundido desactivado." = "Crossfade: when a song is ending, it fades out while the next one starts. “Gapless” joins songs with no silence (live albums, mixes); it only works with crossfade off.";
 "Gestos" = "Gestures";
+"Grafito" = "Graphite";
 "Graves" = "Bass";
 "Guardada en Fotos" = "Saved to Photos";
 "Guardar" = "Save";
@@ -213,10 +219,12 @@
 "Las canciones cuyo álbum se llama así no salen como un álbum más: tienen su propia casilla en Álbumes (si la activas) y su apartado en Biblioteca." = "Songs whose album has this name don't show as a regular album: they get their own tile in Albums (if enabled) and their own section in Library.";
 "Las canciones cuyo álbum se llama así no salen en Álbumes: tienen su propio apartado (primera casilla de Álbumes y en Listas)." = "Songs whose album has this name don't appear in Albums: they get their own section (first tile in Albums and in Playlists).";
 "Las colaboraciones («Bruno Mars, Anderson .Paak», «Ye feat. …») se separan en cada artista. Aquí pones los nombres que llevan coma o «&» y son un solo artista, como «Tyler, The Creator»." = "Collaborations (“Bruno Mars, Anderson .Paak”, “Ye feat. …”) are split into each artist. Here you add names that contain a comma or “&” but are a single artist, like “Tyler, The Creator”.";
+"Lavanda" = "Lavender";
 "Letra encontrada. Revísala y pulsa Guardar." = "Lyrics found. Check them and tap Save.";
 "Letras" = "Lyrics";
 "Leyendo canciones…" = "Reading songs…";
 "Leyendo canciones… %lld de %lld" = "Reading songs… %lld of %lld";
+"Lima" = "Lime";
 "Limitar número de canciones" = "Limit number of songs";
 "Lista borrada" = "Playlist deleted";
 "Lista inteligente" = "Smart playlist";
@@ -227,8 +235,10 @@
 "Los últimos 15 segundos la música se va apagando en vez de cortarse de golpe." = "In the last 15 seconds the music fades out instead of stopping abruptly.";
 "Manualmente" = "Manually";
 "Marcar" = "Mark";
+"Marrón" = "Brown";
 "Medir ya toda la biblioteca" = "Measure the whole library now";
 "Menos reproducidas primero" = "Least played first";
+"Menta" = "Mint";
 "Mes" = "Month";
 "Meses" = "Months";
 "Midiendo… %lld de %lld" = "Measuring… %lld of %lld";
@@ -374,6 +384,7 @@
 "Tono" = "Pitch";
 "Tras %lld canciones" = "After %lld songs";
 "Tu canción nº 1" = "Your #1 song";
+"Turquesa" = "Turquoise";
 "Tus listas" = "Your playlists";
 "Título" = "Title";
 "Títulos grandes" = "Large titles";
@@ -412,5 +423,6 @@
 "Álbum no encontrado" = "Album not found";
 "Álbumes" = "Albums";
 "Álbumes, singles y artistas" = "Albums, singles and artists";
+"Índigo" = "Indigo";
 "Última reproducción" = "Last played";
 "Últimas colas" = "Recent queues";

@@ -34,6 +34,7 @@
 "Aleatorio" = "随机播放";
 "Aleatorio en una cola nueva" = "在新队列中随机播放";
 "Alguna regla" = "任一规则";
+"Amarillo" = "黄色";
 "Apariencia" = "外观";
 "Apariencia de la letra" = "歌词外观";
 "Apartados dentro de Biblioteca" = "资料库中的分类";
@@ -117,6 +118,7 @@
 "Casilla de Singles en Álbumes" = "在专辑中显示单曲格子";
 "Cerrar" = "关闭";
 "Cerrar esta cola" = "关闭此队列";
+"Cian" = "青色";
 "Cierra la app del todo y vuelve a abrirla para ver el nuevo idioma." = "完全关闭 App 并重新打开即可看到新语言。";
 "Clásica" = "古典";
 "Cola" = "队列";
@@ -126,6 +128,7 @@
 "Completar con internet" = "从网络补全";
 "Completo" = "完整";
 "Condición" = "条件";
+"Coral" = "珊瑚色";
 "Crear" = "创建";
 "Crear tarjetas para compartir" = "创建分享卡片";
 "Datos de iTunes y letras de LRCLIB: gratis, sin cuenta y sin anuncios. Sin internet la app funciona igual." = "数据来自 iTunes，歌词来自 LRCLIB：免费、无需账号、无广告。没有网络 App 也能照常使用。";
@@ -150,6 +153,7 @@
 "Editar álbum" = "编辑专辑";
 "Ej.: Tyler, The Creator" = "例如：Tyler, The Creator";
 "Ejemplos: Género contiene «rap» · Año menos de 2015 · Escuchas menos de 3 · Escuchada hace más de 60 días." = "示例：流派包含“rap” · 年份早于 2015 · 播放次数少于 3 · 超过 60 天前听过。";
+"El nombre de cada apartado (Álbumes, Biblioteca, Buscar, Ajustes) sale grande arriba a la izquierda y se hace pequeño al bajar. Desactivado, sale siempre pequeño y centrado, y cabe más contenido." = "每个分类的名称（专辑、资料库、搜索、设置）会大字显示在左上角，向下滚动时变小。关闭后始终以小字居中显示，可显示更多内容。";
 "El número indica cuántas canciones no lo tienen. Solo se rellena lo que falta: nunca se cambia lo que ya tienes. Si algo sale mal, lo puedes corregir en «Editar etiquetas»." = "数字表示有多少首歌缺少该项。只补全缺少的内容，绝不修改你已有的信息。如果出错，可以在“编辑标签”中改正。";
 "Electrónica" = "电子";
 "Elegir foto" = "选择照片";
@@ -178,11 +182,13 @@
 "Formato" = "格式";
 "Fotos de artistas" = "艺人照片";
 "Frecuencia de las canciones" = "歌曲采样率";
+"Fucsia" = "品红";
 "Fuente" = "字体";
 "Fundido entre canciones" = "歌曲淡入淡出";
 "Fundido, sin cortes, ecualizador e igualar volumen." = "淡入淡出、无缝、均衡器和音量均衡。";
 "Fundido: cuando una canción está acabando, baja de volumen mientras empieza la siguiente. «Sin cortes» enlaza las canciones sin silencio (álbumes en directo, mezclas); solo funciona con el fundido desactivado." = "淡入淡出：歌曲快结束时音量降低，同时下一首开始。“无缝”让歌曲之间没有静音（现场专辑、混音）；仅在关闭淡入淡出时有效。";
 "Gestos" = "手势";
+"Grafito" = "石墨色";
 "Graves" = "低音";
 "Guardada en Fotos" = "已存储到照片";
 "Guardar" = "保存";
@@ -209,10 +215,12 @@
 "La mayoría de la música está a 44,1 kHz. Las de otra frecuencia (sobre todo 48 kHz, típica de vídeos de YouTube) ahora deberían sonar bien, pero si alguna se salta, son las primeras que conviene volver a descargar." = "大部分音乐为 44.1 kHz。其他采样率的歌曲（尤其是 YouTube 视频常见的 48 kHz）现在应能正常播放；如果有歌被跳过，最好先重新下载这些。";
 "Las canciones cuyo álbum se llama así no salen como un álbum más: tienen su propia casilla en Álbumes (si la activas) y su apartado en Biblioteca." = "专辑名为此名称的歌曲不会作为普通专辑显示：它们在专辑中有自己的格子（如已开启），并在资料库中有单独分类。";
 "Las colaboraciones («Bruno Mars, Anderson .Paak», «Ye feat. …») se separan en cada artista. Aquí pones los nombres que llevan coma o «&» y son un solo artista, como «Tyler, The Creator»." = "合作歌曲（“Bruno Mars, Anderson .Paak”“Ye feat. …”）会拆分到每位艺人。在这里填写带逗号或“&”但其实是同一位艺人的名字，比如“Tyler, The Creator”。";
+"Lavanda" = "薰衣草色";
 "Letra encontrada. Revísala y pulsa Guardar." = "已找到歌词。检查后点“保存”。";
 "Letras" = "歌词";
 "Leyendo canciones…" = "正在读取歌曲…";
 "Leyendo canciones… %lld de %lld" = "正在读取歌曲… %lld/%lld";
+"Lima" = "青柠色";
 "Limitar número de canciones" = "限制歌曲数量";
 "Lista borrada" = "歌单已删除";
 "Lista inteligente" = "智能歌单";
@@ -223,8 +231,10 @@
 "Los últimos 15 segundos la música se va apagando en vez de cortarse de golpe." = "最后 15 秒音乐会逐渐变弱，而不是突然停止。";
 "Manualmente" = "手动";
 "Marcar" = "标记";
+"Marrón" = "棕色";
 "Medir ya toda la biblioteca" = "立即测量整个资料库";
 "Menos reproducidas primero" = "最少播放优先";
+"Menta" = "薄荷色";
 "Mes" = "月";
 "Meses" = "月份";
 "Midiendo… %lld de %lld" = "正在测量… %lld/%lld";
@@ -369,6 +379,7 @@
 "Tono" = "音调";
 "Tras %lld canciones" = "%lld 首歌后";
 "Tu canción nº 1" = "你的第 1 名歌曲";
+"Turquesa" = "绿松石色";
 "Tus listas" = "你的歌单";
 "Título" = "标题";
 "Títulos grandes" = "大标题";
@@ -407,5 +418,6 @@
 "Álbum no encontrado" = "未找到专辑";
 "Álbumes" = "专辑";
 "Álbumes, singles y artistas" = "专辑、单曲和艺人";
+"Índigo" = "靛蓝";
 "Última reproducción" = "上次播放";
 "Últimas colas" = "最近的队列";

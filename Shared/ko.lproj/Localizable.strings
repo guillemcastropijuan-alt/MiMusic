@@ -34,6 +34,7 @@
 "Aleatorio" = "셔플";
 "Aleatorio en una cola nueva" = "새 대기열에서 셔플";
 "Alguna regla" = "아무 규칙";
+"Amarillo" = "노랑";
 "Apariencia" = "모양";
 "Apariencia de la letra" = "가사 모양";
 "Apartados dentro de Biblioteca" = "보관함 안의 항목";
@@ -117,6 +118,7 @@
 "Casilla de Singles en Álbumes" = "앨범에 싱글 칸 표시";
 "Cerrar" = "닫기";
 "Cerrar esta cola" = "이 대기열 닫기";
+"Cian" = "시안";
 "Cierra la app del todo y vuelve a abrirla para ver el nuevo idioma." = "앱을 완전히 닫았다가 다시 열면 새 언어가 적용됩니다.";
 "Clásica" = "클래식";
 "Cola" = "대기열";
@@ -126,6 +128,7 @@
 "Completar con internet" = "인터넷으로 채우기";
 "Completo" = "완료";
 "Condición" = "조건";
+"Coral" = "코랄";
 "Crear" = "만들기";
 "Crear tarjetas para compartir" = "공유 카드 만들기";
 "Datos de iTunes y letras de LRCLIB: gratis, sin cuenta y sin anuncios. Sin internet la app funciona igual." = "iTunes 데이터와 LRCLIB 가사: 무료, 계정 없음, 광고 없음. 인터넷이 없어도 앱은 똑같이 작동합니다.";
@@ -150,6 +153,7 @@
 "Editar álbum" = "앨범 편집";
 "Ej.: Tyler, The Creator" = "예: Tyler, The Creator";
 "Ejemplos: Género contiene «rap» · Año menos de 2015 · Escuchas menos de 3 · Escuchada hace más de 60 días." = "예: 장르에 ‘rap’ 포함 · 연도 2015 미만 · 재생 횟수 3 미만 · 60일 넘게 전에 들음.";
+"El nombre de cada apartado (Álbumes, Biblioteca, Buscar, Ajustes) sale grande arriba a la izquierda y se hace pequeño al bajar. Desactivado, sale siempre pequeño y centrado, y cabe más contenido." = "각 항목 이름(앨범, 보관함, 검색, 설정)이 왼쪽 위에 크게 나오고 스크롤하면 작아집니다. 끄면 항상 작게 가운데에 나오고 내용이 더 많이 보입니다.";
 "El número indica cuántas canciones no lo tienen. Solo se rellena lo que falta: nunca se cambia lo que ya tienes. Si algo sale mal, lo puedes corregir en «Editar etiquetas»." = "숫자는 그 정보가 없는 곡 수입니다. 빠진 것만 채우고 이미 있는 것은 바꾸지 않습니다. 잘못되면 ‘태그 편집’에서 고칠 수 있습니다.";
 "Electrónica" = "일렉트로닉";
 "Elegir foto" = "사진 선택";
@@ -178,11 +182,13 @@
 "Formato" = "형식";
 "Fotos de artistas" = "아티스트 사진";
 "Frecuencia de las canciones" = "곡 샘플링 레이트";
+"Fucsia" = "자홍";
 "Fuente" = "글꼴";
 "Fundido entre canciones" = "곡 간 크로스페이드";
 "Fundido, sin cortes, ecualizador e igualar volumen." = "크로스페이드, 끊김 없이, 이퀄라이저, 볼륨 평준화.";
 "Fundido: cuando una canción está acabando, baja de volumen mientras empieza la siguiente. «Sin cortes» enlaza las canciones sin silencio (álbumes en directo, mezclas); solo funciona con el fundido desactivado." = "크로스페이드: 곡이 끝날 때 볼륨이 줄면서 다음 곡이 시작됩니다. ‘끊김 없이’는 곡 사이에 무음 없이 이어 줍니다(라이브 앨범, 믹스). 크로스페이드를 끈 경우에만 작동합니다.";
 "Gestos" = "제스처";
+"Grafito" = "그래파이트";
 "Graves" = "저음";
 "Guardada en Fotos" = "사진에 저장됨";
 "Guardar" = "저장";
@@ -209,10 +215,12 @@
 "La mayoría de la música está a 44,1 kHz. Las de otra frecuencia (sobre todo 48 kHz, típica de vídeos de YouTube) ahora deberían sonar bien, pero si alguna se salta, son las primeras que conviene volver a descargar." = "대부분의 음악은 44.1 kHz입니다. 다른 레이트(특히 YouTube 영상에 흔한 48 kHz)의 곡도 이제 잘 재생되지만, 건너뛰는 곡이 있다면 먼저 다시 받아 보세요.";
 "Las canciones cuyo álbum se llama así no salen como un álbum más: tienen su propia casilla en Álbumes (si la activas) y su apartado en Biblioteca." = "앨범 이름이 이것인 곡은 일반 앨범으로 나오지 않고, 앨범에 별도 칸(켠 경우)과 보관함에 별도 항목이 생깁니다.";
 "Las colaboraciones («Bruno Mars, Anderson .Paak», «Ye feat. …») se separan en cada artista. Aquí pones los nombres que llevan coma o «&» y son un solo artista, como «Tyler, The Creator»." = "콜라보(‘Bruno Mars, Anderson .Paak’, ‘Ye feat. …’)는 각 아티스트로 나뉩니다. 쉼표나 ‘&’가 있지만 한 아티스트인 이름(예: ‘Tyler, The Creator’)을 여기에 넣으세요.";
+"Lavanda" = "라벤더";
 "Letra encontrada. Revísala y pulsa Guardar." = "가사를 찾았습니다. 확인하고 저장을 누르세요.";
 "Letras" = "가사";
 "Leyendo canciones…" = "곡 읽는 중…";
 "Leyendo canciones… %lld de %lld" = "곡 읽는 중… %lld/%lld";
+"Lima" = "라임";
 "Limitar número de canciones" = "곡 수 제한";
 "Lista borrada" = "목록이 삭제됨";
 "Lista inteligente" = "스마트 목록";
@@ -223,8 +231,10 @@
 "Los últimos 15 segundos la música se va apagando en vez de cortarse de golpe." = "마지막 15초 동안 음악이 갑자기 끊기지 않고 서서히 줄어듭니다.";
 "Manualmente" = "직접";
 "Marcar" = "표시";
+"Marrón" = "갈색";
 "Medir ya toda la biblioteca" = "지금 보관함 전체 측정";
 "Menos reproducidas primero" = "적게 재생한 곡 먼저";
+"Menta" = "민트";
 "Mes" = "월";
 "Meses" = "월";
 "Midiendo… %lld de %lld" = "측정 중… %lld/%lld";
@@ -369,6 +379,7 @@
 "Tono" = "음정";
 "Tras %lld canciones" = "%lld곡 후";
 "Tu canción nº 1" = "나의 1위 곡";
+"Turquesa" = "청록";
 "Tus listas" = "내 목록";
 "Título" = "제목";
 "Títulos grandes" = "큰 제목";
@@ -407,5 +418,6 @@
 "Álbum no encontrado" = "앨범을 찾을 수 없음";
 "Álbumes" = "앨범";
 "Álbumes, singles y artistas" = "앨범, 싱글, 아티스트";
+"Índigo" = "남색";
 "Última reproducción" = "마지막 재생";
 "Últimas colas" = "최근 대기열";

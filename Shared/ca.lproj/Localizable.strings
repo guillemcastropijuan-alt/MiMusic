@@ -35,6 +35,7 @@
 "Aleatorio" = "Aleatori";
 "Aleatorio en una cola nueva" = "Aleatori en una cua nova";
 "Alguna regla" = "Alguna regla";
+"Amarillo" = "Groc";
 "Apariencia" = "Aparença";
 "Apariencia de la letra" = "Aparença de la lletra";
 "Apartados dentro de Biblioteca" = "Apartats dins de Biblioteca";
@@ -118,6 +119,7 @@
 "Casilla de Singles en Álbumes" = "Casella de Senzills a Àlbums";
 "Cerrar" = "Tanca";
 "Cerrar esta cola" = "Tanca aquesta cua";
+"Cian" = "Cian";
 "Cierra la app del todo y vuelve a abrirla para ver el nuevo idioma." = "Tanca l'app del tot i torna-la a obrir per veure el nou idioma.";
 "Clásica" = "Clàssica";
 "Cola" = "Cua";
@@ -127,6 +129,7 @@
 "Completar con internet" = "Completa amb internet";
 "Completo" = "Complet";
 "Condición" = "Condició";
+"Coral" = "Corall";
 "Crear" = "Crea";
 "Crear tarjetas para compartir" = "Crea targetes per compartir";
 "Datos de iTunes y letras de LRCLIB: gratis, sin cuenta y sin anuncios. Sin internet la app funciona igual." = "Dades d'iTunes i lletres de LRCLIB: gratis, sense compte i sense anuncis. Sense internet l'app funciona igual.";
@@ -151,6 +154,7 @@
 "Editar álbum" = "Edita l'àlbum";
 "Ej.: Tyler, The Creator" = "P. ex.: Tyler, The Creator";
 "Ejemplos: Género contiene «rap» · Año menos de 2015 · Escuchas menos de 3 · Escuchada hace más de 60 días." = "Exemples: Gènere conté «rap» · Any menys de 2015 · Escoltes menys de 3 · Escoltada fa més de 60 dies.";
+"El nombre de cada apartado (Álbumes, Biblioteca, Buscar, Ajustes) sale grande arriba a la izquierda y se hace pequeño al bajar. Desactivado, sale siempre pequeño y centrado, y cabe más contenido." = "El nom de cada apartat (Àlbums, Biblioteca, Cerca, Ajustos) surt gran a dalt a l'esquerra i es fa petit en baixar. Desactivat, surt sempre petit i centrat, i hi cap més contingut.";
 "El número indica cuántas canciones no lo tienen. Solo se rellena lo que falta: nunca se cambia lo que ya tienes. Si algo sale mal, lo puedes corregir en «Editar etiquetas»." = "El número indica quantes cançons no en tenen. Només s'omple el que falta: mai no es canvia el que ja tens. Si alguna cosa surt malament, la pots corregir a «Edita les etiquetes».";
 "Electrónica" = "Electrònica";
 "Elegir foto" = "Tria una foto";
@@ -181,11 +185,13 @@
 "Formato" = "Format";
 "Fotos de artistas" = "Fotos d'artistes";
 "Frecuencia de las canciones" = "Freqüència de les cançons";
+"Fucsia" = "Fúcsia";
 "Fuente" = "Font";
 "Fundido entre canciones" = "Fosa entre cançons";
 "Fundido, sin cortes, ecualizador e igualar volumen." = "Fos, sense talls, equalitzador i igualar el volum.";
 "Fundido: cuando una canción está acabando, baja de volumen mientras empieza la siguiente. «Sin cortes» enlaza las canciones sin silencio (álbumes en directo, mezclas); solo funciona con el fundido desactivado." = "Fosa: quan una cançó s'acaba, baixa de volum mentre comença la següent. «Sense talls» enllaça les cançons sense silenci (àlbums en directe, mescles); només funciona amb la fosa desactivada.";
 "Gestos" = "Gestos";
+"Grafito" = "Grafit";
 "Graves" = "Greus";
 "Guardada en Fotos" = "Desada a Fotos";
 "Guardar" = "Desa";
@@ -213,10 +219,12 @@
 "Las canciones cuyo álbum se llama así no salen como un álbum más: tienen su propia casilla en Álbumes (si la activas) y su apartado en Biblioteca." = "Les cançons amb un àlbum que es diu així no surten com un àlbum més: tenen la seva casella a Àlbums (si l'actives) i el seu apartat a Biblioteca.";
 "Las canciones cuyo álbum se llama así no salen en Álbumes: tienen su propio apartado (primera casilla de Álbumes y en Listas)." = "Les cançons amb un àlbum que es diu així no surten a Àlbums: tenen el seu propi apartat (primera casella d'Àlbums i a Llistes).";
 "Las colaboraciones («Bruno Mars, Anderson .Paak», «Ye feat. …») se separan en cada artista. Aquí pones los nombres que llevan coma o «&» y son un solo artista, como «Tyler, The Creator»." = "Les col·laboracions («Bruno Mars, Anderson .Paak», «Ye feat. …») se separen en cada artista. Aquí hi poses els noms que porten coma o «&» i són un sol artista, com «Tyler, The Creator».";
+"Lavanda" = "Lavanda";
 "Letra encontrada. Revísala y pulsa Guardar." = "S'ha trobat la lletra. Revisa-la i prem Desa.";
 "Letras" = "Lletres";
 "Leyendo canciones…" = "Llegint cançons…";
 "Leyendo canciones… %lld de %lld" = "Llegint cançons… %lld de %lld";
+"Lima" = "Llima";
 "Limitar número de canciones" = "Limita el nombre de cançons";
 "Lista borrada" = "Llista esborrada";
 "Lista inteligente" = "Llista intel·ligent";
@@ -227,8 +235,10 @@
 "Los últimos 15 segundos la música se va apagando en vez de cortarse de golpe." = "Els darrers 15 segons la música es va apagant en lloc de tallar-se de cop.";
 "Manualmente" = "Manualment";
 "Marcar" = "Marca";
+"Marrón" = "Marró";
 "Medir ya toda la biblioteca" = "Mesura ara tota la biblioteca";
 "Menos reproducidas primero" = "Menys reproduïdes primer";
+"Menta" = "Menta";
 "Mes" = "Mes";
 "Meses" = "Mesos";
 "Midiendo… %lld de %lld" = "Mesurant… %lld de %lld";
@@ -374,6 +384,7 @@
 "Tono" = "To";
 "Tras %lld canciones" = "Després de %lld cançons";
 "Tu canción nº 1" = "La teva cançó núm. 1";
+"Turquesa" = "Turquesa";
 "Tus listas" = "Les teves llistes";
 "Título" = "Títol";
 "Títulos grandes" = "Títols grans";
@@ -412,5 +423,6 @@
 "Álbum no encontrado" = "No s'ha trobat l'àlbum";
 "Álbumes" = "Àlbums";
 "Álbumes, singles y artistas" = "Àlbums, senzills i artistes";
+"Índigo" = "Índigo";
 "Última reproducción" = "Última reproducció";
 "Últimas colas" = "Últimes cues";

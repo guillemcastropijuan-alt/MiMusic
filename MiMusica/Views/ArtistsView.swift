@@ -118,7 +118,7 @@ struct ArtistDetailView: View {
     @ViewBuilder
     private var bodyContent: some View {
         if let artist = library.artists(albumArtists: albumArtists).first(where: { $0.id == artistID }) {
-            List {
+            ColorHeaderScroll(song: artist.coverSong, key: "artist:" + artist.name) {
                 // Cabecera
                 VStack(spacing: 8) {
                     ArtistPhotoView(name: artist.name, fallback: artist.coverSong, size: 170)
@@ -137,40 +137,33 @@ struct ArtistDetailView: View {
                         .foregroundStyle(.secondary)
                     PlayShuffleButtons(songs: artist.songs, name: artist.name)
                         .padding(.top, 10)
-                        .padding(.bottom, 8)
+                        .padding(.bottom, 12)
                 }
                 .padding(.horizontal, 20)
-                .frame(maxWidth: .infinity)
-                .background(alignment: .top) {
-                    HeaderBackdrop(song: artist.coverSong, height: 320)
-                }
-                .reportsScrollTop()
-                .listRowInsets(EdgeInsets())
-                .listRowSeparator(.hidden)
-                .plainRowBackground()
-
+            } content: {
                 if !artist.albums.isEmpty {
-                    Section("Álbumes") {
-                        AlbumGrid(albums: artist.albums, openAlbum: $openAlbumID)
-                            .padding(.vertical, 6)
-                            .listRowSeparator(.hidden)
-                            .plainRowBackground()
-                    }
+                    ScrollSectionHeader(title: loc("Álbumes"))
+                    AlbumGrid(albums: artist.albums, openAlbum: $openAlbumID)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 6)
                 }
 
-                Section("Canciones") {
+                Section {
                     ForEach(Array(artist.songs.enumerated()), id: \.element.id) { index, song in
                         Button { player.play(artist.songs, startAt: index, from: artist.name) } label: {
                             SongRow(song: song)
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 6)
+                                .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         .songMenu(song: song, onAddToPlaylist: { songForPlaylist = song })
-                        .plainRowBackground()
+                        .overlay(alignment: .bottom) { Divider().padding(.leading, 76) }
                     }
+                } header: {
+                    ScrollSectionHeader(title: loc("Canciones"))
                 }
             }
-            .listStyle(.plain)
-            .colorHeaderScreen(song: artist.coverSong, key: "artist:" + artist.name)
             .navigationTitle(artist.name)
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(item: $openAlbumID) { id in

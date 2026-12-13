@@ -34,6 +34,7 @@
 "Aleatorio" = "Zufallswiedergabe";
 "Aleatorio en una cola nueva" = "Zufällig in neuer Warteschlange";
 "Alguna regla" = "Eine Regel";
+"Amarillo" = "Gelb";
 "Apariencia" = "Darstellung";
 "Apariencia de la letra" = "Darstellung des Songtexts";
 "Apartados dentro de Biblioteca" = "Bereiche in der Mediathek";
@@ -117,6 +118,7 @@
 "Casilla de Singles en Álbumes" = "Singles-Kachel in Alben";
 "Cerrar" = "Schließen";
 "Cerrar esta cola" = "Diese Warteschlange schließen";
+"Cian" = "Cyan";
 "Cierra la app del todo y vuelve a abrirla para ver el nuevo idioma." = "Schließe die App ganz und öffne sie erneut, um die neue Sprache zu sehen.";
 "Clásica" = "Klassik";
 "Cola" = "Warteschlange";
@@ -126,6 +128,7 @@
 "Completar con internet" = "Aus dem Internet ergänzen";
 "Completo" = "Vollständig";
 "Condición" = "Bedingung";
+"Coral" = "Koralle";
 "Crear" = "Erstellen";
 "Crear tarjetas para compartir" = "Karten zum Teilen erstellen";
 "Datos de iTunes y letras de LRCLIB: gratis, sin cuenta y sin anuncios. Sin internet la app funciona igual." = "Daten von iTunes und Songtexte von LRCLIB: kostenlos, ohne Konto und ohne Werbung. Ohne Internet funktioniert die App genauso.";
@@ -150,6 +153,7 @@
 "Editar álbum" = "Album bearbeiten";
 "Ej.: Tyler, The Creator" = "z. B. Tyler, The Creator";
 "Ejemplos: Género contiene «rap» · Año menos de 2015 · Escuchas menos de 3 · Escuchada hace más de 60 días." = "Beispiele: Genre enthält „Rap“ · Jahr kleiner als 2015 · Wiedergaben weniger als 3 · Gehört vor mehr als 60 Tagen.";
+"El nombre de cada apartado (Álbumes, Biblioteca, Buscar, Ajustes) sale grande arriba a la izquierda y se hace pequeño al bajar. Desactivado, sale siempre pequeño y centrado, y cabe más contenido." = "Der Name jedes Bereichs (Alben, Mediathek, Suche, Einstellungen) erscheint groß oben links und wird beim Scrollen kleiner. Wenn aus, ist er immer klein und mittig, und es passt mehr Inhalt hin.";
 "El número indica cuántas canciones no lo tienen. Solo se rellena lo que falta: nunca se cambia lo que ya tienes. Si algo sale mal, lo puedes corregir en «Editar etiquetas»." = "Die Zahl zeigt, wie vielen Titeln es fehlt. Nur Fehlendes wird ergänzt: Vorhandenes wird nie geändert. Geht etwas schief, kannst du es unter „Tags bearbeiten“ korrigieren.";
 "Electrónica" = "Elektronisch";
 "Elegir foto" = "Foto wählen";
@@ -178,11 +182,13 @@
 "Formato" = "Format";
 "Fotos de artistas" = "Künstlerfotos";
 "Frecuencia de las canciones" = "Abtastraten der Titel";
+"Fucsia" = "Fuchsia";
 "Fuente" = "Schrift";
 "Fundido entre canciones" = "Überblenden";
 "Fundido, sin cortes, ecualizador e igualar volumen." = "Überblenden, lückenlos, Equalizer und Lautstärke angleichen.";
 "Fundido: cuando una canción está acabando, baja de volumen mientras empieza la siguiente. «Sin cortes» enlaza las canciones sin silencio (álbumes en directo, mezclas); solo funciona con el fundido desactivado." = "Überblenden: Wenn ein Titel endet, wird er leiser, während der nächste beginnt. „Lückenlos“ verbindet Titel ohne Stille (Live-Alben, Mixe); funktioniert nur ohne Überblenden.";
 "Gestos" = "Gesten";
+"Grafito" = "Graphit";
 "Graves" = "Bässe";
 "Guardada en Fotos" = "In Fotos gesichert";
 "Guardar" = "Sichern";
@@ -209,10 +215,12 @@
 "La mayoría de la música está a 44,1 kHz. Las de otra frecuencia (sobre todo 48 kHz, típica de vídeos de YouTube) ahora deberían sonar bien, pero si alguna se salta, son las primeras que conviene volver a descargar." = "Die meiste Musik hat 44,1 kHz. Titel mit anderen Raten (vor allem 48 kHz, typisch für YouTube-Videos) sollten jetzt gut laufen; wird einer übersprungen, lohnt es sich, diese zuerst neu herunterzuladen.";
 "Las canciones cuyo álbum se llama así no salen como un álbum más: tienen su propia casilla en Álbumes (si la activas) y su apartado en Biblioteca." = "Titel, deren Album so heißt, erscheinen nicht als normales Album: Sie haben eine eigene Kachel in Alben (falls aktiviert) und einen eigenen Bereich in der Mediathek.";
 "Las colaboraciones («Bruno Mars, Anderson .Paak», «Ye feat. …») se separan en cada artista. Aquí pones los nombres que llevan coma o «&» y son un solo artista, como «Tyler, The Creator»." = "Kollaborationen („Bruno Mars, Anderson .Paak“, „Ye feat. …“) werden in einzelne Künstler aufgeteilt. Hier trägst du Namen mit Komma oder „&“ ein, die ein einziger Künstler sind, z. B. „Tyler, The Creator“.";
+"Lavanda" = "Lavendel";
 "Letra encontrada. Revísala y pulsa Guardar." = "Songtext gefunden. Prüfe ihn und tippe auf Sichern.";
 "Letras" = "Songtexte";
 "Leyendo canciones…" = "Titel werden gelesen …";
 "Leyendo canciones… %lld de %lld" = "Titel werden gelesen … %lld von %lld";
+"Lima" = "Limette";
 "Limitar número de canciones" = "Anzahl der Titel begrenzen";
 "Lista borrada" = "Playlist gelöscht";
 "Lista inteligente" = "Intelligente Playlist";
@@ -223,8 +231,10 @@
 "Los últimos 15 segundos la música se va apagando en vez de cortarse de golpe." = "In den letzten 15 Sekunden wird die Musik ausgeblendet, statt abrupt zu stoppen.";
 "Manualmente" = "Manuell";
 "Marcar" = "Markieren";
+"Marrón" = "Braun";
 "Medir ya toda la biblioteca" = "Jetzt ganze Mediathek messen";
 "Menos reproducidas primero" = "Am wenigsten gespielt zuerst";
+"Menta" = "Minze";
 "Mes" = "Monat";
 "Meses" = "Monate";
 "Midiendo… %lld de %lld" = "Messe … %lld von %lld";
@@ -369,6 +379,7 @@
 "Tono" = "Tonhöhe";
 "Tras %lld canciones" = "Nach %lld Titeln";
 "Tu canción nº 1" = "Dein Titel Nr. 1";
+"Turquesa" = "Türkis";
 "Tus listas" = "Deine Playlists";
 "Título" = "Titel";
 "Títulos grandes" = "Große Titel";
@@ -407,5 +418,6 @@
 "Álbum no encontrado" = "Album nicht gefunden";
 "Álbumes" = "Alben";
 "Álbumes, singles y artistas" = "Alben, Singles und Künstler";
+"Índigo" = "Indigo";
 "Última reproducción" = "Zuletzt gespielt";
 "Últimas colas" = "Letzte Warteschlangen";

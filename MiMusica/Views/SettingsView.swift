@@ -26,6 +26,8 @@ struct SettingsView: View {
                 } label: {
                     SettingLabel(title: "Idioma", icon: "globe", color: .blue)
                 }
+                // Como una fila normal (sin el color de botón)
+                .pickerStyle(.navigationLink)
                 .onChange(of: language) { _, lang in
                     lang.apply()
                     languageChanged = true

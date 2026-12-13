@@ -34,6 +34,7 @@
 "Aleatorio" = "Aleatório";
 "Aleatorio en una cola nueva" = "Aleatório numa nova fila";
 "Alguna regla" = "Qualquer regra";
+"Amarillo" = "Amarelo";
 "Apariencia" = "Aparência";
 "Apariencia de la letra" = "Aparência da letra";
 "Apartados dentro de Biblioteca" = "Seções dentro da Biblioteca";
@@ -117,6 +118,7 @@
 "Casilla de Singles en Álbumes" = "Quadro de Singles em Álbuns";
 "Cerrar" = "Fechar";
 "Cerrar esta cola" = "Fechar esta fila";
+"Cian" = "Ciano";
 "Cierra la app del todo y vuelve a abrirla para ver el nuevo idioma." = "Feche o app completamente e abra de novo para ver o novo idioma.";
 "Clásica" = "Clássica";
 "Cola" = "Fila";
@@ -126,6 +128,7 @@
 "Completar con internet" = "Completar com a internet";
 "Completo" = "Completo";
 "Condición" = "Condição";
+"Coral" = "Coral";
 "Crear" = "Criar";
 "Crear tarjetas para compartir" = "Criar cartões para compartilhar";
 "Datos de iTunes y letras de LRCLIB: gratis, sin cuenta y sin anuncios. Sin internet la app funciona igual." = "Dados do iTunes e letras do LRCLIB: grátis, sem conta e sem anúncios. Sem internet o app funciona igual.";
@@ -150,6 +153,7 @@
 "Editar álbum" = "Editar álbum";
 "Ej.: Tyler, The Creator" = "Ex.: Tyler, The Creator";
 "Ejemplos: Género contiene «rap» · Año menos de 2015 · Escuchas menos de 3 · Escuchada hace más de 60 días." = "Exemplos: Gênero contém «rap» · Ano menor que 2015 · Reproduções menos de 3 · Ouvida há mais de 60 dias.";
+"El nombre de cada apartado (Álbumes, Biblioteca, Buscar, Ajustes) sale grande arriba a la izquierda y se hace pequeño al bajar. Desactivado, sale siempre pequeño y centrado, y cabe más contenido." = "O nome de cada seção (Álbuns, Biblioteca, Pesquisar, Ajustes) aparece grande em cima à esquerda e diminui ao rolar. Desativado, fica sempre pequeno e centralizado, e cabe mais conteúdo.";
 "El número indica cuántas canciones no lo tienen. Solo se rellena lo que falta: nunca se cambia lo que ya tienes. Si algo sale mal, lo puedes corregir en «Editar etiquetas»." = "O número indica quantas músicas não têm isso. Só se preenche o que falta: nunca se altera o que você já tem. Se algo der errado, pode corrigir em «Editar tags».";
 "Electrónica" = "Eletrônica";
 "Elegir foto" = "Escolher foto";
@@ -178,11 +182,13 @@
 "Formato" = "Formato";
 "Fotos de artistas" = "Fotos de artistas";
 "Frecuencia de las canciones" = "Frequência das músicas";
+"Fucsia" = "Fúcsia";
 "Fuente" = "Fonte";
 "Fundido entre canciones" = "Transição entre músicas";
 "Fundido, sin cortes, ecualizador e igualar volumen." = "Transição, sem cortes, equalizador e igualar volume.";
 "Fundido: cuando una canción está acabando, baja de volumen mientras empieza la siguiente. «Sin cortes» enlaza las canciones sin silencio (álbumes en directo, mezclas); solo funciona con el fundido desactivado." = "Transição: quando uma música está acabando, o volume baixa enquanto a próxima começa. «Sem cortes» une as músicas sem silêncio (álbuns ao vivo, mixes); só funciona com a transição desativada.";
 "Gestos" = "Gestos";
+"Grafito" = "Grafite";
 "Graves" = "Graves";
 "Guardada en Fotos" = "Salva em Fotos";
 "Guardar" = "Salvar";
@@ -209,10 +215,12 @@
 "La mayoría de la música está a 44,1 kHz. Las de otra frecuencia (sobre todo 48 kHz, típica de vídeos de YouTube) ahora deberían sonar bien, pero si alguna se salta, son las primeras que conviene volver a descargar." = "A maioria das músicas está em 44,1 kHz. As de outra frequência (sobretudo 48 kHz, típica de vídeos do YouTube) agora devem tocar bem, mas se alguma for pulada, são as primeiras que vale baixar de novo.";
 "Las canciones cuyo álbum se llama así no salen como un álbum más: tienen su propia casilla en Álbumes (si la activas) y su apartado en Biblioteca." = "As músicas cujo álbum tem este nome não aparecem como mais um álbum: têm seu próprio quadro em Álbuns (se ativar) e sua seção na Biblioteca.";
 "Las colaboraciones («Bruno Mars, Anderson .Paak», «Ye feat. …») se separan en cada artista. Aquí pones los nombres que llevan coma o «&» y son un solo artista, como «Tyler, The Creator»." = "As colaborações («Bruno Mars, Anderson .Paak», «Ye feat. …») são separadas em cada artista. Aqui você põe os nomes que levam vírgula ou «&» e são um só artista, como «Tyler, The Creator».";
+"Lavanda" = "Lavanda";
 "Letra encontrada. Revísala y pulsa Guardar." = "Letra encontrada. Revise e toque em Salvar.";
 "Letras" = "Letras";
 "Leyendo canciones…" = "Lendo músicas…";
 "Leyendo canciones… %lld de %lld" = "Lendo músicas… %lld de %lld";
+"Lima" = "Lima";
 "Limitar número de canciones" = "Limitar número de músicas";
 "Lista borrada" = "Lista apagada";
 "Lista inteligente" = "Lista inteligente";
@@ -223,8 +231,10 @@
 "Los últimos 15 segundos la música se va apagando en vez de cortarse de golpe." = "Nos últimos 15 segundos a música vai diminuindo em vez de cortar de repente.";
 "Manualmente" = "Manualmente";
 "Marcar" = "Marcar";
+"Marrón" = "Marrom";
 "Medir ya toda la biblioteca" = "Medir já toda a biblioteca";
 "Menos reproducidas primero" = "Menos tocadas primeiro";
+"Menta" = "Menta";
 "Mes" = "Mês";
 "Meses" = "Meses";
 "Midiendo… %lld de %lld" = "Medindo… %lld de %lld";
@@ -369,6 +379,7 @@
 "Tono" = "Tom";
 "Tras %lld canciones" = "Após %lld músicas";
 "Tu canción nº 1" = "Sua música nº 1";
+"Turquesa" = "Turquesa";
 "Tus listas" = "Suas listas";
 "Título" = "Título";
 "Títulos grandes" = "Títulos grandes";
@@ -407,5 +418,6 @@
 "Álbum no encontrado" = "Álbum não encontrado";
 "Álbumes" = "Álbuns";
 "Álbumes, singles y artistas" = "Álbuns, singles e artistas";
+"Índigo" = "Índigo";
 "Última reproducción" = "Última reprodução";
 "Últimas colas" = "Últimas filas";

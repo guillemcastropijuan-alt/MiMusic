@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Color principal de la app
 enum AccentChoice: String, CaseIterable, Identifiable, Codable {
-    case rojo, rosa, morado, azul, verde, naranja
+    case rojo, coral, naranja, amarillo, lima, verde, menta, turquesa, cian, azul, indigo, morado, lavanda, rosa, fucsia, marron, grafito
 
     var id: String { rawValue }
 
@@ -15,6 +15,17 @@ enum AccentChoice: String, CaseIterable, Identifiable, Codable {
         case .azul: return Color(red: 0.0, green: 0.48, blue: 1.0)
         case .verde: return Color(red: 0.2, green: 0.78, blue: 0.4)
         case .naranja: return Color(red: 1.0, green: 0.55, blue: 0.1)
+        case .coral: return Color(red: 1.0, green: 0.45, blue: 0.4)
+        case .amarillo: return Color(red: 1.0, green: 0.78, blue: 0.0)
+        case .lima: return Color(red: 0.6, green: 0.85, blue: 0.1)
+        case .menta: return Color(red: 0.2, green: 0.85, blue: 0.65)
+        case .turquesa: return Color(red: 0.1, green: 0.75, blue: 0.75)
+        case .cian: return Color(red: 0.2, green: 0.75, blue: 1.0)
+        case .indigo: return Color(red: 0.35, green: 0.35, blue: 0.95)
+        case .lavanda: return Color(red: 0.72, green: 0.6, blue: 1.0)
+        case .fucsia: return Color(red: 0.95, green: 0.2, blue: 0.85)
+        case .marron: return Color(red: 0.72, green: 0.5, blue: 0.32)
+        case .grafito: return Color(red: 0.6, green: 0.62, blue: 0.66)
         }
     }
 
@@ -26,6 +37,17 @@ enum AccentChoice: String, CaseIterable, Identifiable, Codable {
         case .azul: return loc("Azul")
         case .verde: return loc("Verde")
         case .naranja: return loc("Naranja")
+        case .coral: return loc("Coral")
+        case .amarillo: return loc("Amarillo")
+        case .lima: return loc("Lima")
+        case .menta: return loc("Menta")
+        case .turquesa: return loc("Turquesa")
+        case .cian: return loc("Cian")
+        case .indigo: return loc("Índigo")
+        case .lavanda: return loc("Lavanda")
+        case .fucsia: return loc("Fucsia")
+        case .marron: return loc("Marrón")
+        case .grafito: return loc("Grafito")
         }
     }
 

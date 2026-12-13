@@ -221,23 +221,28 @@ struct ArtworkBackdrop: View {
     var flatTop = false
 
     var body: some View {
-        ZStack {
-            ArtworkColors.shared.color(for: song)
-            if let song, let image = ArtworkCache.shared.image(for: song) {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFill()
-                    .blur(radius: 50)
-                    .opacity(0.8)
+        // El color manda en el tamaño; la imagen difuminada va encima sin agrandarlo
+        ArtworkColors.shared.color(for: song)
+            .overlay {
+                if let song, let image = ArtworkCache.shared.image(for: song) {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                        .blur(radius: 50)
+                        .opacity(0.8)
+                }
             }
-            if flatTop {
-                LinearGradient(colors: [ArtworkColors.shared.color(for: song), .clear],
-                               startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.35))
+            .overlay {
+                if flatTop {
+                    LinearGradient(colors: [ArtworkColors.shared.color(for: song), .clear],
+                                   startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.3))
+                }
             }
-            LinearGradient(colors: [.clear, Color(uiColor: .systemBackground)],
-                           startPoint: .center, endPoint: .bottom)
-        }
-        .clipped()
+            .overlay {
+                LinearGradient(colors: [.clear, Color(uiColor: .systemBackground)],
+                               startPoint: UnitPoint(x: 0.5, y: 0.55), endPoint: .bottom)
+            }
+            .clipped()
     }
 }
 
@@ -516,10 +521,10 @@ struct SongInfoSheet: View {
 
 // MARK: - Pantallas con cabecera de color (álbum, artista)
 
-/// Fondo de la cabecera: opaco y con el borde de arriba liso, igual que la franja de arriba
+/// Fondo de la cabecera: se adapta a lo alta que sea (nunca corta el texto)
+/// y su borde de arriba es liso, del mismo color que lo que hay encima
 struct HeaderBackdrop: View {
     let song: Song?
-    var height: CGFloat = 340
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -527,38 +532,55 @@ struct HeaderBackdrop: View {
             ArtworkBackdrop(song: song, flatTop: true)
                 .opacity(0.7)
         }
-        .frame(height: height)
     }
 }
 
-extension View {
-    /// La zona de la cámara, la barra de arriba y el hueco que sale al tirar hacia abajo
-    /// llevan el color de la carátula (nunca negro). Las filas deben tener su propio fondo.
-    func colorHeaderScreen(song: Song?, key: String) -> some View {
-        let top = ArtworkColors.shared.color(for: song).blended(0.7)
-        return self
-            .scrollContentBackground(.hidden)
-            .background {
-                GeometryReader { g in
-                    let minY = g.frame(in: .global).minY
-                    let band = minY + g.safeAreaInsets.top + 24
-                    VStack(spacing: 0) {
-                        top.frame(height: band + g.size.height * 0.55)
-                        LinearGradient(colors: [top, Color(uiColor: .systemBackground)],
-                                       startPoint: .top, endPoint: .bottom)
-                            .frame(height: 160)
-                        Color(uiColor: .systemBackground)
-                    }
-                    .frame(height: g.size.height + minY + 60, alignment: .top)
-                    .offset(y: -minY)
-                }
-            }
-            .topAreaColor(top, key: key)
-            .toolbarBackground(.hidden, for: .navigationBar)
-    }
+/// Pantalla con cabecera de color: arriba (cámara, barra y el hueco que sale al tirar
+/// hacia abajo) es del color de la carátula; abajo del todo, el fondo normal de las canciones
+struct ColorHeaderScroll<Header: View, Content: View>: View {
+    let song: Song?
+    let key: String
+    @ViewBuilder var header: Header
+    @ViewBuilder var content: Content
 
-    /// Fondo normal para las filas de esas pantallas
-    func plainRowBackground() -> some View {
-        listRowBackground(Color(uiColor: .systemBackground))
+    var body: some View {
+        let top = ArtworkColors.shared.color(for: song).blended(0.7)
+        ScrollView {
+            VStack(spacing: 0) {
+                header
+                    .frame(maxWidth: .infinity)
+                    .background { HeaderBackdrop(song: song) }
+                    // Por encima de la cabecera, el mismo color (se ve al tirar hacia abajo)
+                    .background(alignment: .top) {
+                        top.frame(height: 1500).offset(y: -1500)
+                    }
+                    .reportsScrollTop()
+                LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
+                    content
+                }
+                .background(Color(uiColor: .systemBackground))
+            }
+        }
+        .background(Color(uiColor: .systemBackground))
+        .topAreaColor(top, key: key)
+    }
+}
+
+/// Título de apartado dentro de esas pantallas (fijo arriba al bajar)
+struct ScrollSectionHeader: View {
+    let title: String
+    var icon: String? = nil
+
+    var body: some View {
+        HStack(spacing: 6) {
+            if let icon { Image(systemName: icon) }
+            Text(verbatim: title)
+        }
+        .font(.headline)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 16)
+        .padding(.top, 14)
+        .padding(.bottom, 6)
+        .background(Color(uiColor: .systemBackground))
     }
 }

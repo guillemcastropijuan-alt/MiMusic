@@ -67,7 +67,12 @@ struct CustomizeView: View {
                 }
                 .pickerStyle(.segmented)
                 Toggle("Mostrar los nombres", isOn: design.binding(\.showTabLabels))
+            }
+
+            Section {
                 Toggle("Títulos grandes", isOn: design.binding(\.largeTitles))
+            } footer: {
+                Text("El nombre de cada apartado (Álbumes, Biblioteca, Buscar, Ajustes) sale grande arriba a la izquierda y se hace pequeño al bajar. Desactivado, sale siempre pequeño y centrado, y cabe más contenido.")
             }
 
             Section {
@@ -120,12 +125,13 @@ struct CustomizeView: View {
             Section("Aspecto") {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Color")
-                    HStack(spacing: 0) {
+                    // 17 colores en cuadrícula
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 6), spacing: 12) {
                         ForEach(AccentChoice.allCases) { choice in
                             Button { design.setAccent(choice) } label: {
                                 Circle()
                                     .fill(choice.color)
-                                    .frame(width: 32, height: 32)
+                                    .frame(width: 34, height: 34)
                                     .overlay {
                                         if design.accent == choice {
                                             Image(systemName: "checkmark")
@@ -139,6 +145,9 @@ struct CustomizeView: View {
                             .accessibilityLabel(choice.name)
                         }
                     }
+                    Text(verbatim: design.accent.name)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
                 .padding(.vertical, 4)
                 Picker("Columnas de álbumes", selection: design.binding(\.albumColumns)) {
