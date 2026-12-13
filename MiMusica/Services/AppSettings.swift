@@ -35,6 +35,26 @@ enum AccentChoice: String, CaseIterable, Identifiable, Codable {
     }
 }
 
+/// Qué pasa al tocar la carátula en Sonando
+enum ArtworkTapAction: String, Codable, CaseIterable, Identifiable {
+    case nothing, lyrics, artwork, playPause
+    var id: String { rawValue }
+    var name: String {
+        switch self {
+        case .nothing: return loc("No hacer nada")
+        case .lyrics: return loc("Mostrar la letra")
+        case .artwork: return loc("Ver la carátula en grande")
+        case .playPause: return loc("Pausar / reanudar")
+        }
+    }
+}
+
+/// Posición de la letra
+enum LyricsAlign: String, Codable, CaseIterable, Identifiable {
+    case leading, center, trailing
+    var id: String { rawValue }
+}
+
 /// Preferencias de diseño y gestos (Ajustes › Personalización)
 struct DesignPrefs: Codable, Equatable {
     /// Todas las pestañas en el orden elegido
@@ -51,6 +71,11 @@ struct DesignPrefs: Codable, Equatable {
     var tapArtworkForLyrics = true
     var albumColumns = 3
     var largeTitles = true
+    var artworkTap: ArtworkTapAction = .lyrics
+    /// Letra: 0 pequeña, 1 normal, 2 grande
+    var lyricsSize = 1
+    var lyricsAlign: LyricsAlign = .leading
+    var lyricsSerif = false
 
     init() {}
 
@@ -70,6 +95,11 @@ struct DesignPrefs: Codable, Equatable {
         tapArtworkForLyrics = (try? c.decode(Bool.self, forKey: .tapArtworkForLyrics)) ?? d.tapArtworkForLyrics
         albumColumns = (try? c.decode(Int.self, forKey: .albumColumns)) ?? d.albumColumns
         largeTitles = (try? c.decode(Bool.self, forKey: .largeTitles)) ?? d.largeTitles
+        artworkTap = (try? c.decode(ArtworkTapAction.self, forKey: .artworkTap))
+            ?? (tapArtworkForLyrics ? .lyrics : .nothing)
+        lyricsSize = (try? c.decode(Int.self, forKey: .lyricsSize)) ?? d.lyricsSize
+        lyricsAlign = (try? c.decode(LyricsAlign.self, forKey: .lyricsAlign)) ?? d.lyricsAlign
+        lyricsSerif = (try? c.decode(Bool.self, forKey: .lyricsSerif)) ?? d.lyricsSerif
         // Si aparece una pestaña nueva en una versión futura, se añade al final
         for tab in AppTab.allCases where !tabOrder.contains(tab) { tabOrder.append(tab) }
     }

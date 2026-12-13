@@ -76,7 +76,7 @@ final class OnlineFiller {
     // MARK: - Qué falta
 
     static func needsLyrics(_ s: Song) -> Bool {
-        s.hasLyrics != true && !LyricsStore.hasCustom(for: s.id)
+        !LyricsStore.hasCustom(for: s.id) && (s.hasLyrics != true || LyricsStore.isDeleted(s.id))
     }
 
     func missing(in songs: [Song]) -> Missing {

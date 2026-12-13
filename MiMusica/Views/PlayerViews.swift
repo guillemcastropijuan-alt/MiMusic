@@ -70,10 +70,21 @@ struct NowPlayingView: View {
     @State private var showAddToPlaylist = false
     @State private var showSleepTimer = false
     @AppStorage("showLyrics") private var showLyrics = false
+    @State private var showBigArtwork = false
+    @State private var showSpeed = false
 
     var body: some View {
         if let song = player.current {
             playerBody(song)
+                .fullScreenCover(isPresented: $showBigArtwork) {
+                    ZStack {
+                        Color.black.ignoresSafeArea()
+                        ArtworkView(song: song, size: nil, cornerRadius: 0)
+                            .aspectRatio(1, contentMode: .fit)
+                    }
+                    .onTapGesture { showBigArtwork = false }
+                }
+                .sheet(isPresented: $showSpeed) { SpeedPitchSheet() }
         } else {
             ContentUnavailableView {
                 Label("No suena nada", systemImage: "music.note")
@@ -83,6 +94,16 @@ struct NowPlayingView: View {
                 Button("Ir a Álbumes") { router.tab = .albums }
                     .buttonStyle(.borderedProminent)
             }
+        }
+    }
+
+    /// Lo que elijas en Personalización › Al tocar la carátula
+    private func artworkTapped() {
+        switch design.prefs.artworkTap {
+        case .nothing: break
+        case .lyrics: toggleLyrics()
+        case .artwork: showBigArtwork = true
+        case .playPause: player.togglePlayPause()
         }
     }
 
@@ -122,7 +143,7 @@ struct NowPlayingView: View {
                             .scaleEffect(player.isPlaying ? 1 : 0.86)
                             .animation(.spring(duration: 0.5, bounce: 0.3), value: player.isPlaying)
                             .frame(width: geo.size.width, height: geo.size.height)
-                            .onTapGesture { if design.prefs.tapArtworkForLyrics { toggleLyrics() } }
+                            .onTapGesture { artworkTapped() }
                     }
                     .padding(.vertical, 22)
                     .transition(.opacity)
@@ -201,7 +222,10 @@ struct NowPlayingView: View {
                 Spacer()
                 Menu {
                     Button { showAddToPlaylist = true } label: {
-                        Label("Añadir a una lista", systemImage: "text.badge.plus")
+                        Label("Añadir o quitar de playlist", systemImage: "text.badge.plus")
+                    }
+                    Button { showSpeed = true } label: {
+                        Label("Velocidad y tono", systemImage: "gauge.with.dots.needle.67percent")
                     }
                     Button { router.editTags([song]) } label: {
                         Label("Editar etiquetas", systemImage: "pencil")
@@ -332,5 +356,64 @@ struct PressableStyle: ButtonStyle {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.88 : 1)
             .animation(.spring(duration: 0.2), value: configuration.isPressed)
+    }
+}
+
+/// Velocidad y tono de la reproducción
+struct SpeedPitchSheet: View {
+    @Environment(PlayerManager.self) private var player
+    @Environment(Router.self) private var router
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    HStack {
+                        Text("Velocidad")
+                        Spacer()
+                        Text(String(format: "%.2f×", player.playbackRate)).monospacedDigit().foregroundStyle(.secondary)
+                    }
+                    Slider(value: Binding(get: { Double(player.playbackRate) },
+                                          set: { player.setSpeed(rate: Float(($0 * 20).rounded() / 20)) }),
+                           in: 0.5...2, onEditingChanged: { router.isDraggingControl = $0 })
+                    HStack {
+                        ForEach([0.75, 1.0, 1.25, 1.5], id: \.self) { v in
+                            Button(String(format: "%g×", v)) { player.setSpeed(rate: Float(v)) }
+                                .buttonStyle(.bordered)
+                                .frame(maxWidth: .infinity)
+                        }
+                    }
+                }
+                Section {
+                    HStack {
+                        Text("Tono")
+                        Spacer()
+                        Text(verbatim: player.pitchSemitones == 0 ? loc("Original")
+                             : String(format: "%+.0f", player.pitchSemitones) + " " + loc("semitonos"))
+                            .monospacedDigit().foregroundStyle(.secondary)
+                    }
+                    Stepper(value: Binding(get: { Double(player.pitchSemitones) },
+                                           set: { player.setSpeed(pitch: Float($0)) }),
+                            in: -12...12, step: 1) {
+                        Text("Subir o bajar el tono")
+                    }
+                } footer: {
+                    Text("Cambiar la velocidad no cambia el tono, y al revés. Útil para practicar o sacar una canción de oído.")
+                }
+                Section {
+                    Button("Volver a lo normal") { player.setSpeed(rate: 1, pitch: 0) }
+                        .disabled(player.playbackRate == 1 && player.pitchSemitones == 0)
+                }
+            }
+            .navigationTitle("Velocidad y tono")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Hecho") { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
     }
 }

@@ -26,7 +26,7 @@ struct AlbumsView: View {
         }
         .navigationTitle("Álbumes")
         .navigationBarTitleDisplayMode(design.prefs.largeTitles ? .large : .inline)
-        .searchable(text: $searchText, prompt: "Buscar álbum")
+        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Buscar álbum")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button { showImporter = true } label: { Image(systemName: "plus") }

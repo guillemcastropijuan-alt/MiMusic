@@ -125,7 +125,11 @@ struct PlaylistDetailView: View {
 
 /// Selector múltiple de canciones para una playlist
 struct SongPickerSheet: View {
-    let playlistID: UUID
+    var playlistID: UUID? = nil
+    var title = "Añadir canciones"
+    var actionTitle = "Añadir"
+    /// Si no es para una playlist: qué hacer con las elegidas
+    var onPick: (([String]) -> Void)? = nil
     @Environment(LibraryStore.self) private var library
     @Environment(\.dismiss) private var dismiss
     @State private var selected: Set<String> = []
@@ -148,16 +152,17 @@ struct SongPickerSheet: View {
             }
             .listStyle(.plain)
             .searchable(text: $searchText, prompt: "Buscar")
-            .navigationTitle("Añadir canciones")
+            .navigationTitle(loc(title))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancelar") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(selected.isEmpty ? "Añadir" : "Añadir (\(selected.count))") {
+                    Button(selected.isEmpty ? loc(actionTitle) : "\(loc(actionTitle)) (\(selected.count))") {
                         let ordered = library.songs.filter { selected.contains($0.id) }.map(\.id)
-                        library.add(ordered, to: playlistID)
+                        if let playlistID { library.add(ordered, to: playlistID) }
+                        onPick?(ordered)
                         dismiss()
                     }
                     .disabled(selected.isEmpty)

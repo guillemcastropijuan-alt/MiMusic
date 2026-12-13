@@ -7,7 +7,8 @@ import UIKit
 /// y gestos que estaban en marcha debajo del dedo, así que no se abre nada.
 struct TabSwipeRecognizer: UIViewRepresentable {
     /// Si se puede empezar desde ese punto (coordenadas de la ventana)
-    var canBegin: (CGPoint) -> Bool
+    /// Punto de inicio y hacia dónde va (negativo = izquierda)
+    var canBegin: (CGPoint, CGFloat) -> Bool
     /// Desplazamiento horizontal mientras arrastras
     var onChanged: (CGFloat) -> Void
     /// Al soltar: desplazamiento y desplazamiento previsto (con la inercia)
@@ -83,7 +84,7 @@ struct TabSwipeRecognizer: UIViewRepresentable {
             guard startPoint.x >= 30 else { return false }
             // Si debajo hay algo que se desplaza a los lados (un carrusel), manda eso
             if Self.isOverHorizontalScroller(window.hitTest(startPoint, with: nil)) { return false }
-            guard parent.canBegin(startPoint) else { return false }
+            guard parent.canBegin(startPoint, abs(t.x) >= 1 ? t.x : v.x) else { return false }
             start = startPoint
             return true
         }

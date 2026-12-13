@@ -8,10 +8,19 @@ struct ListsView: View {
     @State private var showNew = false
     @State private var newName = ""
     @State private var newSmartList: SmartList?
+    @State private var searchText = ""
+    @State private var songForPlaylist: Song?
+    @Environment(PlayerManager.self) private var player
 
     var body: some View {
         List {
+          if !searchText.isEmpty {
+            searchResults
+          } else {
             Section {
+                NavigationLink { AlbumsView().swipeBackEnabled() } label: {
+                    ListRow(title: "Álbumes", icon: "square.stack.fill", color: .orange)
+                }
                 NavigationLink { ArtistsView() } label: {
                     ListRow(title: "Artistas", icon: "music.mic", color: .pink)
                 }
@@ -129,8 +138,14 @@ struct ListsView: View {
             } header: {
                 Text("Tus listas")
             }
+          }
         }
         .listStyle(.insetGrouped)
+        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: "Buscar en Biblioteca")
+        .sheet(item: $songForPlaylist) { song in
+            AddToPlaylistSheet(songIDs: [song.id])
+        }
         .navigationTitle("Biblioteca")
         .navigationBarTitleDisplayMode(design.prefs.largeTitles ? .large : .inline)
         .sheet(item: $newSmartList) { list in
@@ -140,6 +155,48 @@ struct ListsView: View {
             TextField("Nombre", text: $newName)
             Button("Crear") { library.createPlaylist(named: newName); newName = "" }
             Button("Cancelar", role: .cancel) { newName = "" }
+        }
+    }
+}
+
+extension ListsView {
+    /// Lo que encuentra el buscador de Biblioteca: listas y canciones
+    @ViewBuilder
+    var searchResults: some View {
+        let q = searchText
+        let lists = library.playlists.filter { $0.name.localizedStandardContains(q) }
+        let smart = library.smartLists.filter { $0.name.localizedStandardContains(q) }
+        let songs = Array(library.search(q).prefix(50))
+        if !lists.isEmpty || !smart.isEmpty {
+            Section("Listas") {
+                ForEach(smart) { list in
+                    NavigationLink { SmartListDetailView(listID: list.id) } label: {
+                        Label(list.name, systemImage: "wand.and.stars")
+                    }
+                }
+                ForEach(lists) { playlist in
+                    NavigationLink { PlaylistDetailView(playlistID: playlist.id) } label: {
+                        HStack(spacing: 12) {
+                            PlaylistCoverView(playlist: playlist, size: 36)
+                            Text(playlist.name)
+                        }
+                    }
+                }
+            }
+        }
+        if !songs.isEmpty {
+            Section("Canciones") {
+                ForEach(Array(songs.enumerated()), id: \.element.id) { index, song in
+                    Button { player.play(songs, startAt: index, from: loc("Búsqueda: %@", q)) } label: {
+                        SongRow(song: song)
+                    }
+                    .buttonStyle(.plain)
+                    .songMenu(song: song, onAddToPlaylist: { songForPlaylist = song })
+                }
+            }
+        }
+        if lists.isEmpty && smart.isEmpty && songs.isEmpty {
+            Text("Sin resultados").foregroundStyle(.secondary)
         }
     }
 }
@@ -165,6 +222,15 @@ struct SongListView: View {
     var emptyText: String = "No hay canciones."
     @Environment(PlayerManager.self) private var player
     @State private var songForPlaylist: Song?
+    @State private var searchText = ""
+
+    private var shown: [Song] {
+        guard !searchText.isEmpty else { return songs }
+        return songs.filter {
+            $0.title.localizedStandardContains(searchText) || $0.artist.localizedStandardContains(searchText)
+                || $0.album.localizedStandardContains(searchText)
+        }
+    }
 
     var body: some View {
         bodyContent.swipeBackEnabled()
@@ -178,8 +244,8 @@ struct SongListView: View {
                     .listRowSeparator(.hidden)
                     .reportsScrollTop()
             }
-            ForEach(Array(songs.enumerated()), id: \.element.id) { index, song in
-                Button { player.play(songs, startAt: index, from: title) } label: {
+            ForEach(Array(shown.enumerated()), id: \.element.id) { index, song in
+                Button { player.play(shown, startAt: index, from: loc(title)) } label: {
                     SongRow(song: song)
                 }
                 .buttonStyle(.plain)
@@ -187,6 +253,7 @@ struct SongListView: View {
             }
         }
         .listStyle(.plain)
+        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Buscar canción")
         .navigationTitle(loc(title))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $songForPlaylist) { song in

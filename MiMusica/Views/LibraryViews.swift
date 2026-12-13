@@ -36,7 +36,7 @@ struct GroupListView: View {
         .listStyle(.plain)
         .navigationTitle(kind.title)
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $searchText, prompt: kind == .genre ? "Buscar género" : "Buscar año")
+        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: kind == .genre ? "Buscar género" : "Buscar año")
         .overlay {
             if library.songs.isEmpty {
                 ContentUnavailableView("Aún no hay música", systemImage: "music.note")

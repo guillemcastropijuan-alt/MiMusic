@@ -86,6 +86,7 @@ final class PlayerManager {
         self.stats = stats
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
         audio.applyEQ(eqSettings)
+        audio.setSpeed(playbackRate, pitch: pitchSemitones)
         audio.onFinished = { [weak self] in self?.trackDidFinish() }
         audio.onGaplessAdvance = { [weak self] token in self?.gaplessAdvanced(to: token) }
         audio.onEngineReset = { [weak self] in self?.engineWasReset() }
@@ -632,6 +633,20 @@ final class PlayerManager {
         if value { prepareLoudness() }
     }
 
+    // MARK: - Velocidad y tono
+
+    private(set) var playbackRate: Float = UserDefaults.standard.object(forKey: "playbackRate") as? Float ?? 1
+    private(set) var pitchSemitones: Float = UserDefaults.standard.object(forKey: "pitchSemitones") as? Float ?? 0
+
+    func setSpeed(rate: Float? = nil, pitch: Float? = nil) {
+        if let rate { playbackRate = min(max(rate, 0.5), 2) }
+        if let pitch { pitchSemitones = min(max(pitch, -12), 12) }
+        audio.setSpeed(playbackRate, pitch: pitchSemitones)
+        UserDefaults.standard.set(playbackRate, forKey: "playbackRate")
+        UserDefaults.standard.set(pitchSemitones, forKey: "pitchSemitones")
+        updateNowPlaying()
+    }
+
     func setEQ(_ settings: EQSettings) {
         eqSettings = settings
         audio.applyEQ(settings)
@@ -822,7 +837,7 @@ final class PlayerManager {
             MPMediaItemPropertyAlbumTitle: song.album,
             MPMediaItemPropertyPlaybackDuration: duration,
             MPNowPlayingInfoPropertyElapsedPlaybackTime: currentTime,
-            MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? 1.0 : 0.0
+            MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? Double(playbackRate) : 0.0
         ]
         if let image = ArtworkCache.shared.image(for: song) {
             info[MPMediaItemPropertyArtwork] = Self.makeArtwork(image)

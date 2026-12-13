@@ -262,10 +262,13 @@ struct SongMenuItems: View {
             Label("Añadir a la cola", systemImage: "text.line.last.and.arrowtriangle.forward")
         }
         Button(action: onAddToPlaylist) {
-            Label("Añadir a playlist", systemImage: "text.badge.plus")
+            Label("Añadir o quitar de playlist", systemImage: "text.badge.plus")
         }
         Button { router.editTags([song]) } label: {
             Label("Editar etiquetas", systemImage: "pencil")
+        }
+        Button { library.setExcluded([song.id], true) } label: {
+            Label("Ocultar de la biblioteca", systemImage: "eye.slash")
         }
         if let onDelete {
             Button(role: .destructive, action: onDelete) {
@@ -285,7 +288,7 @@ struct RoutePicker: UIViewRepresentable {
     func updateUIView(_ uiView: AVRoutePickerView, context: Context) {}
 }
 
-/// Hoja para añadir canciones a una playlist existente o nueva
+/// Añadir o quitar de playlists: cada lista dice si la canción ya está (✓) y se cambia con un toque
 struct AddToPlaylistSheet: View {
     let songIDs: [String]
     @Environment(LibraryStore.self) private var library
@@ -293,30 +296,61 @@ struct AddToPlaylistSheet: View {
     @State private var showNew = false
     @State private var newName = ""
 
+    /// Cuántas de las canciones están ya en la lista
+    private func contained(in playlist: Playlist) -> Int {
+        songIDs.filter { playlist.songIDs.contains($0) }.count
+    }
+
+    private var inLists: [Playlist] {
+        library.playlists.filter { contained(in: $0) == songIDs.count && !songIDs.isEmpty }
+    }
+
     var body: some View {
         NavigationStack {
             List {
-                Button { showNew = true } label: {
-                    Label("Nueva playlist", systemImage: "plus")
-                }
-                ForEach(library.playlists) { playlist in
-                    Button {
-                        library.add(songIDs, to: playlist.id)
-                        dismiss()
-                    } label: {
-                        HStack {
-                            Text(playlist.name).foregroundStyle(.primary)
-                            Spacer()
-                            Text("\(playlist.songIDs.count)").foregroundStyle(.secondary)
-                        }
+                Section {
+                    Button { showNew = true } label: {
+                        Label("Nueva playlist", systemImage: "plus")
+                    }
+                } footer: {
+                    if inLists.isEmpty {
+                        Text("No está en ninguna playlist.")
+                    } else {
+                        Text(verbatim: loc("Está en: %@", inLists.map(\.name).joined(separator: ", ")))
                     }
                 }
+                Section {
+                    ForEach(library.playlists) { playlist in
+                        let n = contained(in: playlist)
+                        let all = n == songIDs.count && n > 0
+                        Button {
+                            if all {
+                                library.remove(songIDs, from: playlist.id)
+                            } else {
+                                library.add(songIDs, to: playlist.id)
+                            }
+                        } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: all ? "checkmark.circle.fill" : (n > 0 ? "minus.circle" : "circle"))
+                                    .font(.title3)
+                                    .foregroundStyle(all ? AnyShapeStyle(.tint) : AnyShapeStyle(.tertiary))
+                                Text(playlist.name).foregroundStyle(.primary)
+                                Spacer()
+                                Text(all ? "Quitar" : "Añadir")
+                                    .font(.subheadline)
+                                    .foregroundStyle(all ? .red : .accentColor)
+                            }
+                        }
+                    }
+                } footer: {
+                    Text("Toca una lista para añadir o quitar. ✓ = ya está ahí.")
+                }
             }
-            .navigationTitle("Añadir a playlist")
+            .navigationTitle("Playlists")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancelar") { dismiss() }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Hecho") { dismiss() }
                 }
             }
             .alert("Nueva playlist", isPresented: $showNew) {
@@ -325,7 +359,6 @@ struct AddToPlaylistSheet: View {
                     let playlist = library.createPlaylist(named: newName)
                     library.add(songIDs, to: playlist.id)
                     newName = ""
-                    dismiss()
                 }
                 Button("Cancelar", role: .cancel) { newName = "" }
             }

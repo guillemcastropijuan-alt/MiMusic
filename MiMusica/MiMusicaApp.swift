@@ -136,8 +136,12 @@ struct RootView: View {
                 // A los lados: gesto de UIKit que cancela el toque de debajo (no abre nada sin querer)
                 .background(
                     TabSwipeRecognizer(
-                        canBegin: { start in
-                            settings.prefs.swipeChangesTab && !router.isDraggingControl
+                        canBegin: { start, direction in
+                            // Sin apartado hacia ese lado (p. ej. a la derecha desde Cola) no hace nada,
+                            // y así el gesto queda libre para la fila (deslizar para quitar de la cola)
+                            let i = tabs.firstIndex(of: router.tab) ?? 0
+                            let hasNeighbor = direction < 0 ? i + 1 < tabs.count : i > 0
+                            return hasNeighbor && settings.prefs.swipeChangesTab && !router.isDraggingControl
                                 && !router.isInNoSwipeZone(start)
                         },
                         onChanged: { dx in swipeChanged(dx, tabs: tabs) },
@@ -225,10 +229,9 @@ struct RootView: View {
     /// Mientras arrastras a los lados (gesto de UIKit), el apartado sigue al dedo
     private func swipeChanged(_ dx: CGFloat, tabs: [AppTab]) {
         dragAxis = .horizontal
-        let index = tabs.firstIndex(of: router.tab) ?? 0
-        let hasNeighbor = dx < 0 ? index + 1 < tabs.count : index > 0
-        // Sin apartado a ese lado: solo cede un poco (efecto goma)
-        dragX = hasNeighbor ? dx : dx * 0.25
+        // Zona muerta: un amago corto no mueve nada (y al soltar no hay animación de vuelta)
+        let dead: CGFloat = 60
+        dragX = abs(dx) <= dead ? 0 : dx - (dx > 0 ? dead : -dead)
     }
 
     /// Al soltar: cambia de apartado si has arrastrado lo suficiente; si no, vuelve a su sitio
@@ -248,8 +251,8 @@ struct RootView: View {
                     dragX = 0
                 }
             }
-        } else {
-            withAnimation(.spring(duration: 0.3)) { dragX = 0 }
+        } else if dragX != 0 {
+            withAnimation(.easeOut(duration: 0.18)) { dragX = 0 }
         }
     }
 

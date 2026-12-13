@@ -34,10 +34,26 @@ enum LyricsStore {
         FileManager.default.fileExists(atPath: customFile(for: songID).path)
     }
 
+    /// Marca de "letra borrada": no se usa la del archivo ni la del .lrc
+    private static func ignoreFile(for songID: String) -> URL {
+        customFile(for: songID).appendingPathExtension("borrada")
+    }
+
+    static func isDeleted(_ songID: String) -> Bool {
+        FileManager.default.fileExists(atPath: ignoreFile(for: songID).path)
+    }
+
+    /// Borra la letra (también deja de usar la que trae el archivo) para buscar otra
+    static func delete(for songID: String) {
+        try? FileManager.default.removeItem(at: customFile(for: songID))
+        FileManager.default.createFile(atPath: ignoreFile(for: songID).path, contents: Data())
+    }
+
     static func load(for song: Song) async -> Lyrics? {
         if let text = readText(customFile(for: song.id)) {
             return make(text, .custom)
         }
+        if isDeleted(song.id) { return nil }
         if let text = readText(song.lrcURL) {
             return make(text, .lrcFile)
         }
@@ -54,7 +70,30 @@ enum LyricsStore {
             try? FileManager.default.removeItem(at: url)
         } else {
             try? Data(text.utf8).write(to: url, options: .atomic)
+            try? FileManager.default.removeItem(at: ignoreFile(for: songID))
         }
+    }
+
+    /// Convierte líneas con tiempo a formato LRC
+    static func makeLRC(_ lines: [(time: Double?, text: String)]) -> String {
+        lines.map { line in
+            guard let t = line.time else { return line.text }
+            let m = Int(t) / 60
+            let sec = t - Double(m * 60)
+            return String(format: "[%02d:%05.2f]", m, sec) + line.text
+        }.joined(separator: "\n")
+    }
+
+    /// Texto sin las marcas de tiempo
+    static func plainText(_ text: String) -> String {
+        text.components(separatedBy: .newlines).map { raw in
+            var line = Substring(raw.trimmingCharacters(in: .whitespaces))
+            while line.hasPrefix("["), let close = line.firstIndex(of: "]"),
+                  parseTimestamp(line[line.index(after: line.startIndex)..<close]) != nil {
+                line = line[line.index(after: close)...]
+            }
+            return line.trimmingCharacters(in: .whitespaces)
+        }.joined(separator: "\n")
     }
 
     // MARK: - Búsqueda en internet (LRCLIB, gratis y sin cuenta)

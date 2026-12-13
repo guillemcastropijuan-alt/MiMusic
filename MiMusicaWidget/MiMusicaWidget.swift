@@ -45,6 +45,10 @@ struct NowPlayingWidgetView: View {
             if let state = entry.state {
                 switch family {
                 case .systemSmall: small(state)
+                case .systemLarge: large(state)
+                case .accessoryRectangular: lockRectangular(state)
+                case .accessoryCircular: lockCircular(state)
+                case .accessoryInline: Text("♪ \(state.title) · \(state.artist)")
                 default: medium(state)
                 }
             } else {
@@ -56,13 +60,64 @@ struct NowPlayingWidgetView: View {
             }
         }
         .containerBackground(for: .widget) {
+            if isLockScreen {
+                Color.clear
+            } else {
             ZStack {
                 Color.black
                 if let art = entry.artwork {
                     Image(uiImage: art).resizable().scaledToFill().blur(radius: 30).opacity(0.55)
                 }
             }
+            }
         }
+    }
+
+    private var isLockScreen: Bool {
+        family == .accessoryRectangular || family == .accessoryCircular || family == .accessoryInline
+    }
+
+    // MARK: Pantalla de bloqueo
+
+    private func lockRectangular(_ state: WidgetShared.NowPlaying) -> some View {
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(state.title).font(.headline).lineLimit(1)
+                Text(state.artist).font(.caption).lineLimit(1).opacity(0.8)
+            }
+            Spacer(minLength: 0)
+            Button(intent: TogglePlaybackIntent()) {
+                Image(systemName: state.isPlaying ? "pause.fill" : "play.fill").font(.title3)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private func lockCircular(_ state: WidgetShared.NowPlaying) -> some View {
+        Button(intent: TogglePlaybackIntent()) {
+            ZStack {
+                AccessoryWidgetBackground()
+                Image(systemName: state.isPlaying ? "pause.fill" : "play.fill").font(.title2)
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: Grande
+
+    private func large(_ state: WidgetShared.NowPlaying) -> some View {
+        VStack(spacing: 12) {
+            artworkView(size: 190)
+                .shadow(radius: 10)
+            VStack(spacing: 3) {
+                Text(state.title).font(.headline).lineLimit(1)
+                Text(state.artist).font(.subheadline).foregroundStyle(.white.opacity(0.75)).lineLimit(1)
+                Text(state.album).font(.caption).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
+            }
+            controls(state).font(.title2)
+        }
+        .foregroundStyle(.white)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private func artworkView(size: CGFloat) -> some View {
@@ -131,7 +186,8 @@ struct MiMusicaNowPlayingWidget: Widget {
         }
         .configurationDisplayName("Mi Música")
         .description("La canción que suena, con sus controles.")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge,
+                            .accessoryRectangular, .accessoryCircular, .accessoryInline])
     }
 }
 

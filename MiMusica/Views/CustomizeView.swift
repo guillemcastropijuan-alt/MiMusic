@@ -59,8 +59,17 @@ struct CustomizeView: View {
 
             Section("Reproductor") {
                 Toggle("Fondo del color de la carátula", isOn: design.binding(\.tintedPlayer))
-                Toggle("Tocar la carátula para ver la letra", isOn: design.binding(\.tapArtworkForLyrics))
+                Picker("Al tocar la carátula", selection: design.binding(\.artworkTap)) {
+                    ForEach(ArtworkTapAction.allCases) { action in
+                        Text(verbatim: action.name).tag(action)
+                    }
+                }
                 Toggle("Mini reproductor", isOn: design.binding(\.showMiniPlayer))
+            }
+
+            Section("Letras") {
+                LyricsAppearanceControls()
+                    .padding(.vertical, 6)
             }
 
             Section("Aspecto") {

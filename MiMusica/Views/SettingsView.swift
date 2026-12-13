@@ -61,6 +61,22 @@ struct SettingsView: View {
 
             Section {
                 NavigationLink {
+                    ExcludedView()
+                } label: {
+                    HStack {
+                        SettingLabel(title: "Excluir", icon: "eye.slash.fill", color: .gray)
+                        Spacer()
+                        if !library.excluded.isEmpty {
+                            Text("\(library.excluded.count)").foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            } footer: {
+                Text("Audios que no quieres ver en la app (notas de voz, pruebas…).")
+            }
+
+            Section {
+                NavigationLink {
                     SampleRateView()
                 } label: {
                     SettingLabel(title: "Frecuencia de las canciones", icon: "waveform", color: .orange)

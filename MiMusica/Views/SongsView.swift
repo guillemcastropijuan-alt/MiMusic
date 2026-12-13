@@ -34,7 +34,7 @@ struct SongsView: View {
         .listStyle(.plain)
         .navigationTitle("Todas las canciones")
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $searchText, prompt: "Canciones, artistas o álbumes")
+        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Canciones, artistas o álbumes")
         .refreshable { await library.rescan() }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

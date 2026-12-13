@@ -100,6 +100,15 @@ struct QueueView: View {
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
                     .id(item.position)
+                    // Deslizar a la derecha: quitar de la cola (Cola es el primer apartado,
+                    // así que hacia ese lado no hay otro apartado al que ir)
+                    .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                        Button(role: .destructive) {
+                            player.removeFromQueue(at: IndexSet(integer: item.position))
+                        } label: {
+                            Label("Quitar", systemImage: "minus.circle")
+                        }
+                    }
                 }
                 .onMove { source, destination in
                     player.moveInQueue(from: source, to: destination)
@@ -109,7 +118,7 @@ struct QueueView: View {
             }
             .listStyle(.plain)
             .environment(\.editMode, $editMode)
-            .searchable(text: $searchText, prompt: "Buscar en esta cola")
+            .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Buscar en esta cola")
             .onAppear {
                 proxy.scrollTo(currentIndex, anchor: .center)
             }
@@ -190,7 +199,7 @@ struct QueueView: View {
                 }
             }
             Button { songForPlaylist = song } label: {
-                Label("Añadir a playlist", systemImage: "text.badge.plus")
+                Label("Añadir o quitar de playlist", systemImage: "text.badge.plus")
             }
             Button { library.toggleFavorite(song) } label: {
                 if library.isFavorite(song) {

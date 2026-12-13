@@ -50,6 +50,8 @@ final class AudioEngine {
     private let engine = AVAudioEngine()
     private let mixer = AVAudioMixerNode()
     private let eq = AVAudioUnitEQ(numberOfBands: 10)
+    /// Velocidad y tono (después del mezclador: afecta a todo lo que suena)
+    private let timePitch = AVAudioUnitTimePitch()
     private var decks: [Deck] = []
     private var activeDeck = 0
     private var fadeTimer: Timer?
@@ -67,7 +69,9 @@ final class AudioEngine {
         busFormat = AVAudioFormat(standardFormatWithSampleRate: outRate > 0 ? outRate : 48_000, channels: 2)!
         engine.attach(mixer)
         engine.attach(eq)
-        engine.connect(mixer, to: eq, format: busFormat)
+        engine.attach(timePitch)
+        engine.connect(mixer, to: timePitch, format: busFormat)
+        engine.connect(timePitch, to: eq, format: busFormat)
         engine.connect(eq, to: engine.mainMixerNode, format: busFormat)
         for i in 0..<2 {
             let deck = Deck()
@@ -103,6 +107,15 @@ final class AudioEngine {
     }
 
     // MARK: - Ecualizador
+
+    /// Velocidad (0,5–2×) y tono en semitonos (−12…+12)
+    func setSpeed(_ rate: Float, pitch semitones: Float) {
+        try? guarded {
+            timePitch.rate = rate
+            timePitch.pitch = semitones * 100
+            timePitch.bypass = rate == 1 && semitones == 0
+        }
+    }
 
     func applyEQ(_ settings: EQSettings) {
         for (i, band) in eq.bands.enumerated() where i < settings.gains.count {

@@ -6,7 +6,12 @@ import UIKit
 @MainActor
 @Observable
 final class LibraryStore {
+    /// Canciones que se ven (sin las excluidas)
     private(set) var songs: [Song] = []
+    /// Todas, también las excluidas
+    private(set) var allSongs: [Song] = []
+    /// Audios que no quieres ver en la biblioteca (Ajustes › Excluir)
+    private(set) var excluded: Set<String> = []
     var playlists: [Playlist] = []
     private(set) var favorites: Set<String> = []
     /// Nombres de artista que no se separan (Tyler, The Creator…)
@@ -35,7 +40,9 @@ final class LibraryStore {
     @ObservationIgnored private var albumArtistsCache: (version: Int, value: [ArtistEntry])?
 
     init() {
-        songs = Self.loadJSON([Song].self, from: Paths.libraryFile) ?? []
+        allSongs = Self.loadJSON([Song].self, from: Paths.libraryFile) ?? []
+        excluded = Set(Self.loadJSON([String].self, from: Self.excludedFile) ?? [])
+        songs = allSongs.filter { !excluded.contains($0.id) }
         playlists = Self.loadJSON([Playlist].self, from: Paths.playlistsFile) ?? []
         favorites = Set(Self.loadJSON([String].self, from: Paths.favoritesFile) ?? [])
         artistExceptions = UserDefaults.standard.stringArray(forKey: "artistExceptions")
@@ -66,7 +73,7 @@ final class LibraryStore {
 
     private func performScan(force: Bool) async {
         let files = await Task.detached { Paths.scanAudioFiles() }.value
-        let known = Dictionary(songs.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let known = Dictionary(allSongs.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         let firstScan = known.isEmpty
         let now = Date().timeIntervalSince1970
 
@@ -79,7 +86,7 @@ final class LibraryStore {
 
         let currentPaths = Set(files.map(\.relativePath))
         // Quita de la lista las canciones cuyo archivo ya no existe
-        var result: [Song] = songs.filter { currentPaths.contains($0.id) }
+        var result: [Song] = allSongs.filter { currentPaths.contains($0.id) }
         var indexByID = Dictionary(result.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { a, _ in a })
 
         scanTotal = toRead.count
@@ -111,9 +118,9 @@ final class LibraryStore {
 
     private func publish(_ list: [Song]) {
         let sorted = list.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
-        if sorted != songs {
-            songs = sorted
-            cacheVersion += 1
+        if sorted != allSongs {
+            allSongs = sorted
+            applyExclusion()
             saveLibrary()
         }
     }
@@ -149,8 +156,8 @@ final class LibraryStore {
         try? FileManager.default.removeItem(at: song.url)
         try? FileManager.default.removeItem(at: Paths.artworkFile(for: song.id))
         ArtworkCache.shared.remove(song.id)
-        songs.removeAll { $0.id == song.id }
-        cacheVersion += 1
+        allSongs.removeAll { $0.id == song.id }
+        applyExclusion()
         for i in playlists.indices {
             playlists[i].songIDs.removeAll { $0 == song.id }
         }
@@ -206,7 +213,7 @@ final class LibraryStore {
 
     /// Vuelve a leer esas canciones del archivo y aplica las correcciones
     private func reload(_ ids: [String]) async {
-        var list = songs
+        var list = allSongs
         let positions = Dictionary(list.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { a, _ in a })
         for id in ids {
             guard let i = positions[id] else { continue }
@@ -470,7 +477,7 @@ final class LibraryStore {
         case .year:
             return Dictionary(grouping: songs) { $0.year ?? 0 }
                 .map { year, list in
-                    SongGroup(id: "\(year)", title: year == 0 ? "Sin año" : "\(year)", songs: list.sortedForBrowsing())
+                    SongGroup(id: "\(year)", title: year == 0 ? loc("Sin año") : "\(year)", songs: list.sortedForBrowsing())
                 }
                 .sorted { a, b in
                     let ya = Int(a.id) ?? 0, yb = Int(b.id) ?? 0
@@ -553,6 +560,12 @@ final class LibraryStore {
         savePlaylists()
     }
 
+    func remove(_ songIDs: [String], from id: UUID) {
+        guard let i = playlists.firstIndex(where: { $0.id == id }) else { return }
+        playlists[i].songIDs.removeAll { songIDs.contains($0) }
+        savePlaylists()
+    }
+
     func setSongs(_ newSongs: [Song], for id: UUID) {
         guard let i = playlists.firstIndex(where: { $0.id == id }) else { return }
         playlists[i].songIDs = newSongs.map(\.id)
@@ -561,7 +574,29 @@ final class LibraryStore {
 
     // MARK: - Guardado
 
-    private func saveLibrary() { Self.writeJSON(songs, to: Paths.libraryFile) }
+    private func saveLibrary() { Self.writeJSON(allSongs, to: Paths.libraryFile) }
+
+    // MARK: - Excluir
+
+    private static let excludedFile = Paths.support.appendingPathComponent("excluidas.json")
+
+    private func applyExclusion() {
+        songs = allSongs.filter { !excluded.contains($0.id) }
+        cacheVersion += 1
+    }
+
+    func isExcluded(_ song: Song) -> Bool { excluded.contains(song.id) }
+
+    /// Ocultar canciones o audios de toda la app (no se borran del iPhone)
+    func setExcluded(_ ids: [String], _ hide: Bool) {
+        for id in ids {
+            if hide { excluded.insert(id) } else { excluded.remove(id) }
+        }
+        Self.writeJSON(Array(excluded), to: Self.excludedFile)
+        applyExclusion()
+    }
+
+    var excludedSongs: [Song] { allSongs.filter { excluded.contains($0.id) } }
     private func savePlaylists() { Self.writeJSON(playlists, to: Paths.playlistsFile) }
     private func saveFavorites() { Self.writeJSON(Array(favorites), to: Paths.favoritesFile) }
 
