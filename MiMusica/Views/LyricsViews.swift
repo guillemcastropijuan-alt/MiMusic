@@ -30,6 +30,8 @@ struct LyricsStyle {
 
 /// Letra de la canción que suena (sincronizada si trae tiempos)
 struct LyricsPanel: View {
+    @Environment(Router.self) private var awakeRouter
+    @Environment(\.appTab) private var awakeTab
     let song: Song
     /// Al tocar la letra normal (sin tiempos) vuelve a la carátula
     var onTapBackground: (() -> Void)? = nil
@@ -43,7 +45,7 @@ struct LyricsPanel: View {
     @State private var showAppearance = false
     @State private var reloadToken = 0
 
-    var body: some View {
+    private var panelContent: some View {
         let style = LyricsStyle(design.prefs)
         Group {
             if loading {
@@ -131,6 +133,15 @@ struct LyricsPanel: View {
             LyricsAppearanceSheet()
         }
     }
+    var body: some View {
+        panelContent
+            // Con la letra a la vista la pantalla no se apaga sola
+            // (los apartados siguen montados al cambiar de pestaña, así que se mira la pestaña)
+            .onAppear { ScreenAwake.lyricsVisible = awakeRouter.tab == awakeTab }
+            .onChange(of: awakeRouter.tab) { _, t in ScreenAwake.lyricsVisible = t == awakeTab }
+            .onDisappear { ScreenAwake.lyricsVisible = false }
+    }
+
 
     private func searchOnline() async {
         searching = true
@@ -483,6 +494,20 @@ struct LyricsEditorSheet: View {
                         Label("Vaciar", systemImage: "trash")
                     }
                 }
+            }
+        }
+    }
+}
+
+
+/// Mantiene la pantalla encendida mientras se ve la letra
+@MainActor
+enum ScreenAwake {
+    static var lyricsVisible = false {
+        didSet {
+            // Si se está completando con internet, eso ya la mantiene encendida
+            if !OnlineFiller.shared.isRunning {
+                UIApplication.shared.isIdleTimerDisabled = lyricsVisible
             }
         }
     }
