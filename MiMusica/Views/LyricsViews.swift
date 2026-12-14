@@ -45,6 +45,7 @@ struct LyricsPanel: View {
     @State private var showAppearance = false
     @State private var reloadToken = 0
 
+    @ViewBuilder
     private var panelContent: some View {
         let style = LyricsStyle(design.prefs)
         Group {
