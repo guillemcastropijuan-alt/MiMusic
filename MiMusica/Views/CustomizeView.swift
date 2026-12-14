@@ -16,7 +16,7 @@ struct CustomizeView: View {
                     HStack(spacing: 12) {
                         Image(systemName: tab.icon)
                             .font(.body.weight(.medium))
-                            .foregroundStyle(Color.brand)
+                            .foregroundStyle(design.accent.color)
                             .frame(width: 28)
                         Text(tab.title)
                         Spacer()

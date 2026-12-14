@@ -17,7 +17,7 @@ struct SettingsView: View {
                 NavigationLink {
                     CustomizeView()
                 } label: {
-                    SettingLabel(title: "Personalización", icon: "paintbrush.fill", color: .brand)
+                    SettingLabel(title: "Personalización", icon: "paintbrush.fill", color: design.accent.color)
                 }
                 Picker(selection: $language) {
                     ForEach(AppLanguage.allCases) { lang in

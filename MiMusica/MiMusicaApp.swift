@@ -372,7 +372,7 @@ struct TabBarView: View {
                                 .minimumScaleFactor(0.8)
                         }
                     }
-                    .foregroundStyle(selected ? Color.brand : Color.secondary)
+                    .foregroundStyle(selected ? settings.accent.color : Color.secondary)
                     .frame(maxWidth: .infinity)
                     .padding(.top, 7)
                     .padding(.bottom, atTop ? 6 : (showLabels ? 0 : 4))
