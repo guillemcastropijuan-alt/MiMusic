@@ -351,6 +351,9 @@ struct TabBarView: View {
     let atTop: Bool
     @Environment(Router.self) private var router
     @Environment(AppSettings.self) private var settings
+    /// Qué icono tiene que dar el saltito: solo el de la pestaña que dejas
+    /// (vale igual tocando la barra que deslizando)
+    @State private var bounce: [AppTab: Int] = [:]
 
     var body: some View {
         let showLabels = settings.prefs.showTabLabels
@@ -363,7 +366,7 @@ struct TabBarView: View {
                     VStack(spacing: 3) {
                         Image(systemName: tab.icon)
                             .font(.system(size: showLabels ? 23 : 25, weight: .medium))
-                            .symbolEffect(.bounce, value: selected)
+                            .symbolEffect(.bounce, value: bounce[tab, default: 0])
                             .frame(height: 28)
                         if showLabels {
                             Text(tab.title)
@@ -385,6 +388,7 @@ struct TabBarView: View {
         .padding(.bottom, atTop ? 0 : 2)
         .background(.bar, ignoresSafeAreaEdges: atTop ? .top : .bottom)
         .overlay(alignment: atTop ? .bottom : .top) { Divider() }
+        .onChange(of: router.tab) { old, _ in bounce[old, default: 0] += 1 }
         .sensoryFeedback(.selection, trigger: router.tab)
         .sensoryFeedback(.impact(weight: .light), trigger: router.resetTokens)
     }
