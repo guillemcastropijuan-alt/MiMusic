@@ -5,17 +5,6 @@ struct AlbumsView: View {
     @Environment(AppSettings.self) private var design
     @Environment(LibraryStore.self) private var library
     @State private var searchText = ""
-    @State private var openArtist: ArtistEntry?
-
-    private func artistLabel(_ text: String, many: Bool) -> some View {
-        HStack(spacing: 4) {
-            Text(text).foregroundStyle(.white)
-            Image(systemName: many ? "chevron.down" : "chevron.right").font(.caption.weight(.bold))
-                .foregroundStyle(.tint)
-        }
-        .font(.title3.weight(.medium))
-        .multilineTextAlignment(.center)
-    }
     @State private var showImporter = false
 
     var body: some View {
@@ -154,6 +143,17 @@ struct AlbumDetailView: View {
     @Environment(Router.self) private var router
     @State private var songForPlaylist: Song?
     @State private var searchText = ""
+    @State private var openArtist: ArtistEntry?
+
+    private func artistLabel(_ text: String, many: Bool) -> some View {
+        HStack(spacing: 4) {
+            Text(text).foregroundStyle(.white)
+            Image(systemName: many ? "chevron.down" : "chevron.right").font(.caption.weight(.bold))
+                .foregroundStyle(.tint)
+        }
+        .font(.title3.weight(.medium))
+        .multilineTextAlignment(.center)
+    }
 
     var body: some View {
         bodyContent.swipeBackEnabled()
