@@ -46,7 +46,10 @@ struct Album: Identifiable {
 }
 
 /// Un artista con sus canciones y álbumes
-struct ArtistEntry: Identifiable {
+struct ArtistEntry: Identifiable, Hashable {
+    static func == (a: ArtistEntry, b: ArtistEntry) -> Bool { a.id == b.id }
+    func hash(into h: inout Hasher) { h.combine(id) }
+
     let id: String
     let name: String
     let songs: [Song]

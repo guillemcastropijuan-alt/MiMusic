@@ -148,6 +148,26 @@ struct ArtistDetailView: View {
                         .padding(.vertical, 6)
                 }
 
+                // Singles del artista, entre los álbumes y todas las canciones
+                let singles = artist.songs.filter { library.isSingle($0) }
+                if !singles.isEmpty {
+                    Section {
+                        ForEach(Array(singles.enumerated()), id: \.element.id) { index, song in
+                            Button { player.play(singles, startAt: index, from: artist.name + " · " + library.singlesName) } label: {
+                                SongRow(song: song)
+                                    .padding(.horizontal, 16)
+                                    .padding(.vertical, 6)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .songMenu(song: song, onAddToPlaylist: { songForPlaylist = song })
+                            .overlay(alignment: .bottom) { Divider().padding(.leading, 76) }
+                        }
+                    } header: {
+                        ScrollSectionHeader(title: library.singlesName)
+                    }
+                }
+
                 Section {
                     ForEach(Array(artist.songs.enumerated()), id: \.element.id) { index, song in
                         Button { player.play(artist.songs, startAt: index, from: artist.name) } label: {

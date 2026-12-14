@@ -5,6 +5,17 @@ struct AlbumsView: View {
     @Environment(AppSettings.self) private var design
     @Environment(LibraryStore.self) private var library
     @State private var searchText = ""
+    @State private var openArtist: ArtistEntry?
+
+    private func artistLabel(_ text: String, many: Bool) -> some View {
+        HStack(spacing: 4) {
+            Text(text).foregroundStyle(.white)
+            Image(systemName: many ? "chevron.down" : "chevron.right").font(.caption.weight(.bold))
+                .foregroundStyle(.tint)
+        }
+        .font(.title3.weight(.medium))
+        .multilineTextAlignment(.center)
+    }
     @State private var showImporter = false
 
     var body: some View {
@@ -158,8 +169,11 @@ struct AlbumDetailView: View {
         if let album = library.album(withID: albumID) {
             let totalMinutes = Int(album.songs.reduce(0) { $0 + $1.duration } / 60)
             let genre = album.songs.compactMap(\.genre).first
-            let artistEntry = library.artists(albumArtists: true)
-                .first { $0.name.caseInsensitiveCompare(album.artist) == .orderedSame }
+            // Artistas del álbum (si es compartido, cada uno por separado)
+            let allArtists = library.artists(albumArtists: true) + library.artists(albumArtists: false)
+            let artistEntries: [ArtistEntry] = library.splitArtists(album.artist).compactMap { name in
+                allArtists.first { $0.name.caseInsensitiveCompare(name) == .orderedSame }
+            }
             ColorHeaderScroll(song: album.coverSong, key: album.id) {
                 // Cabecera: carátula, nombre, artista (se puede tocar) y datos
                 VStack(spacing: 8) {
@@ -170,17 +184,19 @@ struct AlbumDetailView: View {
                     Text(album.name)
                         .font(.title2.bold())
                         .multilineTextAlignment(.center)
-                    if let artistEntry {
-                        NavigationLink {
-                            ArtistDetailView(artistID: artistEntry.id, albumArtists: true)
-                        } label: {
-                            HStack(spacing: 4) {
-                                Text(album.artist).foregroundStyle(.white)
-                                Image(systemName: "chevron.right").font(.caption.weight(.bold))
-                                    .foregroundStyle(.tint)
+                    if artistEntries.count == 1, let entry = artistEntries.first {
+                        Button { openArtist = entry } label: {
+                            artistLabel(album.artist, many: false)
+                        }
+                        .buttonStyle(.plain)
+                    } else if artistEntries.count > 1 {
+                        // Álbum compartido: eliges a qué artista ir
+                        Menu {
+                            ForEach(artistEntries) { entry in
+                                Button(entry.name) { openArtist = entry }
                             }
-                            .font(.title3.weight(.medium))
-                            .multilineTextAlignment(.center)
+                        } label: {
+                            artistLabel(album.artist, many: true)
                         }
                         .buttonStyle(.plain)
                     } else {
@@ -219,6 +235,9 @@ struct AlbumDetailView: View {
                         trackRow(album: album, song: song, index: index)
                     }
                 }
+            }
+            .navigationDestination(item: $openArtist) { entry in
+                ArtistDetailView(artistID: entry.id, albumArtists: library.artists(albumArtists: true).contains { $0.id == entry.id })
             }
             .pinnedSearch($searchText, prompt: "Buscar en este álbum", place: .albumDetail)
             .navigationBarTitleDisplayMode(.inline)

@@ -535,15 +535,16 @@ struct HeaderBackdrop: View {
     }
 }
 
-/// Pantalla con cabecera de color. El fondo difuminado de la carátula está quieto detrás
-/// (desde arriba del todo, bajo la hora y la barra) y la cabecera pasa por encima: al tirar
-/// hacia abajo se ve más de ese fondo; abajo del todo, el negro de las canciones.
+/// Pantalla con cabecera de color. La barra de arriba se queda fija; detrás, el fondo
+/// difuminado de la carátula sube con la cabecera al bajar y, al tirar hacia abajo,
+/// se queda quieto (se ve más fondo, sin estirarse). Abajo del todo, el negro de las canciones.
 struct ColorHeaderScroll<Header: View, Content: View>: View {
     let song: Song?
     let key: String
     @ViewBuilder var header: Header
     @ViewBuilder var content: Content
-    @State private var headerHeight: CGFloat = 420
+    /// Dónde está la cabecera en reposo (para saber cuánto se ha tirado hacia abajo)
+    @State private var restY: CGFloat?
 
     var body: some View {
         let top = ArtworkColors.shared.color(for: song).blended(0.7)
@@ -551,7 +552,18 @@ struct ColorHeaderScroll<Header: View, Content: View>: View {
             VStack(spacing: 0) {
                 header
                     .frame(maxWidth: .infinity)
-                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
+                    .background(alignment: .top) {
+                        GeometryReader { g in
+                            let y = g.frame(in: .global).minY
+                            let rest = restY ?? y
+                            let pull = max(0, y - rest)
+                            // Desde arriba del todo de la pantalla (bajo la hora y la barra)
+                            HeaderBackdrop(song: song)
+                                .frame(height: g.size.height + rest + 40)
+                                .offset(y: -rest - pull)
+                                .onAppear { if restY == nil { restY = y } }
+                        }
+                    }
                     .reportsScrollTop()
                 LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
                     content
@@ -559,16 +571,8 @@ struct ColorHeaderScroll<Header: View, Content: View>: View {
                 .background(Color(uiColor: .systemBackground))
             }
         }
-        .background(alignment: .top) {
-            GeometryReader { g in
-                VStack(spacing: 0) {
-                    HeaderBackdrop(song: song)
-                        .frame(height: headerHeight + g.frame(in: .global).minY + g.safeAreaInsets.top + 40)
-                    Color(uiColor: .systemBackground)
-                }
-                .ignoresSafeArea()
-            }
-        }
+        .background(Color(uiColor: .systemBackground))
+        .toolbarBackground(.visible, for: .navigationBar)
         .topAreaColor(top, key: key)
     }
 }
