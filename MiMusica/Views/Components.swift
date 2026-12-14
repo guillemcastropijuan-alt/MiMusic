@@ -529,19 +529,21 @@ struct HeaderBackdrop: View {
     var body: some View {
         ZStack(alignment: .top) {
             Color(uiColor: .systemBackground)
-            ArtworkBackdrop(song: song, flatTop: true)
+            ArtworkBackdrop(song: song)
                 .opacity(0.7)
         }
     }
 }
 
-/// Pantalla con cabecera de color: arriba (cámara, barra y el hueco que sale al tirar
-/// hacia abajo) es del color de la carátula; abajo del todo, el fondo normal de las canciones
+/// Pantalla con cabecera de color. El fondo difuminado de la carátula está quieto detrás
+/// (desde arriba del todo, bajo la hora y la barra) y la cabecera pasa por encima: al tirar
+/// hacia abajo se ve más de ese fondo; abajo del todo, el negro de las canciones.
 struct ColorHeaderScroll<Header: View, Content: View>: View {
     let song: Song?
     let key: String
     @ViewBuilder var header: Header
     @ViewBuilder var content: Content
+    @State private var headerHeight: CGFloat = 420
 
     var body: some View {
         let top = ArtworkColors.shared.color(for: song).blended(0.7)
@@ -549,11 +551,7 @@ struct ColorHeaderScroll<Header: View, Content: View>: View {
             VStack(spacing: 0) {
                 header
                     .frame(maxWidth: .infinity)
-                    .background { HeaderBackdrop(song: song) }
-                    // Por encima de la cabecera, el mismo color (se ve al tirar hacia abajo)
-                    .background(alignment: .top) {
-                        top.frame(height: 1500).offset(y: -1500)
-                    }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
                     .reportsScrollTop()
                 LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
                     content
@@ -561,7 +559,16 @@ struct ColorHeaderScroll<Header: View, Content: View>: View {
                 .background(Color(uiColor: .systemBackground))
             }
         }
-        .background(Color(uiColor: .systemBackground))
+        .background(alignment: .top) {
+            GeometryReader { g in
+                VStack(spacing: 0) {
+                    HeaderBackdrop(song: song)
+                        .frame(height: headerHeight + g.frame(in: .global).minY + g.safeAreaInsets.top + 40)
+                    Color(uiColor: .systemBackground)
+                }
+                .ignoresSafeArea()
+            }
+        }
         .topAreaColor(top, key: key)
     }
 }

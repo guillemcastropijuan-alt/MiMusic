@@ -267,6 +267,7 @@
 "No" = "Off";
 "No está en la barra de pestañas ni dentro de Biblioteca. Para volver a verlo, activa alguna de las dos opciones aquí en Personalización." = "It's not in the tab bar or inside Library. To see it again, turn on one of the two options here in Customization.";
 "No está en ninguna playlist." = "It isn't in any playlist.";
+"No está sonando" = "Not playing";
 "No hacer nada" = "Do nothing";
 "No hay canciones con el álbum «%@»." = "No songs with the album “%@”.";
 "No hay canciones." = "No songs.";
@@ -401,6 +402,7 @@
 "Voces" = "Vocals";
 "Volumen" = "Volume";
 "Volver a la carátula original" = "Restore original artwork";
+"Volver a la que suena" = "Back to current";
 "Volver a leer las etiquetas de todas las canciones" = "Re-read the tags of all songs";
 "Volver a lo normal" = "Back to normal";
 "Volver al diseño original" = "Reset to the original design";

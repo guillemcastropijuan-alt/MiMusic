@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 @main
 struct MiMusicaApp: App {
@@ -15,9 +16,31 @@ struct MiMusicaApp: App {
         let player = PlayerManager(stats: stats)
         // Recupera las colas y la canción donde lo dejaste (también si la abre el widget)
         player.restore(songs: library.songs)
+        Self.styleBackButtons()
         _library = State(initialValue: library)
         _stats = State(initialValue: stats)
         _player = State(initialValue: player)
+    }
+
+    /// El texto de "atrás" (Álbumes, Biblioteca, Géneros…) siempre en blanco; la flecha, del color elegido
+    private static func styleBackButtons() {
+        func back() -> UIBarButtonItemAppearance {
+            let item = UIBarButtonItemAppearance(style: .plain)
+            item.normal.titleTextAttributes = [.foregroundColor: UIColor.white]
+            item.highlighted.titleTextAttributes = [.foregroundColor: UIColor.white.withAlphaComponent(0.6)]
+            return item
+        }
+        let standard = UINavigationBarAppearance()
+        standard.configureWithDefaultBackground()
+        standard.backButtonAppearance = back()
+        let edge = UINavigationBarAppearance()
+        edge.configureWithTransparentBackground()
+        edge.backButtonAppearance = back()
+        let bar = UINavigationBar.appearance()
+        bar.standardAppearance = standard
+        bar.compactAppearance = standard
+        bar.scrollEdgeAppearance = edge
+        bar.compactScrollEdgeAppearance = edge
     }
 
     var body: some Scene {

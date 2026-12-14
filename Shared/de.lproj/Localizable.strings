@@ -263,6 +263,7 @@
 "No" = "Aus";
 "No está en la barra de pestañas ni dentro de Biblioteca. Para volver a verlo, activa alguna de las dos opciones aquí en Personalización." = "Es ist weder in der Tab-Leiste noch in der Mediathek. Um es wieder zu sehen, aktiviere hier unter Anpassen eine der beiden Optionen.";
 "No está en ninguna playlist." = "Ist in keiner Playlist.";
+"No está sonando" = "Läuft gerade nicht";
 "No hacer nada" = "Nichts tun";
 "No hay canciones con el álbum «%@»." = "Keine Titel mit dem Album „%@“.";
 "No hay canciones." = "Keine Titel.";
@@ -396,6 +397,7 @@
 "Voces" = "Stimmen";
 "Volumen" = "Lautstärke";
 "Volver a la carátula original" = "Originalcover wiederherstellen";
+"Volver a la que suena" = "Zurück zur aktuellen";
 "Volver a leer las etiquetas de todas las canciones" = "Tags aller Titel neu lesen";
 "Volver a lo normal" = "Zurücksetzen";
 "Volver al diseño original" = "Originaldesign wiederherstellen";

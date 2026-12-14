@@ -13,6 +13,20 @@ struct QueueView: View {
     @State private var songForPlaylist: Song?
     @State private var openAlbumID: String?
     @State private var openArtistID: String?
+    /// Cola que estás mirando sin que suene (nil = la que suena)
+    @State private var viewedQueueID: UUID?
+
+    private var viewedRecord: QueueRecord? {
+        guard let id = viewedQueueID, id != player.activeQueueID else { return nil }
+        return player.queues.first { $0.id == id }
+    }
+
+    private var headerTitle: String {
+        if let record = viewedRecord, let i = player.queues.firstIndex(where: { $0.id == record.id }) {
+            return "\(i + 1). \(record.name)"
+        }
+        return "\(player.activeQueueNumber ?? 1). \(player.activeQueueName)"
+    }
 
     var body: some View {
         let queue = player.queue
@@ -38,7 +52,8 @@ struct QueueView: View {
                                 Section("Últimas colas") {
                                     ForEach(Array(player.queues.enumerated()), id: \.element.id) { i, record in
                                         Button {
-                                            player.switchToQueue(record.id)
+                                            // Solo se muestra; cambia de verdad al tocar una canción
+                                            viewedQueueID = record.id == player.activeQueueID ? nil : record.id
                                         } label: {
                                             let isActive = record.id == player.activeQueueID
                                             Text("\(i + 1). \(record.name)")
@@ -48,7 +63,7 @@ struct QueueView: View {
                                 }
                             } label: {
                                 HStack(spacing: 6) {
-                                    Text("\(player.activeQueueNumber ?? 1). \(player.activeQueueName)")
+                                    Text(verbatim: headerTitle)
                                         .font(.title3.bold())
                                         .lineLimit(1)
                                     Image(systemName: "chevron.down").font(.subheadline.weight(.bold))
@@ -67,7 +82,36 @@ struct QueueView: View {
                     .reportsScrollTop()
                 }
 
-                if !queue.isEmpty {
+                if let record = viewedRecord {
+                    // Mirando otra cola: se ve sin tocar lo que suena
+                    let byID = Dictionary(library.allSongs.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+                    let songs = record.songIDs.compactMap { byID[$0] }
+                    HStack {
+                        Text(verbatim: loc("%lld canciones", songs.count) + " · " + loc("No está sonando"))
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Volver a la que suena") { viewedQueueID = nil }
+                            .font(.subheadline.weight(.semibold))
+                    }
+                    .buttonStyle(.borderless)
+                    .listRowSeparator(.hidden)
+                    ForEach(Array(songs.enumerated()), id: \.offset) { position, song in
+                        QueueRow(song: song, isCurrent: false, showHandle: false,
+                                 onTap: {
+                                     player.switchToQueue(record.id)
+                                     player.jump(to: position)
+                                     viewedQueueID = nil
+                                 }) {
+                            EmptyView()
+                        }
+                        .listRowInsets(EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8))
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                    }
+                }
+
+                if viewedRecord == nil && !queue.isEmpty {
                     HStack {
                         Button { player.togglePlayPause() } label: {
                             Image(systemName: player.isPlaying ? "pause.fill" : "play.fill").font(.title2)
@@ -90,7 +134,7 @@ struct QueueView: View {
                     .listRowSeparator(.hidden)
                 }
 
-                ForEach(visible, id: \.position) { item in
+                ForEach(viewedRecord == nil ? visible : [], id: \.position) { item in
                     let isCurrent = item.position == currentIndex
                     QueueRow(song: item.song, isCurrent: isCurrent,
                              showHandle: !editMode.isEditing && !filtering,

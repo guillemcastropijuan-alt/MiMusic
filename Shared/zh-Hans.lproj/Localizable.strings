@@ -263,6 +263,7 @@
 "No" = "关闭";
 "No está en la barra de pestañas ni dentro de Biblioteca. Para volver a verlo, activa alguna de las dos opciones aquí en Personalización." = "它既不在标签栏也不在资料库中。想再看到它，请在“个性化”中打开其中一个选项。";
 "No está en ninguna playlist." = "不在任何歌单中。";
+"No está sonando" = "未在播放";
 "No hacer nada" = "不做任何事";
 "No hay canciones con el álbum «%@»." = "没有专辑为“%@”的歌曲。";
 "No hay canciones." = "没有歌曲。";
@@ -396,6 +397,7 @@
 "Voces" = "人声";
 "Volumen" = "音量";
 "Volver a la carátula original" = "恢复原封面";
+"Volver a la que suena" = "返回正在播放的";
 "Volver a leer las etiquetas de todas las canciones" = "重新读取所有歌曲的标签";
 "Volver a lo normal" = "恢复正常";
 "Volver al diseño original" = "恢复原始设计";

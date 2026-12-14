@@ -267,6 +267,7 @@
 "No" = "No";
 "No está en la barra de pestañas ni dentro de Biblioteca. Para volver a verlo, activa alguna de las dos opciones aquí en Personalización." = "No és a la barra de pestanyes ni dins de Biblioteca. Per tornar-lo a veure, activa alguna de les dues opcions aquí a Personalització.";
 "No está en ninguna playlist." = "No és a cap llista.";
+"No está sonando" = "No està sonant";
 "No hacer nada" = "No facis res";
 "No hay canciones con el álbum «%@»." = "No hi ha cançons amb l'àlbum «%@».";
 "No hay canciones." = "No hi ha cançons.";
@@ -401,6 +402,7 @@
 "Voces" = "Veus";
 "Volumen" = "Volum";
 "Volver a la carátula original" = "Torna a la caràtula original";
+"Volver a la que suena" = "Torna a la que sona";
 "Volver a leer las etiquetas de todas las canciones" = "Torna a llegir les etiquetes de totes les cançons";
 "Volver a lo normal" = "Torna al normal";
 "Volver al diseño original" = "Torna al disseny original";

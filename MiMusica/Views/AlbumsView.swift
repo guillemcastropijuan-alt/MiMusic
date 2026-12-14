@@ -220,7 +220,6 @@ struct AlbumDetailView: View {
                     }
                 }
             }
-            .whiteNavigationBarItems()
             .pinnedSearch($searchText, prompt: "Buscar en este álbum", place: .albumDetail)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

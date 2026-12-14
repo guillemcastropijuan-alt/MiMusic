@@ -263,6 +263,7 @@
 "No" = "Não";
 "No está en la barra de pestañas ni dentro de Biblioteca. Para volver a verlo, activa alguna de las dos opciones aquí en Personalización." = "Não está na barra de abas nem dentro da Biblioteca. Para voltar a ver, ative uma das duas opções aqui em Personalização.";
 "No está en ninguna playlist." = "Não está em nenhuma playlist.";
+"No está sonando" = "Não está tocando";
 "No hacer nada" = "Não fazer nada";
 "No hay canciones con el álbum «%@»." = "Não há músicas com o álbum «%@».";
 "No hay canciones." = "Não há músicas.";
@@ -396,6 +397,7 @@
 "Voces" = "Vozes";
 "Volumen" = "Volume";
 "Volver a la carátula original" = "Voltar à capa original";
+"Volver a la que suena" = "Voltar à que está tocando";
 "Volver a leer las etiquetas de todas las canciones" = "Ler de novo as tags de todas as músicas";
 "Volver a lo normal" = "Voltar ao normal";
 "Volver al diseño original" = "Voltar ao design original";

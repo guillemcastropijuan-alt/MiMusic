@@ -164,7 +164,6 @@ struct ArtistDetailView: View {
                     ScrollSectionHeader(title: loc("Canciones"))
                 }
             }
-            .whiteNavigationBarItems()
             .navigationTitle(artist.name)
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(item: $openAlbumID) { id in
@@ -176,6 +175,7 @@ struct ArtistDetailView: View {
                         photoMenu(artist.name)
                     } label: {
                         Image(systemName: "person.crop.circle")
+                            .foregroundStyle(.white)
                     }
                 }
             }
