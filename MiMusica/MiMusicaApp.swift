@@ -46,7 +46,6 @@ struct MiMusicaApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
-                .id(settings.accent)
                 .environment(settings)
                 .environment(library)
                 .environment(stats)
@@ -122,7 +121,9 @@ struct RootView: View {
                         if visited.contains(tab) || isCurrent || isNeighbor {
                             content(for: tab)
                                 .environment(\.appTab, tab)
-                                .id(router.resetTokens[tab, default: 0])
+                                // Al cambiar el color se rehace cada apartado menos Ajustes
+                                // (así no te saca de la pantalla donde lo estás cambiando)
+                                .id("\(router.resetTokens[tab, default: 0])-\(tab == .settings ? "" : settings.accent.rawValue)")
                                 // Hueco para el mini reproductor al final de las listas (no en Sonando).
                                 // Así el tamaño de cada apartado no cambia al entrar en Sonando
                                 // y no hay ese "estirón" de medio segundo.

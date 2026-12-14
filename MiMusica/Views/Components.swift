@@ -535,16 +535,18 @@ struct HeaderBackdrop: View {
     }
 }
 
-/// Pantalla con cabecera de color. La barra de arriba se queda fija; detrás, el fondo
-/// difuminado de la carátula sube con la cabecera al bajar y, al tirar hacia abajo,
-/// se queda quieto (se ve más fondo, sin estirarse). Abajo del todo, el negro de las canciones.
+/// Pantalla con cabecera de color. La barra de arriba (la franja oscura con «atrás» y los
+/// botones) se queda fija y siempre visible. Detrás, el fondo difuminado de la carátula:
+/// al bajar sube con la cabecera; al tirar hacia abajo estando arriba se queda quieto
+/// (se ve más fondo, sin estirarse). Abajo del todo, solo el negro de las canciones.
 struct ColorHeaderScroll<Header: View, Content: View>: View {
     let song: Song?
     let key: String
     @ViewBuilder var header: Header
     @ViewBuilder var content: Content
-    /// Dónde está la cabecera en reposo (para saber cuánto se ha tirado hacia abajo)
-    @State private var restY: CGFloat?
+    /// Cuánto has bajado (0 arriba del todo; negativo al tirar hacia abajo)
+    @State private var scrolled: CGFloat = 0
+    @State private var headerHeight: CGFloat = 420
 
     var body: some View {
         let top = ArtworkColors.shared.color(for: song).blended(0.7)
@@ -552,18 +554,12 @@ struct ColorHeaderScroll<Header: View, Content: View>: View {
             VStack(spacing: 0) {
                 header
                     .frame(maxWidth: .infinity)
-                    .background(alignment: .top) {
-                        GeometryReader { g in
-                            let y = g.frame(in: .global).minY
-                            let rest = restY ?? y
-                            let pull = max(0, y - rest)
-                            // Desde arriba del todo de la pantalla (bajo la hora y la barra)
-                            HeaderBackdrop(song: song)
-                                .frame(height: g.size.height + rest + 40)
-                                .offset(y: -rest - pull)
-                                .onAppear { if restY == nil { restY = y } }
-                        }
-                    }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
+                    .background(ScrollOffsetReader { value in
+                        // Más allá de la cabecera no hace falta seguir (así no se redibuja de más)
+                        let v = min(value, headerHeight + 300)
+                        if v != scrolled { scrolled = v }
+                    })
                     .reportsScrollTop()
                 LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
                     content
@@ -571,9 +567,72 @@ struct ColorHeaderScroll<Header: View, Content: View>: View {
                 .background(Color(uiColor: .systemBackground))
             }
         }
+        .background(alignment: .top) {
+            GeometryReader { g in
+                let barHeight = g.frame(in: .global).minY + g.safeAreaInsets.top
+                VStack(spacing: 0) {
+                    HeaderBackdrop(song: song)
+                        .frame(height: headerHeight + barHeight + 40)
+                        .offset(y: -max(0, scrolled))
+                    Spacer(minLength: 0)
+                }
+                .ignoresSafeArea()
+            }
+        }
         .background(Color(uiColor: .systemBackground))
-        .toolbarBackground(.visible, for: .navigationBar)
+        // Franja oscura fija detrás de «atrás» y los botones
+        .overlay(alignment: .top) {
+            GeometryReader { g in
+                let barHeight = g.frame(in: .global).minY + g.safeAreaInsets.top
+                VStack(spacing: 0) {
+                    Rectangle()
+                        .fill(.ultraThinMaterial)
+                        .overlay(Color.black.opacity(0.25))
+                        .frame(height: barHeight)
+                        .overlay(alignment: .bottom) { Divider() }
+                    Spacer(minLength: 0)
+                }
+                .ignoresSafeArea()
+            }
+            .allowsHitTesting(false)
+        }
         .topAreaColor(top, key: key)
+    }
+}
+
+/// Lee cuánto se ha desplazado la lista (del UIScrollView de verdad)
+private struct ScrollOffsetReader: UIViewRepresentable {
+    let onChange: (CGFloat) -> Void
+
+    func makeUIView(context: Context) -> ReaderView {
+        let view = ReaderView()
+        view.onChange = onChange
+        return view
+    }
+
+    func updateUIView(_ view: ReaderView, context: Context) { view.onChange = onChange }
+
+    final class ReaderView: UIView {
+        var onChange: ((CGFloat) -> Void)?
+        private var observation: NSKeyValueObservation?
+        private var last: CGFloat = .nan
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            observation = nil
+            guard window != nil else { return }
+            var v = superview
+            while let current = v, !(current is UIScrollView) { v = current.superview }
+            guard let scroll = v as? UIScrollView else { return }
+            observation = scroll.observe(\.contentOffset, options: [.initial, .new]) { [weak self] sv, _ in
+                let value = (sv.contentOffset.y + sv.adjustedContentInset.top).rounded()
+                DispatchQueue.main.async {
+                    guard let self, value != self.last else { return }
+                    self.last = value
+                    self.onChange?(value)
+                }
+            }
+        }
     }
 }
 
