@@ -569,7 +569,8 @@ struct ColorHeaderScroll<Header: View, Content: View>: View {
         }
         .background(alignment: .top) {
             GeometryReader { g in
-                let barHeight = g.frame(in: .global).minY + g.safeAreaInsets.top
+                // La barra mide lo que hay desde arriba de la pantalla hasta donde empieza el contenido
+                let barHeight = max(g.frame(in: .global).minY, g.safeAreaInsets.top)
                 VStack(spacing: 0) {
                     HeaderBackdrop(song: song)
                         .frame(height: headerHeight + barHeight + 40)
@@ -583,7 +584,8 @@ struct ColorHeaderScroll<Header: View, Content: View>: View {
         // Franja oscura fija detrás de «atrás» y los botones
         .overlay(alignment: .top) {
             GeometryReader { g in
-                let barHeight = g.frame(in: .global).minY + g.safeAreaInsets.top
+                // La barra mide lo que hay desde arriba de la pantalla hasta donde empieza el contenido
+                let barHeight = max(g.frame(in: .global).minY, g.safeAreaInsets.top)
                 VStack(spacing: 0) {
                     Rectangle()
                         .fill(.ultraThinMaterial)
