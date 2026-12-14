@@ -351,7 +351,7 @@ struct TabBarView: View {
     let atTop: Bool
     @Environment(Router.self) private var router
     @Environment(AppSettings.self) private var settings
-    /// Qué icono tiene que dar el saltito: solo el de la pestaña que dejas
+    /// Qué icono tiene que dar el saltito: solo el de la pestaña a la que vas
     /// (vale igual tocando la barra que deslizando)
     @State private var bounce: [AppTab: Int] = [:]
 
@@ -388,7 +388,7 @@ struct TabBarView: View {
         .padding(.bottom, atTop ? 0 : 2)
         .background(.bar, ignoresSafeAreaEdges: atTop ? .top : .bottom)
         .overlay(alignment: atTop ? .bottom : .top) { Divider() }
-        .onChange(of: router.tab) { old, _ in bounce[old, default: 0] += 1 }
+        .onChange(of: router.tab) { _, new in bounce[new, default: 0] += 1 }
         .sensoryFeedback(.selection, trigger: router.tab)
         .sensoryFeedback(.impact(weight: .light), trigger: router.resetTokens)
     }
