@@ -571,10 +571,14 @@ struct ColorHeaderScroll<Header: View, Content: View>: View {
             GeometryReader { g in
                 // La barra mide lo que hay desde arriba de la pantalla hasta donde empieza el contenido
                 let barHeight = max(g.frame(in: .global).minY, g.safeAreaInsets.top)
+                // El fondo va pegado a la info (se mueve con ella, también al tirar hacia abajo).
+                // Tiene un trozo de más por arriba, fuera de la pantalla: al tirar se ve ese trozo,
+                // así no queda hueco ni se estira la imagen.
+                let extra: CGFloat = 500
                 VStack(spacing: 0) {
                     HeaderBackdrop(song: song)
-                        .frame(height: headerHeight + barHeight + 40)
-                        .offset(y: -max(0, scrolled))
+                        .frame(height: headerHeight + barHeight + 40 + extra)
+                        .offset(y: -extra - max(scrolled, -extra))
                     Spacer(minLength: 0)
                 }
                 .ignoresSafeArea()
