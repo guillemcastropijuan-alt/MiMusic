@@ -74,6 +74,7 @@
 "Barra de pestañas" = "标签栏";
 "Biblioteca" = "资料库";
 "Borrar" = "删除";
+"Borrar carátula y buscar otra" = "删除封面并查找其他";
 "Borrar del iPhone" = "从 iPhone 删除";
 "Borrar letra y buscar otra" = "删除歌词并查找其他";
 "Borrar lista" = "删除歌单";
@@ -115,6 +116,7 @@
 "Carátula" = "封面";
 "Carátula de la canción" = "歌曲封面";
 "Carátula del álbum" = "专辑封面";
+"Carátula nueva puesta." = "已设置新封面。";
 "Casilla de Singles en Álbumes" = "在专辑中显示单曲格子";
 "Cerrar" = "关闭";
 "Cerrar esta cola" = "关闭此队列";
@@ -268,6 +270,7 @@
 "No hay canciones con el álbum «%@»." = "没有专辑为“%@”的歌曲。";
 "No hay canciones." = "没有歌曲。";
 "No hay conexión a internet. Prueba cuando estés conectado." = "没有网络连接。请联网后再试。";
+"No he encontrado otra en internet. Puedes elegir una foto." = "网上没有找到其他封面。你可以选择一张照片。";
 "No la he encontrado en internet." = "网上没有找到。";
 "No podrás entrar en %@" = "你将无法进入%@";
 "No reproducidas" = "从未播放";

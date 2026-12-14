@@ -150,9 +150,14 @@ struct AlbumDetailView: View {
             Text(text).foregroundStyle(.white)
             Image(systemName: many ? "chevron.down" : "chevron.right").font(.caption.weight(.bold))
                 .foregroundStyle(.tint)
+                .frame(width: 28, height: 28)
         }
         .font(.title3.weight(.medium))
         .multilineTextAlignment(.center)
+        // Toda la zona se puede tocar, también la flechita y un poco alrededor
+        .padding(.horizontal, 12)
+        .padding(.vertical, 4)
+        .contentShape(Rectangle())
     }
 
     var body: some View {

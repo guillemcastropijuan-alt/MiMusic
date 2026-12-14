@@ -110,7 +110,11 @@ enum MetadataReader {
         try? FileManager.default.removeItem(at: artURL)
         var hasArtwork = false
         let custom = Paths.customArtworkFile(for: file.relativePath)
-        if FileManager.default.fileExists(atPath: custom.path) {
+        let deletedArt = FileManager.default.fileExists(atPath: Paths.deletedArtworkMarker(for: file.relativePath).path)
+        if deletedArt {
+            // La borraste: ni la del archivo ni la de internet
+            artworkData = nil
+        } else if FileManager.default.fileExists(atPath: custom.path) {
             // La que has elegido tú manda sobre la del archivo
             hasArtwork = (try? FileManager.default.copyItem(at: custom, to: artURL)) != nil
             artworkData = nil
@@ -123,7 +127,7 @@ enum MetadataReader {
         }
         artworkData = nil
         // Sin carátula en el archivo: usa la descargada de internet, si la hay
-        if !hasArtwork {
+        if !hasArtwork && !deletedArt {
             let online = Paths.onlineArtworkFile(for: file.relativePath)
             if FileManager.default.fileExists(atPath: online.path) {
                 hasArtwork = (try? FileManager.default.copyItem(at: online, to: artURL)) != nil

@@ -233,17 +233,20 @@ struct LyricsAppearanceControls: View {
                 Image(systemName: "textformat.size").tag(1)
                 Image(systemName: "textformat.size.larger").tag(2)
             }
+            .id(design.accent) // el color se actualiza al momento
             .pickerStyle(.segmented)
             Picker("Posición", selection: design.binding(\.lyricsAlign)) {
                 Image(systemName: "text.alignleft").tag(LyricsAlign.leading)
                 Image(systemName: "text.aligncenter").tag(LyricsAlign.center)
                 Image(systemName: "text.alignright").tag(LyricsAlign.trailing)
             }
+            .id(design.accent) // el color se actualiza al momento
             .pickerStyle(.segmented)
             Picker("Fuente", selection: design.binding(\.lyricsSerif)) {
                 Text("Abc").font(.system(.body, design: .default)).tag(false)
                 Text("Abc").font(.system(.body, design: .serif)).tag(true)
             }
+            .id(design.accent) // el color se actualiza al momento
             .pickerStyle(.segmented)
             Text("Así se verá la letra")
                 .font(LyricsStyle(design.prefs).font(synced: true))

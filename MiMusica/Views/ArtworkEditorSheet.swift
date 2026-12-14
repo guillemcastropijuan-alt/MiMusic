@@ -8,6 +8,7 @@ struct ArtworkEditorSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var item: PhotosPickerItem?
     @State private var working = false
+    @State private var message: String?
 
     private var ids: [String] { songs.map(\.id) }
 
@@ -38,6 +39,28 @@ struct ArtworkEditorSheet: View {
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.bordered)
+                }
+                // Como con las letras: borra esta y busca otra distinta (nunca vuelve a poner la borrada)
+                Button(role: .destructive) {
+                    Task {
+                        working = true
+                        message = nil
+                        await library.deleteArtwork(for: ids)
+                        let found = await OnlineFiller.shared.findArtwork(for: songs, library: library)
+                        message = found ? loc("Carátula nueva puesta.") : loc("No he encontrado otra en internet. Puedes elegir una foto.")
+                        working = false
+                    }
+                } label: {
+                    Label("Borrar carátula y buscar otra", systemImage: "trash")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .disabled(working)
+                if let message {
+                    Text(verbatim: message)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
                 }
                 if working { ProgressView() }
                 Spacer()

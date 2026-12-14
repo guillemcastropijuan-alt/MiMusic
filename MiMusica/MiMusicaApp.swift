@@ -83,6 +83,8 @@ struct RootView: View {
     @AppStorage("showLyrics") private var showLyrics = false
     /// Desplazamiento mientras arrastras a los lados (la pestaña sigue al dedo)
     @State private var dragX: CGFloat = 0
+    /// Mientras termina la animación de cambio de apartado no empieza otro deslizamiento
+    @State private var switching = false
     /// Dirección del gesto, decidida al empezar a mover el dedo
     @State private var dragAxis: Axis?
     @State private var downStartedAtTop = false
@@ -169,7 +171,7 @@ struct RootView: View {
                             // y así el gesto queda libre para la fila (deslizar para quitar de la cola)
                             let i = tabs.firstIndex(of: router.tab) ?? 0
                             let hasNeighbor = direction < 0 ? i + 1 < tabs.count : i > 0
-                            return hasNeighbor && settings.prefs.swipeChangesTab && !router.isDraggingControl
+                            return !switching && hasNeighbor && settings.prefs.swipeChangesTab && !router.isDraggingControl
                                 && !router.isInNoSwipeZone(start)
                         },
                         onChanged: { dx in swipeChanged(dx, tabs: tabs) },
@@ -265,19 +267,30 @@ struct RootView: View {
 
     /// Mientras arrastras a los lados (gesto de UIKit), el apartado sigue al dedo
     private func swipeChanged(_ dx: CGFloat, tabs: [AppTab]) {
+        guard !switching else { return }
         dragAxis = .horizontal
         // El apartado sigue al dedo poco a poco; un amago corto (zona muerta) no mueve nada
         let dead: CGFloat = 40
-        dragX = abs(dx) <= dead ? 0 : dx - (dx > 0 ? dead : -dead)
+        var x = abs(dx) <= dead ? 0 : dx - (dx > 0 ? dead : -dead)
+        // Si cambias de dirección hacia un lado donde no hay apartado, apenas se mueve (como un tope)
+        let i = tabs.firstIndex(of: router.tab) ?? 0
+        let hasNeighbor = x < 0 ? i + 1 < tabs.count : i > 0
+        if x != 0 && !hasNeighbor { x /= 5 }
+        dragX = x
     }
 
     /// Al soltar: cambia de apartado si has arrastrado lo suficiente; si no, vuelve a su sitio
     private func swipeEnded(_ dx: CGFloat, _ px: CGFloat, tabs: [AppTab], width: CGFloat) {
+        guard !switching else { return }
         dragAxis = nil
         downStartedAtTop = false
         let index = tabs.firstIndex(of: router.tab) ?? 0
         let target = dx < 0 ? tabs[safe: index + 1] : tabs[safe: index - 1]
-        if let target, abs(dx) > width * 0.3 || (abs(px) > width * 0.6 && abs(dx) > 40) {
+        // Cambia si has arrastrado un 30 %, o con un gesto rápido hacia ese lado
+        // (la inercia tiene que ir en la misma dirección que el dedo)
+        let flick = abs(px) > width * 0.6 && abs(dx) > 40 && (px < 0) == (dx < 0)
+        if let target, abs(dx) > width * 0.3 || flick {
+            switching = true
             withAnimation(.spring(duration: 0.28)) {
                 dragX = dx < 0 ? -width : width
             } completion: {
@@ -287,6 +300,7 @@ struct RootView: View {
                     router.select(target)
                     dragX = 0
                 }
+                switching = false
             }
         } else if dragX != 0 {
             withAnimation(.easeOut(duration: 0.18)) { dragX = 0 }

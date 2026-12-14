@@ -74,6 +74,7 @@
 "Barra de pestañas" = "Barra de abas";
 "Biblioteca" = "Biblioteca";
 "Borrar" = "Apagar";
+"Borrar carátula y buscar otra" = "Apagar capa e procurar outra";
 "Borrar del iPhone" = "Apagar do iPhone";
 "Borrar letra y buscar otra" = "Apagar letra e procurar outra";
 "Borrar lista" = "Apagar lista";
@@ -115,6 +116,7 @@
 "Carátula" = "Capa";
 "Carátula de la canción" = "Capa da música";
 "Carátula del álbum" = "Capa do álbum";
+"Carátula nueva puesta." = "Nova capa colocada.";
 "Casilla de Singles en Álbumes" = "Quadro de Singles em Álbuns";
 "Cerrar" = "Fechar";
 "Cerrar esta cola" = "Fechar esta fila";
@@ -268,6 +270,7 @@
 "No hay canciones con el álbum «%@»." = "Não há músicas com o álbum «%@».";
 "No hay canciones." = "Não há músicas.";
 "No hay conexión a internet. Prueba cuando estés conectado." = "Sem conexão à internet. Tente quando estiver conectado.";
+"No he encontrado otra en internet. Puedes elegir una foto." = "Não encontrei outra na internet. Você pode escolher uma foto.";
 "No la he encontrado en internet." = "Não encontrei na internet.";
 "No podrás entrar en %@" = "Não vai conseguir entrar em %@";
 "No reproducidas" = "Não tocadas";

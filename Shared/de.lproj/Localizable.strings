@@ -74,6 +74,7 @@
 "Barra de pestañas" = "Tab-Leiste";
 "Biblioteca" = "Mediathek";
 "Borrar" = "Löschen";
+"Borrar carátula y buscar otra" = "Cover löschen und ein anderes suchen";
 "Borrar del iPhone" = "Vom iPhone löschen";
 "Borrar letra y buscar otra" = "Songtext löschen und neu suchen";
 "Borrar lista" = "Playlist löschen";
@@ -115,6 +116,7 @@
 "Carátula" = "Cover";
 "Carátula de la canción" = "Titelcover";
 "Carátula del álbum" = "Albumcover";
+"Carátula nueva puesta." = "Neues Cover gesetzt.";
 "Casilla de Singles en Álbumes" = "Singles-Kachel in Alben";
 "Cerrar" = "Schließen";
 "Cerrar esta cola" = "Diese Warteschlange schließen";
@@ -268,6 +270,7 @@
 "No hay canciones con el álbum «%@»." = "Keine Titel mit dem Album „%@“.";
 "No hay canciones." = "Keine Titel.";
 "No hay conexión a internet. Prueba cuando estés conectado." = "Keine Internetverbindung. Versuch es, wenn du online bist.";
+"No he encontrado otra en internet. Puedes elegir una foto." = "Online kein anderes gefunden. Du kannst ein Foto wählen.";
 "No la he encontrado en internet." = "Online nicht gefunden.";
 "No podrás entrar en %@" = "Du kannst %@ nicht mehr öffnen";
 "No reproducidas" = "Nie gespielt";

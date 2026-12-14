@@ -74,6 +74,7 @@
 "Barra de pestañas" = "탭 막대";
 "Biblioteca" = "보관함";
 "Borrar" = "삭제";
+"Borrar carátula y buscar otra" = "앨범 아트 삭제 후 다른 것 찾기";
 "Borrar del iPhone" = "iPhone에서 삭제";
 "Borrar letra y buscar otra" = "가사 삭제 후 다른 가사 찾기";
 "Borrar lista" = "목록 삭제";
@@ -115,6 +116,7 @@
 "Carátula" = "앨범 아트";
 "Carátula de la canción" = "곡 아트";
 "Carátula del álbum" = "앨범 아트";
+"Carátula nueva puesta." = "새 앨범 아트를 적용했습니다.";
 "Casilla de Singles en Álbumes" = "앨범에 싱글 칸 표시";
 "Cerrar" = "닫기";
 "Cerrar esta cola" = "이 대기열 닫기";
@@ -268,6 +270,7 @@
 "No hay canciones con el álbum «%@»." = "‘%@’ 앨범의 곡이 없습니다.";
 "No hay canciones." = "곡이 없습니다.";
 "No hay conexión a internet. Prueba cuando estés conectado." = "인터넷에 연결되어 있지 않습니다. 연결되면 다시 시도하세요.";
+"No he encontrado otra en internet. Puedes elegir una foto." = "인터넷에서 다른 것을 찾지 못했습니다. 사진을 고를 수 있습니다.";
 "No la he encontrado en internet." = "인터넷에서 찾지 못했습니다.";
 "No podrás entrar en %@" = "%@에 들어갈 수 없습니다";
 "No reproducidas" = "재생 안 함";

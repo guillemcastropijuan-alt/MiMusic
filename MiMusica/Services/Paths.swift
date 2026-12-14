@@ -61,6 +61,16 @@ enum Paths {
         return customArtwork.appendingPathComponent(name + ".jpg")
     }
 
+    /// Marca de "carátula borrada": no se usa la del archivo ni la de internet
+    static func deletedArtworkMarker(for songID: String) -> URL {
+        customArtworkFile(for: songID).appendingPathExtension("borrada")
+    }
+
+    /// De qué dirección se bajó la carátula de internet (para no volver a usarla si la borras)
+    static func onlineArtworkSource(for songID: String) -> URL {
+        onlineArtworkFile(for: songID).appendingPathExtension("url")
+    }
+
     static func onlineArtworkFile(for songID: String) -> URL {
         let digest = Insecure.SHA1.hash(data: Data(songID.utf8))
         let name = digest.map { String(format: "%02x", $0) }.joined()

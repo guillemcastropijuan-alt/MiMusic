@@ -26,6 +26,7 @@ struct SettingsView: View {
                 } label: {
                     SettingLabel(title: "Idioma", icon: "globe", color: .blue)
                 }
+                .id(design.accent) // el color se actualiza al momento
                 // Como una fila normal (sin el color de botón)
                 .pickerStyle(.navigationLink)
                 .onChange(of: language) { _, lang in
@@ -263,6 +264,7 @@ struct LibrarySettingsView: View {
                             Text("Al principio").tag(false)
                             Text("Al final").tag(true)
                         }
+                        .id(design.accent) // el color se actualiza al momento
                     }
                 }
             } header: {
@@ -276,6 +278,7 @@ struct LibrarySettingsView: View {
                     Text("Artistas de álbum").tag(true)
                     Text("Artistas").tag(false)
                 }
+                .id(design.accent) // el color se actualiza al momento
                 NavigationLink {
                     ArtistExceptionsView()
                 } label: {

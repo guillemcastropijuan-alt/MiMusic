@@ -212,7 +212,7 @@ final class LibraryStore {
     }
 
     /// Vuelve a leer esas canciones del archivo y aplica las correcciones
-    private func reload(_ ids: [String]) async {
+    func reload(_ ids: [String]) async {
         var list = allSongs
         let positions = Dictionary(list.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { a, _ in a })
         for id in ids {
@@ -241,13 +241,35 @@ final class LibraryStore {
                                   width: size.width, height: size.height))
         }
         guard let jpeg = square.jpegData(compressionQuality: 0.85) else { return }
-        for id in ids { try? jpeg.write(to: Paths.customArtworkFile(for: id), options: .atomic) }
+        for id in ids {
+            try? jpeg.write(to: Paths.customArtworkFile(for: id), options: .atomic)
+            try? FileManager.default.removeItem(at: Paths.deletedArtworkMarker(for: id))
+        }
+        await reload(ids)
+    }
+
+    /// Borrar la carátula (la que sea: tuya, del archivo o de internet). La de internet queda
+    /// apuntada para que al volver a buscar no salga la misma.
+    func deleteArtwork(for ids: [String]) async {
+        let fm = FileManager.default
+        for id in ids {
+            if let url = try? String(contentsOf: Paths.onlineArtworkSource(for: id), encoding: .utf8) {
+                OnlineFiller.reject(url)
+            }
+            try? fm.removeItem(at: Paths.onlineArtworkFile(for: id))
+            try? fm.removeItem(at: Paths.onlineArtworkSource(for: id))
+            try? fm.removeItem(at: Paths.customArtworkFile(for: id))
+            fm.createFile(atPath: Paths.deletedArtworkMarker(for: id).path, contents: Data())
+        }
         await reload(ids)
     }
 
     /// Volver a la carátula del archivo
     func removeCustomArtwork(for ids: [String]) async {
-        for id in ids { try? FileManager.default.removeItem(at: Paths.customArtworkFile(for: id)) }
+        for id in ids {
+            try? FileManager.default.removeItem(at: Paths.customArtworkFile(for: id))
+            try? FileManager.default.removeItem(at: Paths.deletedArtworkMarker(for: id))
+        }
         await reload(ids)
     }
 

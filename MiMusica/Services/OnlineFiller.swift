@@ -184,7 +184,7 @@ final class OnlineFiller {
                 }
                 var artPath: URL?
                 if o.artwork, group.contains(where: { !$0.hasArtwork }) {
-                    artPath = await downloadArtwork(album.artworkUrl100)
+                    artPath = await downloadArtwork(Self.isRejected(album.artworkUrl100) ? nil : album.artworkUrl100)
                 }
                 for s in group {
                     var f: [TagField: String] = [:]
@@ -200,7 +200,7 @@ final class OnlineFiller {
                         results.track += 1
                     }
                     if !f.isEmpty { pending[s.id] = f }
-                    if let artPath, !s.hasArtwork, saveArtwork(artPath, for: s.id) {
+                    if let artPath, !s.hasArtwork, saveArtwork(artPath, for: s.id, source: album.artworkUrl100) {
                         artworkIDs.insert(s.id)
                         results.artwork += 1
                     }
@@ -222,9 +222,9 @@ final class OnlineFiller {
                 if o.year, s.year == nil, let y = t.year { f[.year] = String(y); results.year += 1 }
                 if o.genre, s.genre == nil, let g = t.primaryGenreName { f[.genre] = g; results.genre += 1 }
                 if !f.isEmpty { pending[s.id] = f }
-                if o.artwork, !s.hasArtwork, let art = t.artworkUrl100,
+                if o.artwork, !s.hasArtwork, let art = t.artworkUrl100, !Self.isRejected(art),
                    let path = await downloadArtwork(art) {
-                    if saveArtwork(path, for: s.id) {
+                    if saveArtwork(path, for: s.id, source: art) {
                         artworkIDs.insert(s.id)
                         results.artwork += 1
                     }
@@ -294,10 +294,64 @@ final class OnlineFiller {
         return (try? data.write(to: tmp)) != nil ? tmp : nil
     }
 
-    private func saveArtwork(_ file: URL, for songID: String) -> Bool {
+    private func saveArtwork(_ file: URL, for songID: String, source: String?) -> Bool {
+        let fm = FileManager.default
         let dest = Paths.onlineArtworkFile(for: songID)
-        try? FileManager.default.removeItem(at: dest)
-        return (try? FileManager.default.copyItem(at: file, to: dest)) != nil
+        try? fm.removeItem(at: dest)
+        guard (try? fm.copyItem(at: file, to: dest)) != nil else { return false }
+        if let source { try? source.write(to: Paths.onlineArtworkSource(for: songID), atomically: true, encoding: .utf8) }
+        try? fm.removeItem(at: Paths.deletedArtworkMarker(for: songID))
+        return true
+    }
+
+    // MARK: - Carátulas descartadas
+
+    private static let rejectedKey = "rejectedArtwork"
+
+    static func reject(_ url: String) {
+        var list = UserDefaults.standard.stringArray(forKey: rejectedKey) ?? []
+        if !list.contains(url) { list.append(url) }
+        UserDefaults.standard.set(list, forKey: rejectedKey)
+    }
+
+    static func isRejected(_ url: String?) -> Bool {
+        guard let url else { return false }
+        return (UserDefaults.standard.stringArray(forKey: rejectedKey) ?? []).contains(url)
+    }
+
+    /// Busca otra carátula para estas canciones (un álbum o una canción), sin repetir las borradas
+    func findArtwork(for songs: [Song], library: LibraryStore) async -> Bool {
+        guard let first = songs.first else { return false }
+        let isLoose = first.album == "Álbum desconocido" || library.isSingle(first)
+        var candidates: [String] = []
+        if !isLoose {
+            await throttle()
+            let artist = library.splitArtists(first.albumArtist ?? first.artist).first ?? first.artist
+            let results = await ITunes.search(term: "\(artist) \(Match.cleanAlbum(first.album))", entity: "album")
+            candidates = results.filter { r in
+                Match.album(r.collectionName ?? "", first.album) && Match.artist(r.artistName ?? "", artist)
+            }.compactMap(\.artworkUrl100)
+            // Si no hay otra versión del álbum, prueba con otras búsquedas del mismo artista y título
+            if candidates.allSatisfy(Self.isRejected) {
+                candidates += results.filter { Match.album($0.collectionName ?? "", first.album) }
+                    .compactMap(\.artworkUrl100)
+            }
+        }
+        if candidates.allSatisfy(Self.isRejected) {
+            await throttle()
+            let artist = library.splitArtists(first.artist).first ?? first.artist
+            let results = await ITunes.search(term: "\(artist) \(first.title)", entity: "song")
+            candidates += results.filter { r in
+                Match.title(r.trackName ?? "", first.title) && Match.artist(r.artistName ?? "", artist)
+            }.compactMap(\.artworkUrl100)
+        }
+        guard let pick = candidates.first(where: { !Self.isRejected($0) }),
+              let file = await downloadArtwork(pick) else { return false }
+        defer { try? FileManager.default.removeItem(at: file) }
+        var saved: [String] = []
+        for s in songs where saveArtwork(file, for: s.id, source: pick) { saved.append(s.id) }
+        await library.reload(saved)
+        return !saved.isEmpty
     }
 }
 

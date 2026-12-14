@@ -65,6 +65,7 @@ struct CustomizeView: View {
                     Text("Abajo").tag(false)
                     Text("Arriba").tag(true)
                 }
+                .id(design.accent) // el color se actualiza al momento
                 .pickerStyle(.segmented)
                 Toggle("Mostrar los nombres", isOn: design.binding(\.showTabLabels))
             }
@@ -91,6 +92,7 @@ struct CustomizeView: View {
                         Text(verbatim: action.name).tag(action)
                     }
                 }
+                .id(design.accent) // el color se actualiza al momento
                 Toggle("Mini reproductor", isOn: design.binding(\.showMiniPlayer))
             }
 
@@ -110,6 +112,7 @@ struct CustomizeView: View {
                     } label: {
                         Text(verbatim: place.name)
                     }
+                    .id(design.accent) // el color se actualiza al momento
                 }
             } header: {
                 Text("Barra de búsqueda")
@@ -155,6 +158,7 @@ struct CustomizeView: View {
                     Text("3").tag(3)
                     Text("4").tag(4)
                 }
+                .id(design.accent) // el color se actualiza al momento
             }
 
             Section {

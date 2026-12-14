@@ -75,6 +75,7 @@
 "Barra de pestañas" = "Tab bar";
 "Biblioteca" = "Library";
 "Borrar" = "Delete";
+"Borrar carátula y buscar otra" = "Delete artwork and find another";
 "Borrar del iPhone" = "Delete from iPhone";
 "Borrar letra y buscar otra" = "Delete lyrics and find others";
 "Borrar lista" = "Delete playlist";
@@ -116,6 +117,7 @@
 "Carátula" = "Artwork";
 "Carátula de la canción" = "Song artwork";
 "Carátula del álbum" = "Album artwork";
+"Carátula nueva puesta." = "New artwork set.";
 "Casilla de Singles en Álbumes" = "Singles tile in Albums";
 "Cerrar" = "Close";
 "Cerrar esta cola" = "Close this queue";
@@ -272,6 +274,7 @@
 "No hay canciones con el álbum «%@»." = "No songs with the album “%@”.";
 "No hay canciones." = "No songs.";
 "No hay conexión a internet. Prueba cuando estés conectado." = "No internet connection. Try again when you're online.";
+"No he encontrado otra en internet. Puedes elegir una foto." = "Couldn't find another one online. You can choose a photo.";
 "No la he encontrado en internet." = "I couldn't find them online.";
 "No podrás entrar en %@" = "You won't be able to open %@";
 "No reproducidas" = "Never played";
