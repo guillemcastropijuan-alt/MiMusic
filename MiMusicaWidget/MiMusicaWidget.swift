@@ -61,7 +61,7 @@ struct NowPlayingWidgetView: View {
                         Text(verbatim: WidgetShared.appGroup)
                             .font(.system(size: 8)).multilineTextAlignment(.center)
                     } else {
-                        Text("Abre Mi Música").font(.caption)
+                        Text("Abre My Music").font(.caption)
                         Text(verbatim: WidgetShared.appGroup).font(.system(size: 8))
                     }
                 }
@@ -194,7 +194,7 @@ struct MiMusicaNowPlayingWidget: Widget {
         StaticConfiguration(kind: WidgetShared.widgetKind, provider: NowPlayingProvider()) { entry in
             NowPlayingWidgetView(entry: entry)
         }
-        .configurationDisplayName("Mi Música")
+        .configurationDisplayName("My Music")
         .description("La canción que suena, con sus controles.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge,
                             .accessoryRectangular, .accessoryCircular, .accessoryInline])

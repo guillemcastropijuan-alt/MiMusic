@@ -18,7 +18,7 @@
 "1 álbum" = "1 album";
 "A → Z" = "A → Z";
 "Abajo" = "Bottom";
-"Abre Mi Música" = "Open Mi Música";
+"Abre My Music" = "Open My Music";
 "Activa las que quieras ver y arrastra ☰ para cambiar el orden. Con menos pestañas, los iconos son más grandes." = "Turn on the ones you want and drag ☰ to reorder. With fewer tabs, icons are bigger.";
 "Activa las que quieras ver y arrastra ☰ para cambiar el orden. Con menos pestañas, los iconos son más grandes. Artistas y Géneros también están siempre dentro de Biblioteca." = "Turn on the ones you want to see and drag ☰ to reorder them. With fewer tabs, the icons are bigger. Artists and Genres are always inside Library too.";
 "Activar ecualizador" = "Turn on equalizer";
@@ -206,7 +206,7 @@
 "Hip-Hop" = "Hip-Hop";
 "Idioma" = "Language";
 "Igualar volumen" = "Normalize volume";
-"Importa canciones desde Archivos o pásalas desde el ordenador a la carpeta «Mi Música»." = "Import songs from Files or copy them from your computer to the “Mi Música” folder.";
+"Importa canciones desde Archivos o pásalas desde el ordenador a la carpeta «My Music»." = "Import songs from Files or copy them from your computer to the “My Music” folder.";
 "Importar canciones" = "Import songs";
 "Importar canciones desde Archivos" = "Import songs from Files";
 "Incluir canciones que cumplan" = "Include songs that match";

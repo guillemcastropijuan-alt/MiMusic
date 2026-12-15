@@ -46,7 +46,7 @@ struct AlbumsView: View {
                 ContentUnavailableView {
                     Label("Aún no hay música", systemImage: "music.note")
                 } description: {
-                    Text("Importa canciones desde Archivos o pásalas desde el ordenador a la carpeta «Mi Música».")
+                    Text("Importa canciones desde Archivos o pásalas desde el ordenador a la carpeta «My Music».")
                 } actions: {
                     Button("Importar canciones") { showImporter = true }
                         .buttonStyle(.borderedProminent)

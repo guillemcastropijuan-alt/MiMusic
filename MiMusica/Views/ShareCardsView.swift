@@ -190,7 +190,7 @@ struct ShareCard: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 5) {
                 Image(systemName: "music.note")
-                Text(verbatim: "MI MÚSICA")
+                Text(verbatim: "MY MUSIC")
             }
             .font(.system(size: 10, weight: .heavy))
             .tracking(1.2)
