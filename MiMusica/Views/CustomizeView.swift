@@ -126,6 +126,55 @@ struct CustomizeView: View {
             }
 
             Section("Aspecto") {
+                // Oscuro, claro o lo que tenga el iPhone
+                Picker("Modo", selection: design.binding(\.colorMode)) {
+                    Text("Automático").tag("system")
+                    Text("Oscuro").tag("dark")
+                    Text("Claro").tag("light")
+                }
+                .pickerStyle(.segmented)
+                .id(design.accent) // el color se actualiza al momento
+
+                // Color del fondo de toda la app
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Fondo")
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 6), spacing: 12) {
+                        Button { setBackground(nil) } label: {
+                            Circle()
+                                .fill(Color(white: 0.5).opacity(0.25))
+                                .overlay(Circle().strokeBorder(Color.secondary, lineWidth: 1.5))
+                                .frame(width: 34, height: 34)
+                                .overlay {
+                                    if design.prefs.backgroundTint == nil {
+                                        Image(systemName: "checkmark").font(.caption.weight(.bold))
+                                    } else {
+                                        Image(systemName: "slash.circle").font(.caption).foregroundStyle(.secondary)
+                                    }
+                                }
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.plain)
+                        ForEach(AccentChoice.allCases) { choice in
+                            Button { setBackground(choice) } label: {
+                                Circle()
+                                    .fill(choice.color.opacity(0.45))
+                                    .overlay(Circle().fill(Color.black.opacity(0.35)))
+                                    .frame(width: 34, height: 34)
+                                    .overlay {
+                                        if design.prefs.backgroundTint == choice.rawValue {
+                                            Image(systemName: "checkmark")
+                                                .font(.caption.weight(.bold))
+                                                .foregroundStyle(.white)
+                                        }
+                                    }
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+                .padding(.vertical, 4)
+
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Color")
                     // 17 colores en cuadrícula
@@ -178,6 +227,11 @@ struct CustomizeView: View {
         .navigationTitle("Personalización")
         .swipeBackEnabled()
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func setBackground(_ choice: AccentChoice?) {
+        AppBackground.apply(choice)
+        design.update { $0.backgroundTint = choice?.rawValue }
     }
 
     private func checkLocked(_ item: LibraryItem?) {

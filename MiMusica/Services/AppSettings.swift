@@ -141,6 +141,10 @@ struct DesignPrefs: Codable, Equatable {
     var tapArtworkForLyrics = true
     var albumColumns = 3
     var largeTitles = true
+    /// "system", "dark" o "light"
+    var colorMode = "system"
+    /// Color del fondo de toda la app (nil = el normal)
+    var backgroundTint: String?
     var artworkTap: ArtworkTapAction = .lyrics
     /// Letra: 0 pequeña, 1 normal, 2 grande
     var lyricsSize = 1
@@ -190,6 +194,8 @@ struct DesignPrefs: Codable, Equatable {
         tapArtworkForLyrics = (try? c.decode(Bool.self, forKey: .tapArtworkForLyrics)) ?? d.tapArtworkForLyrics
         albumColumns = (try? c.decode(Int.self, forKey: .albumColumns)) ?? d.albumColumns
         largeTitles = (try? c.decode(Bool.self, forKey: .largeTitles)) ?? d.largeTitles
+        colorMode = (try? c.decode(String.self, forKey: .colorMode)) ?? d.colorMode
+        backgroundTint = try? c.decode(String.self, forKey: .backgroundTint)
         artworkTap = (try? c.decode(ArtworkTapAction.self, forKey: .artworkTap))
             ?? (tapArtworkForLyrics ? .lyrics : .nothing)
         lyricsSize = (try? c.decode(Int.self, forKey: .lyricsSize)) ?? d.lyricsSize

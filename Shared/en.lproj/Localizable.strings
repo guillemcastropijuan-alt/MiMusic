@@ -50,6 +50,7 @@
 "Aspecto" = "Appearance";
 "Así se verá la letra" = "This is how lyrics will look";
 "Audios que no quieres ver en la app (notas de voz, pruebas…)." = "Audio you don't want to see in the app (voice notes, tests…).";
+"Automático" = "Automatic";
 "Automático (idioma del iPhone)" = "Automatic (iPhone language)";
 "Azul" = "Blue";
 "Añadida" = "Added";
@@ -123,6 +124,7 @@
 "Cerrar esta cola" = "Close this queue";
 "Cian" = "Cyan";
 "Cierra la app del todo y vuelve a abrirla para ver el nuevo idioma." = "Fully close the app and open it again to see the new language.";
+"Claro" = "Light";
 "Clásica" = "Classical";
 "Cola" = "Queue";
 "Color" = "Color";
@@ -183,6 +185,7 @@
 "Favoritas" = "Favorites";
 "Fecha de modificación" = "Date modified";
 "Fecha en que se agregó" = "Date added";
+"Fondo" = "Background";
 "Fondo del color de la carátula" = "Background in the artwork's color";
 "Formato" = "Format";
 "Fotos de artistas" = "Artist photos";
@@ -250,6 +253,7 @@
 "Mis artistas más escuchados" = "My most played artists";
 "Mis canciones más escuchadas" = "My most played songs";
 "Mis más escuchadas" = "My most played";
+"Modo" = "Mode";
 "Morado" = "Purple";
 "Mostrar" = "Show";
 "Mostrar en Biblioteca" = "Show in Library";
@@ -297,6 +301,7 @@
 "Ordenar" = "Sort";
 "Ordenar por" = "Sort by";
 "Original" = "Original";
+"Oscuro" = "Dark";
 "Para descubrir" = "To discover";
 "Parar dentro de…" = "Stop in…";
 "Parar después de esta canción" = "Stop after this song";

@@ -17,6 +17,7 @@ struct MiMusicaApp: App {
         // Recupera las colas y la canción donde lo dejaste (también si la abre el widget)
         player.restore(songs: library.songs)
         Self.styleBackButtons()
+        AppBackground.apply(AppSettings().prefs.backgroundTint.flatMap(AccentChoice.init(rawValue:)))
         _library = State(initialValue: library)
         _stats = State(initialValue: stats)
         _player = State(initialValue: player)
@@ -52,6 +53,9 @@ struct MiMusicaApp: App {
                 .environment(player)
                 .environment(router)
                 .tint(settings.accent.color)
+                // Modo oscuro / claro / el del iPhone
+                .preferredColorScheme(settings.prefs.colorMode == "dark" ? .dark
+                                      : settings.prefs.colorMode == "light" ? .light : nil)
                 .task { await library.rescan() }
                 .onChange(of: library.isScanning) { _, scanning in
                     if !scanning { player.updateLibrary(library.songs) }
@@ -125,7 +129,7 @@ struct RootView: View {
                                 .environment(\.appTab, tab)
                                 // Al cambiar el color se rehace cada apartado menos Ajustes
                                 // (así no te saca de la pantalla donde lo estás cambiando)
-                                .id("\(router.resetTokens[tab, default: 0])-\(tab == .settings ? "" : settings.accent.rawValue)")
+                                .id("\(router.resetTokens[tab, default: 0])-\(tab == .settings ? "" : settings.accent.rawValue + (settings.prefs.backgroundTint ?? ""))")
                                 // Hueco para el mini reproductor al final de las listas (no en Sonando).
                                 // Así el tamaño de cada apartado no cambia al entrar en Sonando
                                 // y no hay ese "estirón" de medio segundo.

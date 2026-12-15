@@ -49,6 +49,7 @@
 "Aspecto" = "外观";
 "Así se verá la letra" = "歌词将这样显示";
 "Audios que no quieres ver en la app (notas de voz, pruebas…)." = "不想在 App 里看到的音频（语音备忘录、测试…）。";
+"Automático" = "自动";
 "Automático (idioma del iPhone)" = "自动（iPhone 语言）";
 "Azul" = "蓝色";
 "Añadida" = "添加日期";
@@ -122,6 +123,7 @@
 "Cerrar esta cola" = "关闭此队列";
 "Cian" = "青色";
 "Cierra la app del todo y vuelve a abrirla para ver el nuevo idioma." = "完全关闭 App 并重新打开即可看到新语言。";
+"Claro" = "浅色";
 "Clásica" = "古典";
 "Cola" = "队列";
 "Color" = "颜色";
@@ -180,6 +182,7 @@
 "Favoritas" = "收藏";
 "Fecha de modificación" = "修改日期";
 "Fecha en que se agregó" = "添加日期";
+"Fondo" = "背景";
 "Fondo del color de la carátula" = "背景使用封面颜色";
 "Formato" = "格式";
 "Fotos de artistas" = "艺人照片";
@@ -246,6 +249,7 @@
 "Mis artistas más escuchados" = "我最常听的艺人";
 "Mis canciones más escuchadas" = "我最常听的歌曲";
 "Mis más escuchadas" = "我最常听的";
+"Modo" = "模式";
 "Morado" = "紫色";
 "Mostrar" = "显示";
 "Mostrar en Biblioteca" = "在资料库中显示";
@@ -293,6 +297,7 @@
 "Ordenar" = "排序";
 "Ordenar por" = "排序方式";
 "Original" = "原始";
+"Oscuro" = "深色";
 "Para descubrir" = "发现";
 "Parar dentro de…" = "在…后停止";
 "Parar después de esta canción" = "播完这首后停止";
