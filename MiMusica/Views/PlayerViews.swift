@@ -254,19 +254,8 @@ struct NowPlayingView: View {
         .padding(.horizontal, 24)
         .padding(.bottom, 8)
         .background {
-            ZStack {
-                LinearGradient(colors: [tint, tint.opacity(0.75), .black],
-                               startPoint: .top, endPoint: .bottom)
-                if design.prefs.tintedPlayer, let image = ArtworkCache.shared.image(for: song) {
-                    Image(uiImage: image)
-                        .resizable()
-                        .scaledToFill()
-                        .blur(radius: 80)
-                        .opacity(0.35)
-                }
-                Color.black.opacity(0.15)
-            }
-            .ignoresSafeArea()
+            NowPlayingBackdrop(song: song)
+                .ignoresSafeArea()
             // La carátula difuminada es más ancha que la pantalla: sin recortar tapaba la Cola al deslizar
             .clipped()
             .animation(.easeInOut(duration: 0.6), value: song.id)
@@ -416,5 +405,31 @@ struct SpeedPitchSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+    }
+}
+
+
+/// Fondo de Sonando (color de la carátula + carátula difuminada). Lo usa también
+/// la raíz de la app para pintar la zona de la hora y la cámara sin franja.
+struct NowPlayingBackdrop: View {
+    let song: Song
+    @Environment(AppSettings.self) private var design
+
+    var body: some View {
+        let tint = design.prefs.tintedPlayer ? ArtworkColors.shared.color(for: song) : Color(white: 0.16)
+        ZStack {
+            LinearGradient(colors: [tint, tint.opacity(0.75), .black],
+                           startPoint: .top, endPoint: .bottom)
+            if design.prefs.tintedPlayer, let image = ArtworkCache.shared.image(for: song) {
+                Color.clear.overlay {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                        .blur(radius: 80)
+                        .opacity(0.35)
+                }
+            }
+            Color.black.opacity(0.15)
+        }
     }
 }

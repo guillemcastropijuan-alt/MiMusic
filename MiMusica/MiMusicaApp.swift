@@ -83,6 +83,7 @@ struct RootView: View {
     @Environment(Router.self) private var router
     @Environment(LibraryStore.self) private var library
     @Environment(AppSettings.self) private var settings
+    @Environment(PlayerManager.self) private var player
     @State private var visited: Set<AppTab> = []
     @AppStorage("showLyrics") private var showLyrics = false
     /// Desplazamiento mientras arrastras a los lados (la pestaña sigue al dedo)
@@ -196,9 +197,16 @@ struct RootView: View {
         .ignoresSafeArea(.keyboard, edges: .bottom)
         // La franja de arriba (cámara, hora) del color de la pantalla que estás viendo
         .background {
-            (router.topFill(router.tab) ?? Color(uiColor: .systemBackground))
-                .ignoresSafeArea()
-                .animation(.easeInOut(duration: 0.3), value: router.tab)
+            // En Sonando, el mismo fondo de la carátula desde arriba del todo (sin franja
+            // que cambie de color al entrar); en el resto, el color de la pantalla
+            if router.tab == .nowPlaying, let song = player.current {
+                NowPlayingBackdrop(song: song)
+                    .ignoresSafeArea()
+                    .clipped()
+            } else {
+                (router.topFill(router.tab) ?? Color(uiColor: .systemBackground))
+                    .ignoresSafeArea()
+            }
         }
         .onAppear {
             if !tabs.contains(router.tab) { router.select(tabs.first ?? .settings) }
