@@ -117,6 +117,15 @@ struct WrappedStoryView: View {
         return (p, plays, songs)
     }
 
+    /// Las 5 canciones más escuchadas de un artista en este periodo
+    private func topSongs(of artist: String) -> [RankedSong] {
+        let exact = summary.topSongs.filter {
+            library.splitArtists($0.song.artist).contains { $0.caseInsensitiveCompare(artist) == .orderedSame }
+        }
+        let list = exact.isEmpty ? summary.topSongs.filter { $0.song.artist.localizedCaseInsensitiveContains(artist) } : exact
+        return Array(list.prefix(5))
+    }
+
     /// Canción más escuchada de un artista en este periodo
     private func topSong(of artist: String) -> RankedSong? {
         summary.topSongs.first { library.splitArtists($0.song.artist).contains { $0.caseInsensitiveCompare(artist) == .orderedSame } }
@@ -321,17 +330,8 @@ struct WrappedStoryView: View {
             }
         case .artist(let i):
             let a = summary.topArtists[i]
-            let best = topSong(of: a.name)
-            HeroSlide(kicker: i == 0 ? loc("Tu artista favorito") : loc("Tu artista nº %lld", i + 1),
-                      rank: i + 1,
-                      image: {
-                          ArtistPhotoCircle(name: a.name, size: i == 0 ? 240 : 200)
-                              .overlay(Circle().strokeBorder(.white.opacity(0.8), lineWidth: 3))
-                      },
-                      title: a.name,
-                      subtitle: best.map { loc("Lo que más: %@", $0.song.title) },
-                      pills: ["\(a.minutes) min", loc("%lld canciones", a.songs)],
-                      confetti: i == 0)
+            ArtistSlide(kicker: i == 0 ? loc("Tu artista favorito") : loc("Tu artista nº %lld", i + 1),
+                        rank: i + 1, artist: a, songs: topSongs(of: a.name), confetti: i == 0)
         case .topArtists:
             RankingSlide(title: loc("Artistas más escuchados"),
                          rows: summary.topArtists.prefix(5).map {
@@ -586,6 +586,78 @@ private struct HeroSlide<Img: View>: View {
                     HStack(spacing: 10) { ForEach(pills, id: \.self) { Pill(text: $0) } }
                 }
                 Spacer()
+            }
+            if confetti { Confetti().allowsHitTesting(false) }
+        }
+    }
+}
+
+/// Pantalla de cada artista del top: foto, datos y su top 5 de canciones
+private struct ArtistSlide: View {
+    let kicker: String
+    let rank: Int
+    let artist: StatsStore.RankedArtist
+    let songs: [StatsStore.RankedSong]
+    let confetti: Bool
+
+    var body: some View {
+        ZStack {
+            VStack(spacing: 14) {
+                Spacer(minLength: 4)
+                Appear(delay: 0.1) {
+                    Text(verbatim: kicker.uppercased())
+                        .font(.subheadline.weight(.heavy)).tracking(2).opacity(0.9)
+                }
+                Appear(delay: 0.4, scale: 0.5) {
+                    ZStack(alignment: .topLeading) {
+                        ZStack {
+                            PulseRings()
+                            ArtistPhotoCircle(name: artist.name, size: 140)
+                                .overlay(Circle().strokeBorder(.white.opacity(0.8), lineWidth: 3))
+                                .shadow(color: .black.opacity(0.4), radius: 20, y: 10)
+                        }
+                        Text(verbatim: "#\(rank)")
+                            .font(.system(size: 26, weight: .black, design: .rounded))
+                            .padding(.horizontal, 10).padding(.vertical, 3)
+                            .background(.white, in: Capsule())
+                            .foregroundStyle(.black)
+                            .rotationEffect(.degrees(-8))
+                            .offset(x: -10, y: -6)
+                    }
+                }
+                Appear(delay: 0.8) {
+                    GlowText(artist.name, size: 30).lineLimit(1).minimumScaleFactor(0.5)
+                }
+                Appear(delay: 1.1) {
+                    HStack(spacing: 10) {
+                        Pill(text: "\(artist.minutes) min")
+                        Pill(text: loc("%lld canciones", artist.songs))
+                    }
+                }
+                // Su top 5, fila a fila
+                VStack(spacing: 8) {
+                    ForEach(Array(songs.enumerated()), id: \.element.id) { j, item in
+                        Appear(delay: 1.6 + Double(j) * 0.3) {
+                            HStack(spacing: 12) {
+                                Text(verbatim: "\(j + 1)")
+                                    .font(.system(size: 18, weight: .black, design: .rounded))
+                                    .frame(width: 22)
+                                CardArtwork(song: item.song, size: 40)
+                                Text(verbatim: item.song.title)
+                                    .font(.subheadline.weight(.semibold)).lineLimit(1)
+                                Spacer(minLength: 6)
+                                Text(verbatim: loc("%lld veces", item.count))
+                                    .font(.caption.weight(.semibold).monospacedDigit())
+                                    .opacity(0.85)
+                                    .fixedSize()
+                            }
+                            .padding(.horizontal, 12).padding(.vertical, 6)
+                            .background(.ultraThinMaterial.opacity(0.7), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        }
+                    }
+                }
+                .padding(.top, 4)
+                Spacer(minLength: 4)
             }
             if confetti { Confetti().allowsHitTesting(false) }
         }
