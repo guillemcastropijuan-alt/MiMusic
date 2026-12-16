@@ -27,6 +27,7 @@
 "Agregadas recientemente" = "Afegides recentment";
 "Agudos" = "Aguts";
 "Ahora mismo cumplen las reglas %lld canciones." = "Ara mateix compleixen les regles %lld cançons.";
+"Ahora, los artistas" = "Ara, els artistes";
 "Ajustes" = "Configuració";
 "Al acabar la canción actual" = "En acabar la cançó actual";
 "Al azar" = "A l'atzar";
@@ -225,6 +226,7 @@
 "La canción que suena, con sus controles." = "La cançó que sona, amb els seus controls.";
 "La cola está vacía" = "La cua és buida";
 "La mayoría de la música está a 44,1 kHz. Las de otra frecuencia (sobre todo 48 kHz, típica de vídeos de YouTube) ahora deberían sonar bien, pero si alguna se salta, son las primeras que conviene volver a descargar." = "La majoria de la música és a 44,1 kHz. Les d'una altra freqüència (sobretot 48 kHz, típica dels vídeos de YouTube) ara haurien de sonar bé, però si alguna se salta, són les primeres que convé tornar a descarregar.";
+"La que más: %@" = "La que més: %@";
 "Las canciones cuyo álbum se llama así no salen como un álbum más: tienen su propia casilla en Álbumes (si la activas) y su apartado en Biblioteca." = "Les cançons amb un àlbum que es diu així no surten com un àlbum més: tenen la seva casella a Àlbums (si l'actives) i el seu apartat a Biblioteca.";
 "Las canciones cuyo álbum se llama así no salen en Álbumes: tienen su propio apartado (primera casilla de Álbumes y en Listas)." = "Les cançons amb un àlbum que es diu així no surten a Àlbums: tenen el seu propi apartat (primera casella d'Àlbums i a Llistes).";
 "Las colaboraciones («Bruno Mars, Anderson .Paak», «Ye feat. …») se separan en cada artista. Aquí pones los nombres que llevan coma o «&» y son un solo artista, como «Tyler, The Creator»." = "Les col·laboracions («Bruno Mars, Anderson .Paak», «Ye feat. …») se separen en cada artista. Aquí hi poses els noms que porten coma o «&» i són un sol artista, com «Tyler, The Creator».";
@@ -242,6 +244,7 @@
 "Listas inteligentes" = "Llistes intel·ligents";
 "Listas y playlists" = "Llistes i playlists";
 "Lo que más suena es" = "El que més sona és";
+"Lo que más: %@" = "El que més: %@";
 "Lo que ocultes no sale en ningún sitio de la app, pero no se borra. También puedes ocultar una canción desde su menú ⋯." = "El que amaguis no surt enlloc de l'app, però no s'esborra. També pots amagar una cançó des del seu menú ⋯.";
 "Los últimos 15 segundos la música se va apagando en vez de cortarse de golpe." = "Els darrers 15 segons la música es va apagant en lloc de tallar-se de cop.";
 "Manualmente" = "Manualment";
@@ -400,10 +403,13 @@
 "Tono" = "To";
 "Tras %lld canciones" = "Després de %lld cançons";
 "Tu artista favorito" = "El teu artista preferit";
+"Tu artista nº %lld" = "El teu artista núm. %lld";
 "Tu canción del momento" = "La teva cançó del moment";
 "Tu canción nº 1" = "La teva cançó núm. 1";
 "Tu música, en resumen" = "La teva música, en resum";
+"Tu playlist más escuchada" = "La teva playlist més escoltada";
 "Tu resumen" = "El teu resum";
+"Tu top %lld" = "El teu top %lld";
 "Turquesa" = "Turquesa";
 "Tus listas" = "Les teves llistes";
 "Título" = "Títol";

@@ -26,6 +26,7 @@
 "Agregadas recientemente" = "最近添加";
 "Agudos" = "高音";
 "Ahora mismo cumplen las reglas %lld canciones." = "目前有 %lld 首歌曲符合规则。";
+"Ahora, los artistas" = "接下来是艺人";
 "Ajustes" = "设置";
 "Al acabar la canción actual" = "当前歌曲结束时";
 "Al azar" = "随机";
@@ -222,6 +223,7 @@
 "La canción que suena, con sus controles." = "正在播放的歌曲及其控制。";
 "La cola está vacía" = "队列为空";
 "La mayoría de la música está a 44,1 kHz. Las de otra frecuencia (sobre todo 48 kHz, típica de vídeos de YouTube) ahora deberían sonar bien, pero si alguna se salta, son las primeras que conviene volver a descargar." = "大部分音乐为 44.1 kHz。其他采样率的歌曲（尤其是 YouTube 视频常见的 48 kHz）现在应能正常播放；如果有歌被跳过，最好先重新下载这些。";
+"La que más: %@" = "最常听：%@";
 "Las canciones cuyo álbum se llama así no salen como un álbum más: tienen su propia casilla en Álbumes (si la activas) y su apartado en Biblioteca." = "专辑名为此名称的歌曲不会作为普通专辑显示：它们在专辑中有自己的格子（如已开启），并在资料库中有单独分类。";
 "Las colaboraciones («Bruno Mars, Anderson .Paak», «Ye feat. …») se separan en cada artista. Aquí pones los nombres que llevan coma o «&» y son un solo artista, como «Tyler, The Creator»." = "合作歌曲（“Bruno Mars, Anderson .Paak”“Ye feat. …”）会拆分到每位艺人。在这里填写带逗号或“&”但其实是同一位艺人的名字，比如“Tyler, The Creator”。";
 "Lavanda" = "薰衣草色";
@@ -238,6 +240,7 @@
 "Listas inteligentes" = "智能歌单";
 "Listas y playlists" = "列表和歌单";
 "Lo que más suena es" = "你最常听的是";
+"Lo que más: %@" = "最常听：%@";
 "Lo que ocultes no sale en ningún sitio de la app, pero no se borra. También puedes ocultar una canción desde su menú ⋯." = "隐藏的内容不会出现在 App 任何地方，但不会被删除。也可以在歌曲的 ⋯ 菜单中隐藏。";
 "Los últimos 15 segundos la música se va apagando en vez de cortarse de golpe." = "最后 15 秒音乐会逐渐变弱，而不是突然停止。";
 "Manualmente" = "手动";
@@ -395,10 +398,13 @@
 "Tono" = "音调";
 "Tras %lld canciones" = "%lld 首歌后";
 "Tu artista favorito" = "你最爱的艺人";
+"Tu artista nº %lld" = "你的第 %lld 名艺人";
 "Tu canción del momento" = "你的当下之歌";
 "Tu canción nº 1" = "你的第 1 名歌曲";
 "Tu música, en resumen" = "你的音乐回顾";
+"Tu playlist más escuchada" = "你最常听的歌单";
 "Tu resumen" = "你的回顾";
+"Tu top %lld" = "你的前 %lld 名";
 "Turquesa" = "绿松石色";
 "Tus listas" = "你的歌单";
 "Título" = "标题";

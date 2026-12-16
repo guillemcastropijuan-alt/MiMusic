@@ -26,6 +26,7 @@
 "Agregadas recientemente" = "최근 추가됨";
 "Agudos" = "고음";
 "Ahora mismo cumplen las reglas %lld canciones." = "지금 %lld곡이 규칙에 맞습니다.";
+"Ahora, los artistas" = "이제 아티스트";
 "Ajustes" = "설정";
 "Al acabar la canción actual" = "현재 곡이 끝나면";
 "Al azar" = "무작위";
@@ -222,6 +223,7 @@
 "La canción que suena, con sus controles." = "재생 중인 곡과 컨트롤.";
 "La cola está vacía" = "대기열이 비어 있습니다";
 "La mayoría de la música está a 44,1 kHz. Las de otra frecuencia (sobre todo 48 kHz, típica de vídeos de YouTube) ahora deberían sonar bien, pero si alguna se salta, son las primeras que conviene volver a descargar." = "대부분의 음악은 44.1 kHz입니다. 다른 레이트(특히 YouTube 영상에 흔한 48 kHz)의 곡도 이제 잘 재생되지만, 건너뛰는 곡이 있다면 먼저 다시 받아 보세요.";
+"La que más: %@" = "가장 많이 들은 곡: %@";
 "Las canciones cuyo álbum se llama así no salen como un álbum más: tienen su propia casilla en Álbumes (si la activas) y su apartado en Biblioteca." = "앨범 이름이 이것인 곡은 일반 앨범으로 나오지 않고, 앨범에 별도 칸(켠 경우)과 보관함에 별도 항목이 생깁니다.";
 "Las colaboraciones («Bruno Mars, Anderson .Paak», «Ye feat. …») se separan en cada artista. Aquí pones los nombres que llevan coma o «&» y son un solo artista, como «Tyler, The Creator»." = "콜라보(‘Bruno Mars, Anderson .Paak’, ‘Ye feat. …’)는 각 아티스트로 나뉩니다. 쉼표나 ‘&’가 있지만 한 아티스트인 이름(예: ‘Tyler, The Creator’)을 여기에 넣으세요.";
 "Lavanda" = "라벤더";
@@ -238,6 +240,7 @@
 "Listas inteligentes" = "스마트 목록";
 "Listas y playlists" = "목록과 플레이리스트";
 "Lo que más suena es" = "가장 많이 들은 장르";
+"Lo que más: %@" = "가장 많이: %@";
 "Lo que ocultes no sale en ningún sitio de la app, pero no se borra. También puedes ocultar una canción desde su menú ⋯." = "숨긴 항목은 앱 어디에도 나오지 않지만 삭제되지는 않습니다. 곡의 ⋯ 메뉴에서도 숨길 수 있습니다.";
 "Los últimos 15 segundos la música se va apagando en vez de cortarse de golpe." = "마지막 15초 동안 음악이 갑자기 끊기지 않고 서서히 줄어듭니다.";
 "Manualmente" = "직접";
@@ -395,10 +398,13 @@
 "Tono" = "음정";
 "Tras %lld canciones" = "%lld곡 후";
 "Tu artista favorito" = "가장 좋아하는 아티스트";
+"Tu artista nº %lld" = "나의 %lld위 아티스트";
 "Tu canción del momento" = "지금 나의 노래";
 "Tu canción nº 1" = "나의 1위 곡";
 "Tu música, en resumen" = "나의 음악 요약";
+"Tu playlist más escuchada" = "가장 많이 들은 플레이리스트";
 "Tu resumen" = "나의 요약";
+"Tu top %lld" = "나의 톱 %lld";
 "Turquesa" = "청록";
 "Tus listas" = "내 목록";
 "Título" = "제목";

@@ -27,6 +27,7 @@
 "Agregadas recientemente" = "Recently added";
 "Agudos" = "Treble";
 "Ahora mismo cumplen las reglas %lld canciones." = "%lld songs match the rules right now.";
+"Ahora, los artistas" = "Now, the artists";
 "Ajustes" = "Settings";
 "Al acabar la canción actual" = "When the current song ends";
 "Al azar" = "Random";
@@ -225,6 +226,7 @@
 "La canción que suena, con sus controles." = "The song that's playing, with its controls.";
 "La cola está vacía" = "The queue is empty";
 "La mayoría de la música está a 44,1 kHz. Las de otra frecuencia (sobre todo 48 kHz, típica de vídeos de YouTube) ahora deberían sonar bien, pero si alguna se salta, son las primeras que conviene volver a descargar." = "Most music is 44.1 kHz. Songs at other rates (especially 48 kHz, typical of YouTube videos) should play fine now, but if one gets skipped, those are the first ones worth downloading again.";
+"La que más: %@" = "Top song: %@";
 "Las canciones cuyo álbum se llama así no salen como un álbum más: tienen su propia casilla en Álbumes (si la activas) y su apartado en Biblioteca." = "Songs whose album has this name don't show as a regular album: they get their own tile in Albums (if enabled) and their own section in Library.";
 "Las canciones cuyo álbum se llama así no salen en Álbumes: tienen su propio apartado (primera casilla de Álbumes y en Listas)." = "Songs whose album has this name don't appear in Albums: they get their own section (first tile in Albums and in Playlists).";
 "Las colaboraciones («Bruno Mars, Anderson .Paak», «Ye feat. …») se separan en cada artista. Aquí pones los nombres que llevan coma o «&» y son un solo artista, como «Tyler, The Creator»." = "Collaborations (“Bruno Mars, Anderson .Paak”, “Ye feat. …”) are split into each artist. Here you add names that contain a comma or “&” but are a single artist, like “Tyler, The Creator”.";
@@ -242,6 +244,7 @@
 "Listas inteligentes" = "Smart playlists";
 "Listas y playlists" = "Lists and playlists";
 "Lo que más suena es" = "What you play most is";
+"Lo que más: %@" = "Most played: %@";
 "Lo que ocultes no sale en ningún sitio de la app, pero no se borra. También puedes ocultar una canción desde su menú ⋯." = "Anything you hide won't appear anywhere in the app, but it isn't deleted. You can also hide a song from its ⋯ menu.";
 "Los últimos 15 segundos la música se va apagando en vez de cortarse de golpe." = "In the last 15 seconds the music fades out instead of stopping abruptly.";
 "Manualmente" = "Manually";
@@ -400,10 +403,13 @@
 "Tono" = "Pitch";
 "Tras %lld canciones" = "After %lld songs";
 "Tu artista favorito" = "Your favorite artist";
+"Tu artista nº %lld" = "Your #%lld artist";
 "Tu canción del momento" = "Your song of the moment";
 "Tu canción nº 1" = "Your #1 song";
 "Tu música, en resumen" = "Your music, wrapped up";
+"Tu playlist más escuchada" = "Your most played playlist";
 "Tu resumen" = "Your recap";
+"Tu top %lld" = "Your top %lld";
 "Turquesa" = "Turquoise";
 "Tus listas" = "Your playlists";
 "Título" = "Title";

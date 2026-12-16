@@ -26,6 +26,7 @@
 "Agregadas recientemente" = "Adicionadas recentemente";
 "Agudos" = "Agudos";
 "Ahora mismo cumplen las reglas %lld canciones." = "Neste momento %lld músicas cumprem as regras.";
+"Ahora, los artistas" = "Agora, os artistas";
 "Ajustes" = "Ajustes";
 "Al acabar la canción actual" = "Quando a música atual acabar";
 "Al azar" = "Aleatório";
@@ -222,6 +223,7 @@
 "La canción que suena, con sus controles." = "A música que está tocando, com seus controles.";
 "La cola está vacía" = "A fila está vazia";
 "La mayoría de la música está a 44,1 kHz. Las de otra frecuencia (sobre todo 48 kHz, típica de vídeos de YouTube) ahora deberían sonar bien, pero si alguna se salta, son las primeras que conviene volver a descargar." = "A maioria das músicas está em 44,1 kHz. As de outra frequência (sobretudo 48 kHz, típica de vídeos do YouTube) agora devem tocar bem, mas se alguma for pulada, são as primeiras que vale baixar de novo.";
+"La que más: %@" = "A mais tocada: %@";
 "Las canciones cuyo álbum se llama así no salen como un álbum más: tienen su propia casilla en Álbumes (si la activas) y su apartado en Biblioteca." = "As músicas cujo álbum tem este nome não aparecem como mais um álbum: têm seu próprio quadro em Álbuns (se ativar) e sua seção na Biblioteca.";
 "Las colaboraciones («Bruno Mars, Anderson .Paak», «Ye feat. …») se separan en cada artista. Aquí pones los nombres que llevan coma o «&» y son un solo artista, como «Tyler, The Creator»." = "As colaborações («Bruno Mars, Anderson .Paak», «Ye feat. …») são separadas em cada artista. Aqui você põe os nomes que levam vírgula ou «&» e são um só artista, como «Tyler, The Creator».";
 "Lavanda" = "Lavanda";
@@ -238,6 +240,7 @@
 "Listas inteligentes" = "Listas inteligentes";
 "Listas y playlists" = "Listas e playlists";
 "Lo que más suena es" = "O que mais toca é";
+"Lo que más: %@" = "A mais tocada: %@";
 "Lo que ocultes no sale en ningún sitio de la app, pero no se borra. También puedes ocultar una canción desde su menú ⋯." = "O que você ocultar não aparece em nenhum lugar do app, mas não é apagado. Também pode ocultar uma música pelo menu ⋯.";
 "Los últimos 15 segundos la música se va apagando en vez de cortarse de golpe." = "Nos últimos 15 segundos a música vai diminuindo em vez de cortar de repente.";
 "Manualmente" = "Manualmente";
@@ -395,10 +398,13 @@
 "Tono" = "Tom";
 "Tras %lld canciones" = "Após %lld músicas";
 "Tu artista favorito" = "Seu artista favorito";
+"Tu artista nº %lld" = "Seu artista nº %lld";
 "Tu canción del momento" = "Sua música do momento";
 "Tu canción nº 1" = "Sua música nº 1";
 "Tu música, en resumen" = "Sua música, em resumo";
+"Tu playlist más escuchada" = "Sua playlist mais ouvida";
 "Tu resumen" = "Seu resumo";
+"Tu top %lld" = "Seu top %lld";
 "Turquesa" = "Turquesa";
 "Tus listas" = "Suas listas";
 "Título" = "Título";

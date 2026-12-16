@@ -26,6 +26,7 @@
 "Agregadas recientemente" = "Kürzlich hinzugefügt";
 "Agudos" = "Höhen";
 "Ahora mismo cumplen las reglas %lld canciones." = "Gerade erfüllen %lld Titel die Regeln.";
+"Ahora, los artistas" = "Jetzt die Künstler";
 "Ajustes" = "Einstellungen";
 "Al acabar la canción actual" = "Wenn der aktuelle Titel endet";
 "Al azar" = "Zufällig";
@@ -222,6 +223,7 @@
 "La canción que suena, con sus controles." = "Der laufende Titel mit seinen Steuerelementen.";
 "La cola está vacía" = "Die Warteschlange ist leer";
 "La mayoría de la música está a 44,1 kHz. Las de otra frecuencia (sobre todo 48 kHz, típica de vídeos de YouTube) ahora deberían sonar bien, pero si alguna se salta, son las primeras que conviene volver a descargar." = "Die meiste Musik hat 44,1 kHz. Titel mit anderen Raten (vor allem 48 kHz, typisch für YouTube-Videos) sollten jetzt gut laufen; wird einer übersprungen, lohnt es sich, diese zuerst neu herunterzuladen.";
+"La que más: %@" = "Top-Titel: %@";
 "Las canciones cuyo álbum se llama así no salen como un álbum más: tienen su propia casilla en Álbumes (si la activas) y su apartado en Biblioteca." = "Titel, deren Album so heißt, erscheinen nicht als normales Album: Sie haben eine eigene Kachel in Alben (falls aktiviert) und einen eigenen Bereich in der Mediathek.";
 "Las colaboraciones («Bruno Mars, Anderson .Paak», «Ye feat. …») se separan en cada artista. Aquí pones los nombres que llevan coma o «&» y son un solo artista, como «Tyler, The Creator»." = "Kollaborationen („Bruno Mars, Anderson .Paak“, „Ye feat. …“) werden in einzelne Künstler aufgeteilt. Hier trägst du Namen mit Komma oder „&“ ein, die ein einziger Künstler sind, z. B. „Tyler, The Creator“.";
 "Lavanda" = "Lavendel";
@@ -238,6 +240,7 @@
 "Listas inteligentes" = "Intelligente Playlists";
 "Listas y playlists" = "Listen und Playlists";
 "Lo que más suena es" = "Am meisten läuft";
+"Lo que más: %@" = "Am meisten: %@";
 "Lo que ocultes no sale en ningún sitio de la app, pero no se borra. También puedes ocultar una canción desde su menú ⋯." = "Was du ausblendest, erscheint nirgends in der App, wird aber nicht gelöscht. Du kannst einen Titel auch über sein ⋯-Menü ausblenden.";
 "Los últimos 15 segundos la música se va apagando en vez de cortarse de golpe." = "In den letzten 15 Sekunden wird die Musik ausgeblendet, statt abrupt zu stoppen.";
 "Manualmente" = "Manuell";
@@ -395,10 +398,13 @@
 "Tono" = "Tonhöhe";
 "Tras %lld canciones" = "Nach %lld Titeln";
 "Tu artista favorito" = "Dein Lieblingskünstler";
+"Tu artista nº %lld" = "Dein Künstler Nr. %lld";
 "Tu canción del momento" = "Dein Song des Moments";
 "Tu canción nº 1" = "Dein Titel Nr. 1";
 "Tu música, en resumen" = "Deine Musik im Rückblick";
+"Tu playlist más escuchada" = "Deine meistgehörte Playlist";
 "Tu resumen" = "Dein Rückblick";
+"Tu top %lld" = "Deine Top %lld";
 "Turquesa" = "Türkis";
 "Tus listas" = "Deine Playlists";
 "Título" = "Titel";
