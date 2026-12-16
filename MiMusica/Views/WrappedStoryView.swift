@@ -154,14 +154,20 @@ struct WrappedStoryView: View {
     }
     typealias RankedSong = StatsStore.RankedSong
 
-    /// Una canción distinta para cada pantalla. Primero se reservan las que tienen que
-    /// ir en un sitio concreto (tu nº 1, una del top 5, la de cada artista, álbum,
-    /// playlist y género) y luego el resto de pantallas cogen las siguientes sin repetir.
+    /// Canción de fondo de cada pantalla. Las de "lo más escuchado" (tu nº 1, cada artista,
+    /// tu álbum nº 1, tu playlist y tu género) ponen SU más escuchada aunque se repita;
+    /// el resto de pantallas cogen canciones que aún no hayan sonado.
     private var slideSongs: [Slide: Song] {
         var used = Set<String>()
         var result: [Slide: Song] = [:]
         let ranked = summary.topSongs.map(\.song)
         /// La primera de la lista que no haya salido; si todas han salido, la primera
+        /// La más escuchada de esa categoría, aunque ya haya sonado en otra pantalla
+        func best(_ candidates: [Song], for slide: Slide) {
+            guard result[slide] == nil, let pick = candidates.first else { return }
+            used.insert(pick.id)
+            result[slide] = pick
+        }
         func take(_ candidates: [Song], for slide: Slide) {
             guard result[slide] == nil else { return }
             if let pick = candidates.first(where: { !used.contains($0.id) }) ?? candidates.first {
@@ -170,11 +176,11 @@ struct WrappedStoryView: View {
             }
         }
         // 1. Tu canción nº 1 y, en "Canciones más escuchadas", otra de ese top 5
-        take(Array(ranked.prefix(1)), for: .topSong)
+        best(Array(ranked.prefix(1)), for: .topSong)
         take(Array(ranked.dropFirst().prefix(4)), for: .topSongs)
         // 2. Cada artista suena con sus canciones (de su más escuchada hacia abajo)
         for i in 0..<min(5, summary.topArtists.count) {
-            take(topSongs(of: summary.topArtists[i].name).map(\.song), for: .artist(i))
+            best(topSongs(of: summary.topArtists[i].name).map(\.song), for: .artist(i))
         }
         // Las pantallas del top de artistas suenan con canciones de esos artistas
         let fromTopArtists = summary.topArtists.prefix(5).flatMap { topSongs(of: $0.name).map(\.song) }
@@ -183,11 +189,11 @@ struct WrappedStoryView: View {
         // 3. Álbumes: la mejor del nº 1 o, si ya ha salido, otra de ese álbum
         if let album = topAlbums.first {
             let ofAlbum = ranked.filter { $0.album == album.best.album }
-            take([album.best] + ofAlbum, for: .albums)
+            best([album.best] + ofAlbum, for: .albums)
         }
         // 4. Playlist y género
-        if let pl = topPlaylist { take(pl.songs, for: .playlist) }
-        if let genre = topGenre?.name { take(ranked.filter { $0.genre == genre }, for: .genre) }
+        if let pl = topPlaylist { best(pl.songs, for: .playlist) }
+        if let genre = topGenre?.name { best(ranked.filter { $0.genre == genre }, for: .genre) }
         // 5. El resto de pantallas, en orden, con las siguientes de tu ranking
         for slide in slides { take(ranked, for: slide) }
         return result
