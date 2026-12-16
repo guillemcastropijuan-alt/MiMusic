@@ -412,13 +412,17 @@ struct StoryBackdrop: View {
     var body: some View {
         let art = song.flatMap { UIImage(contentsOfFile: Paths.artworkFile(for: $0.id).path) }
         let base = song.map { ArtworkColors.shared.color(for: $0) } ?? colors.first ?? .purple
+        // El fondo nunca puede hacer la pantalla más grande: todo va encima de un
+        // rectángulo del tamaño de la pantalla y se recorta a él
+        Color.clear.overlay {
         TimelineView(.animation) { tl in
             let t = tl.date.timeIntervalSinceReferenceDate
             ZStack {
                 LinearGradient(colors: [base, colors.last ?? .black], startPoint: .top, endPoint: .bottom)
                 if let art, style == .artwork {
-                    Image(uiImage: art)
-                        .resizable().scaledToFill()
+                    Color.clear.overlay {
+                        Image(uiImage: art).resizable().scaledToFill()
+                    }
                         .scaleEffect(1.5 + 0.08 * sin(t / 3))
                         .rotationEffect(.degrees(6 * sin(t / 5)))
                         .blur(radius: 45)
@@ -448,6 +452,8 @@ struct StoryBackdrop: View {
                                startPoint: .top, endPoint: .bottom)
             }
         }
+        }
+        .clipped()
     }
 }
 
@@ -477,7 +483,7 @@ private struct PulseRings: View {
     var body: some View {
         TimelineView(.animation) { tl in
             let t = tl.date.timeIntervalSinceReferenceDate
-            ZStack {
+            Color.clear.frame(width: 100, height: 100).overlay {
                 ForEach(0..<3, id: \.self) { i in
                     let p = (t / 1.8 + Double(i) / 3).truncatingRemainder(dividingBy: 1)
                     Circle()
