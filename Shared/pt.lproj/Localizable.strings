@@ -405,6 +405,8 @@
 "Tu playlist más escuchada" = "Sua playlist mais ouvida";
 "Tu resumen" = "Seu resumo";
 "Tu top %lld" = "Seu top %lld";
+"Tu álbum favorito" = "Seu álbum favorito";
+"Tu álbum nº %lld" = "Seu álbum nº %lld";
 "Turquesa" = "Turquesa";
 "Tus listas" = "Suas listas";
 "Tus álbumes más escuchados" = "Seus álbuns mais ouvidos";
@@ -429,6 +431,7 @@
 "Volver a leer las etiquetas de todas las canciones" = "Ler de novo as tags de todas as músicas";
 "Volver a lo normal" = "Voltar ao normal";
 "Volver al diseño original" = "Voltar ao design original";
+"Y ahora, los álbumes" = "E agora, os álbuns";
 "Z → A" = "Z → A";
 "canciones" = "músicas";
 "contiene" = "contém";

@@ -410,6 +410,8 @@
 "Tu playlist más escuchada" = "La teva playlist més escoltada";
 "Tu resumen" = "El teu resum";
 "Tu top %lld" = "El teu top %lld";
+"Tu álbum favorito" = "El teu àlbum preferit";
+"Tu álbum nº %lld" = "El teu àlbum núm. %lld";
 "Turquesa" = "Turquesa";
 "Tus listas" = "Les teves llistes";
 "Tus álbumes más escuchados" = "Els teus àlbums més escoltats";
@@ -434,6 +436,7 @@
 "Volver a leer las etiquetas de todas las canciones" = "Torna a llegir les etiquetes de totes les cançons";
 "Volver a lo normal" = "Torna al normal";
 "Volver al diseño original" = "Torna al disseny original";
+"Y ahora, los álbumes" = "I ara, els àlbums";
 "Z → A" = "Z → A";
 "canciones" = "cançons";
 "contiene" = "conté";

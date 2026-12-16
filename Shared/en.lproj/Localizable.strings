@@ -410,6 +410,8 @@
 "Tu playlist más escuchada" = "Your most played playlist";
 "Tu resumen" = "Your recap";
 "Tu top %lld" = "Your top %lld";
+"Tu álbum favorito" = "Your favorite album";
+"Tu álbum nº %lld" = "Your #%lld album";
 "Turquesa" = "Turquoise";
 "Tus listas" = "Your playlists";
 "Tus álbumes más escuchados" = "Your top albums";
@@ -434,6 +436,7 @@
 "Volver a leer las etiquetas de todas las canciones" = "Re-read the tags of all songs";
 "Volver a lo normal" = "Back to normal";
 "Volver al diseño original" = "Reset to the original design";
+"Y ahora, los álbumes" = "And now, the albums";
 "Z → A" = "Z → A";
 "canciones" = "songs";
 "contiene" = "contains";

@@ -1,5 +1,6 @@
 import SwiftUI
 import AVFoundation
+import CoreImage
 
 /// Música de fondo del resumen: un trozo de una canción distinta en cada pantalla,
 /// pasando de una a otra con un fundido (como el Wrapped de Spotify)
@@ -70,7 +71,7 @@ struct WrappedStoryView: View {
     enum Slide: Hashable {
         case intro, minutes, plays, topSong, topSongs
         case artistsIntro, artist(Int), topArtists
-        case albums, playlist, genre, outro
+        case albumsIntro, album(Int), albums, playlist, genre, outro
     }
 
     private var slides: [Slide] {
@@ -84,7 +85,13 @@ struct WrappedStoryView: View {
             for i in stride(from: artists - 1, through: 0, by: -1) { s.append(.artist(i)) }
         }
         if artists > 1 { s.append(.topArtists) }
-        if !topAlbums.isEmpty { s.append(.albums) }
+        let albums = topAlbums.count
+        if albums > 0 {
+            s.append(.albumsIntro)
+            // Del 5.º al 1.º, como con los artistas
+            for i in stride(from: albums - 1, through: 0, by: -1) { s.append(.album(i)) }
+        }
+        if albums > 1 { s.append(.albums) }
         if topPlaylist != nil { s.append(.playlist) }
         if topGenre != nil { s.append(.genre) }
         return s + [.outro]
@@ -106,24 +113,32 @@ struct WrappedStoryView: View {
         return counts.max { $0.value < $1.value }.map { ($0.key, $0.value) }
     }
 
-    /// Top 5 álbumes (sumando las escuchas de sus canciones) con su canción más escuchada
-    private var topAlbums: [(name: String, artist: String, plays: Int, best: Song)] {
-        var groups: [String: (name: String, artist: String, plays: Int, best: Song, bestCount: Int)] = [:]
+    struct TopAlbum {
+        let name: String
+        let artist: String
+        let plays: Int
+        let minutes: Int
+        let songs: [StatsStore.RankedSong]   // sus canciones más escuchadas, de más a menos
+        var best: Song { songs[0].song }
+    }
+
+    /// Top 5 álbumes (sumando las escuchas de sus canciones) con sus canciones más escuchadas
+    private var topAlbums: [TopAlbum] {
+        var groups: [String: (name: String, artist: String, plays: Int, songs: [StatsStore.RankedSong])] = [:]
         for item in summary.topSongs {
             let s = item.song
             guard s.album != "Álbum desconocido", !library.isSingle(s) else { continue }
             let artist = s.albumArtist ?? s.artist
             let key = s.album.lowercased() + "|" + artist.lowercased()
-            if var g = groups[key] {
-                g.plays += item.count
-                if item.count > g.bestCount { g.best = s; g.bestCount = item.count }
-                groups[key] = g
-            } else {
-                groups[key] = (s.album, artist, item.count, s, item.count)
-            }
+            groups[key, default: (s.album, artist, 0, [])].plays += item.count
+            groups[key]?.songs.append(item)
         }
-        return groups.values.sorted { $0.plays > $1.plays }.prefix(5)
-            .map { ($0.name, $0.artist, $0.plays, $0.best) }
+        return groups.values.sorted { $0.plays > $1.plays }.prefix(5).map { g in
+            let songs = g.songs.sorted { $0.count > $1.count }
+            let secs = songs.reduce(0.0) { $0 + Double($1.count) * $1.song.duration }
+            return TopAlbum(name: g.name, artist: g.artist, plays: g.plays,
+                            minutes: Int(secs / 60), songs: Array(songs.prefix(5)))
+        }
     }
 
     /// Tu playlist más escuchada (por las escuchas de sus canciones en este periodo)
@@ -191,10 +206,13 @@ struct WrappedStoryView: View {
         take(fromTopArtists, for: .topArtists)
         take(fromTopArtists, for: .artistsIntro)
         // 3. Álbumes: la mejor del nº 1 o, si ya ha salido, otra de ese álbum
-        if let album = topAlbums.first {
-            let ofAlbum = ranked.filter { $0.album == album.best.album }
-            best([album.best] + ofAlbum, for: .albums)
-        }
+        // Cada álbum suena con su canción más escuchada
+        let albumList = topAlbums
+        for (i, album) in albumList.enumerated() { best(album.songs.map(\.song), for: .album(i)) }
+        // La entrada y la lista de álbumes: canciones de esos álbumes, las más escuchadas primero
+        let fromTopAlbums = albumList.flatMap(\.songs).sorted { $0.count > $1.count }.map(\.song)
+        take(fromTopAlbums, for: .albums)
+        take(fromTopAlbums, for: .albumsIntro)
         // 4. Playlist y género
         if let pl = topPlaylist { best(pl.songs, for: .playlist) }
         if let genre = topGenre?.name { best(ranked.filter { $0.genre == genre }, for: .genre) }
@@ -274,7 +292,7 @@ struct WrappedStoryView: View {
 
     private func backdropStyle(_ s: Slide) -> StoryBackdrop.Style {
         switch s {
-        case .intro, .outro, .artistsIntro: return .blobs
+        case .intro, .outro, .artistsIntro, .albumsIntro: return .blobs
         case .minutes, .plays, .genre: return .rings
         default: return .artwork
         }
@@ -374,13 +392,39 @@ struct WrappedStoryView: View {
         case .artist(let i):
             let a = summary.topArtists[i]
             ArtistSlide(kicker: i == 0 ? loc("Tu artista favorito") : loc("Tu artista nº %lld", i + 1),
-                        rank: i + 1, artist: a, songs: topSongs(of: a.name), confetti: i == 0)
+                        rank: i + 1, artist: a, songs: topSongs(of: a.name), playingID: playingID, confetti: i == 0)
         case .topArtists:
             RankingSlide(title: loc("Artistas más escuchados"), playingArtist: song?.artist,
                          rows: summary.topArtists.prefix(5).map {
                              RankingSlide.Row(id: $0.id, title: $0.name, subtitle: loc("%lld canciones", $0.songs),
                                               trailing: "\($0.minutes) min", song: nil, artist: $0.name)
                          })
+        case .albumsIntro:
+            let albums = topAlbums
+            VStack(spacing: 20) {
+                Spacer()
+                Appear(delay: 0.1) { Text("Y ahora, los álbumes").font(.title2.weight(.bold)).opacity(0.9) }
+                Appear(delay: 0.6, scale: 0.5) {
+                    GlowText(loc("Tu top %lld", albums.count), size: 64)
+                }
+                Appear(delay: 1.2) {
+                    // Las carátulas en abanico
+                    ZStack {
+                        ForEach(Array(albums.enumerated().reversed()), id: \.offset) { i, a in
+                            CardArtwork(song: a.best, size: 110)
+                                .shadow(color: .black.opacity(0.35), radius: 10, y: 6)
+                                .rotationEffect(.degrees(Double(i - albums.count / 2) * 9))
+                                .offset(x: CGFloat(i - albums.count / 2) * 46, y: CGFloat(abs(i - albums.count / 2)) * 10)
+                        }
+                    }
+                    .frame(height: 160)
+                }
+                Spacer()
+            }
+        case .album(let i):
+            let a = topAlbums[i]
+            AlbumSlide(kicker: i == 0 ? loc("Tu álbum favorito") : loc("Tu álbum nº %lld", i + 1),
+                       rank: i + 1, album: a, playingID: playingID, confetti: i == 0)
         case .albums:
             AlbumsSlide(albums: topAlbums)
         case .playlist:
@@ -446,112 +490,163 @@ struct WrappedStoryView: View {
 
 // MARK: - Fondos vivos
 
-/// Fondo animado: la carátula de la canción que suena, difuminada y moviéndose,
-/// con manchas de color que flotan (o anillos que laten)
+/// Fondo animado: la carátula de la canción que suena, difuminada y moviéndose despacio,
+/// con manchas de color que flotan (o anillos que se abren) y notitas que suben.
+/// Todo se mueve con animaciones del sistema (no se redibuja cada fotograma), así va fluido.
 struct StoryBackdrop: View {
     enum Style { case artwork, blobs, rings }
     let song: Song?
     let colors: [Color]
     let style: Style
+    @State private var drift = false
 
     var body: some View {
-        let art = song.flatMap { UIImage(contentsOfFile: Paths.artworkFile(for: $0.id).path) }
         let base = song.map { ArtworkColors.shared.color(for: $0) } ?? colors.first ?? .purple
-        // El fondo nunca puede hacer la pantalla más grande: todo va encima de un
-        // rectángulo del tamaño de la pantalla y se recorta a él
         Color.clear.overlay {
-        TimelineView(.animation) { tl in
-            let t = tl.date.timeIntervalSinceReferenceDate
             ZStack {
                 LinearGradient(colors: [base, colors.last ?? .black], startPoint: .top, endPoint: .bottom)
-                if let art, style == .artwork {
+                if style == .artwork, let song, let art = BlurredArtwork.image(for: song) {
                     Color.clear.overlay {
                         Image(uiImage: art).resizable().scaledToFill()
                     }
-                        .scaleEffect(1.5 + 0.08 * sin(t / 3))
-                        .rotationEffect(.degrees(6 * sin(t / 5)))
-                        .blur(radius: 45)
-                        .opacity(0.85)
+                    .scaleEffect(drift ? 1.65 : 1.45)
+                    .rotationEffect(.degrees(drift ? 5 : -5))
+                    .opacity(0.85)
                 }
-                // Manchas de color que flotan
-                ForEach(0..<4, id: \.self) { i in
+                // Manchas de color (degradados suaves, sin desenfoque: mucho más ligeras)
+                ForEach(0..<3, id: \.self) { i in
                     let c = i % 2 == 0 ? (colors.first ?? .pink) : base
                     Circle()
-                        .fill(c.opacity(style == .artwork ? 0.35 : 0.65))
-                        .frame(width: 320, height: 320)
-                        .blur(radius: 60)
-                        .offset(x: 150 * cos(t / (3 + Double(i)) + Double(i) * 1.7),
-                                y: 260 * sin(t / (4 + Double(i)) + Double(i)))
+                        .fill(RadialGradient(colors: [c.opacity(style == .artwork ? 0.45 : 0.8), c.opacity(0)],
+                                             center: .center, startRadius: 0, endRadius: 220))
+                        .frame(width: 440, height: 440)
+                        .offset(x: (drift ? 1 : -1) * CGFloat(120 + i * 30) * (i == 1 ? -1 : 1),
+                                y: (drift ? -1 : 1) * CGFloat(180 + i * 60))
                 }
-                if style == .rings {
-                    ForEach(0..<5, id: \.self) { i in
-                        let phase = (t / 2.5 + Double(i) / 5).truncatingRemainder(dividingBy: 1)
-                        Circle()
-                            .strokeBorder(.white.opacity(0.18 * (1 - phase)), lineWidth: 2)
-                            .frame(width: 120 + 700 * phase, height: 120 + 700 * phase)
-                    }
-                }
-                FloatingNotes(time: t)
-                // Grano suave y oscurecido abajo para que se lea bien
+                if style == .rings { OpeningRings() }
+                FloatingNotes()
                 LinearGradient(colors: [.black.opacity(0.15), .black.opacity(0.05), .black.opacity(0.55)],
                                startPoint: .top, endPoint: .bottom)
             }
         }
-        }
         .clipped()
+        .drawingGroup() // se pinta de una vez en la GPU
+        .onAppear {
+            withAnimation(.easeInOut(duration: 7).repeatForever(autoreverses: true)) { drift = true }
+        }
+    }
+}
+
+/// Carátulas ya difuminadas y pequeñas (se calcula una vez por canción)
+@MainActor
+enum BlurredArtwork {
+    private static var cache: [String: UIImage] = [:]
+    private static let context = CIContext()
+
+    static func image(for song: Song) -> UIImage? {
+        if let hit = cache[song.id] { return hit }
+        guard let source = UIImage(contentsOfFile: Paths.artworkFile(for: song.id).path),
+              let input = CIImage(image: source) else { return nil }
+        let scale = 160 / max(input.extent.width, 1)
+        let small = input.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
+        let blurred = small.clampedToExtent().applyingGaussianBlur(sigma: 14).cropped(to: small.extent)
+        guard let cg = context.createCGImage(blurred, from: small.extent) else { return nil }
+        let image = UIImage(cgImage: cg)
+        cache[song.id] = image
+        return image
+    }
+}
+
+/// Anillos que salen del centro y se desvanecen
+private struct OpeningRings: View {
+    @State private var go = false
+
+    var body: some View {
+        ZStack {
+            ForEach(0..<4, id: \.self) { i in
+                Circle()
+                    .strokeBorder(.white.opacity(0.25), lineWidth: 2)
+                    .frame(width: 760, height: 760)
+                    .scaleEffect(go ? 1 : 0.12)
+                    .opacity(go ? 0 : 1)
+                    .animation(.easeOut(duration: 4).repeatForever(autoreverses: false).delay(Double(i)), value: go)
+            }
+        }
+        .onAppear { go = true }
     }
 }
 
 /// Notitas que suben despacio por el fondo
 private struct FloatingNotes: View {
-    let time: TimeInterval
-    private let symbols = ["music.note", "music.quarternote.3", "music.note", "music.mic", "headphones", "music.note"]
+    private let symbols = ["music.note", "music.quarternote.3", "music.note", "headphones", "music.note.list", "music.note"]
 
     var body: some View {
         GeometryReader { g in
-            ForEach(0..<8, id: \.self) { i in
-                let speed = 0.035 + Double(i % 3) * 0.012
-                let p = (time * speed + Double(i) * 0.137).truncatingRemainder(dividingBy: 1)
-                let x = g.size.width * (0.08 + 0.84 * ((Double(i) * 0.379).truncatingRemainder(dividingBy: 1)))
-                Image(systemName: symbols[i % symbols.count])
-                    .font(.system(size: CGFloat(18 + (i % 3) * 10), weight: .bold))
-                    .foregroundStyle(.white.opacity(0.18 * sin(p * .pi)))
-                    .position(x: x + 20 * sin(time + Double(i)), y: g.size.height * (1.05 - p * 1.1))
-                    .rotationEffect(.degrees(15 * sin(time / 2 + Double(i))))
+            ForEach(0..<7, id: \.self) { i in
+                FloatingNote(symbol: symbols[i % symbols.count],
+                             x: g.size.width * (0.1 + 0.8 * ((Double(i) * 0.379).truncatingRemainder(dividingBy: 1))),
+                             height: g.size.height,
+                             size: CGFloat(18 + (i % 3) * 10),
+                             duration: 9 + Double(i % 3) * 3,
+                             delay: Double(i) * 1.3)
             }
         }
     }
 }
 
-/// Anillos que salen hacia fuera detrás de algo
-private struct PulseRings: View {
+private struct FloatingNote: View {
+    let symbol: String
+    let x: CGFloat
+    let height: CGFloat
+    let size: CGFloat
+    let duration: Double
+    let delay: Double
+    @State private var up = false
+
     var body: some View {
-        TimelineView(.animation) { tl in
-            let t = tl.date.timeIntervalSinceReferenceDate
-            Color.clear.frame(width: 100, height: 100).overlay {
-                ForEach(0..<3, id: \.self) { i in
-                    let p = (t / 1.8 + Double(i) / 3).truncatingRemainder(dividingBy: 1)
-                    Circle()
-                        .strokeBorder(.white.opacity(0.5 * (1 - p)), lineWidth: 3)
-                        .frame(width: 100 + 220 * p, height: 100 + 220 * p)
-                }
-            }
-        }
+        Image(systemName: symbol)
+            .font(.system(size: size, weight: .bold))
+            .foregroundStyle(.white.opacity(0.16))
+            // primero se gira la nota y luego se coloca (así no da vueltas por la pantalla)
+            .rotationEffect(.degrees(up ? 14 : -14))
+            .position(x: x, y: up ? -40 : height + 40)
+            .animation(.linear(duration: duration).repeatForever(autoreverses: false).delay(delay), value: up)
+            .onAppear { up = true }
     }
 }
 
-/// Carátula que gira un poquito como un vinilo y brilla
+/// Anillos que laten detrás de una foto o carátula
+private struct PulseRings: View {
+    @State private var go = false
+
+    var body: some View {
+        Color.clear.frame(width: 100, height: 100).overlay {
+            ForEach(0..<3, id: \.self) { i in
+                Circle()
+                    .strokeBorder(.white.opacity(0.5), lineWidth: 3)
+                    .frame(width: 320, height: 320)
+                    .scaleEffect(go ? 1 : 0.32)
+                    .opacity(go ? 0 : 1)
+                    .animation(.easeOut(duration: 1.8).repeatForever(autoreverses: false).delay(Double(i) * 0.6), value: go)
+            }
+        }
+        .onAppear { go = true }
+    }
+}
+
+/// Carátula que se balancea un poco y brilla con su color
 private struct SpinningArtwork: View {
     let song: Song
     let size: CGFloat
+    @State private var tilt = false
 
     var body: some View {
-        TimelineView(.animation) { tl in
-            let t = tl.date.timeIntervalSinceReferenceDate
-            CardArtwork(song: song, size: size)
-                .rotation3DEffect(.degrees(8 * sin(t / 1.6)), axis: (x: 0.3, y: 1, z: 0))
-                .shadow(color: ArtworkColors.shared.color(for: song).opacity(0.9), radius: 30)
-        }
+        CardArtwork(song: song, size: size)
+            .shadow(color: ArtworkColors.shared.color(for: song).opacity(0.9), radius: 26)
+            .rotation3DEffect(.degrees(tilt ? 8 : -8), axis: (x: 0.3, y: 1, z: 0))
+            .onAppear {
+                withAnimation(.easeInOut(duration: 1.8).repeatForever(autoreverses: true)) { tilt = true }
+            }
     }
 }
 
@@ -639,7 +734,7 @@ private struct HeroSlide<Img: View>: View {
 
 /// Top 5 álbumes, cada uno con su mejor canción
 private struct AlbumsSlide: View {
-    let albums: [(name: String, artist: String, plays: Int, best: Song)]
+    let albums: [WrappedStoryView.TopAlbum]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -681,12 +776,88 @@ private struct AlbumsSlide: View {
     }
 }
 
+/// Pantalla de cada álbum del top: carátula, datos y sus canciones más escuchadas
+private struct AlbumSlide: View {
+    let kicker: String
+    let rank: Int
+    let album: WrappedStoryView.TopAlbum
+    let playingID: String?
+    let confetti: Bool
+
+    var body: some View {
+        ZStack {
+            VStack(spacing: 14) {
+                Spacer(minLength: 4)
+                Appear(delay: 0.1) {
+                    Text(verbatim: kicker.uppercased())
+                        .font(.subheadline.weight(.heavy)).tracking(2).opacity(0.9)
+                }
+                Appear(delay: 0.4, scale: 0.5) {
+                    ZStack(alignment: .topLeading) {
+                        ZStack {
+                            PulseRings()
+                            SpinningArtwork(song: album.best, size: 160)
+                        }
+                        Text(verbatim: "#\(rank)")
+                            .font(.system(size: 26, weight: .black, design: .rounded))
+                            .padding(.horizontal, 10).padding(.vertical, 3)
+                            .background(.white, in: Capsule())
+                            .foregroundStyle(.black)
+                            .rotationEffect(.degrees(-8))
+                            .offset(x: -14, y: -10)
+                    }
+                }
+                Appear(delay: 0.8) {
+                    VStack(spacing: 2) {
+                        GlowText(album.name, size: 28).lineLimit(1).minimumScaleFactor(0.5)
+                        Text(verbatim: album.artist).font(.headline).opacity(0.85).lineLimit(1)
+                    }
+                }
+                Appear(delay: 1.1) {
+                    HStack(spacing: 10) {
+                        Pill(text: loc("%lld veces", album.plays))
+                        Pill(text: "\(album.minutes) min")
+                    }
+                }
+                VStack(spacing: 8) {
+                    ForEach(Array(album.songs.enumerated()), id: \.element.id) { j, item in
+                        Appear(delay: 1.6 + Double(j) * 0.3) {
+                            HStack(spacing: 12) {
+                                Text(verbatim: "\(j + 1)")
+                                    .font(.system(size: 18, weight: .black, design: .rounded))
+                                    .frame(width: 22)
+                                Text(verbatim: item.song.title)
+                                    .font(.subheadline.weight(.semibold)).lineLimit(1)
+                                if item.song.id == playingID {
+                                    Image(systemName: "speaker.wave.2.fill").font(.caption)
+                                        .symbolEffect(.variableColor.iterative)
+                                }
+                                Spacer(minLength: 6)
+                                Text(verbatim: loc("%lld veces", item.count))
+                                    .font(.caption.weight(.semibold).monospacedDigit())
+                                    .opacity(0.85)
+                                    .fixedSize()
+                            }
+                            .padding(.horizontal, 12).padding(.vertical, 8)
+                            .background(.ultraThinMaterial.opacity(0.7), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        }
+                    }
+                }
+                .padding(.top, 4)
+                Spacer(minLength: 4)
+            }
+            if confetti { Confetti().allowsHitTesting(false) }
+        }
+    }
+}
+
 /// Pantalla de cada artista del top: foto, datos y su top 5 de canciones
 private struct ArtistSlide: View {
     let kicker: String
     let rank: Int
     let artist: StatsStore.RankedArtist
     let songs: [StatsStore.RankedSong]
+    let playingID: String?
     let confetti: Bool
 
     var body: some View {
@@ -734,6 +905,10 @@ private struct ArtistSlide: View {
                                 CardArtwork(song: item.song, size: 40)
                                 Text(verbatim: item.song.title)
                                     .font(.subheadline.weight(.semibold)).lineLimit(1)
+                                if item.song.id == playingID {
+                                    Image(systemName: "speaker.wave.2.fill").font(.caption)
+                                        .symbolEffect(.variableColor.iterative)
+                                }
                                 Spacer(minLength: 6)
                                 Text(verbatim: loc("%lld veces", item.count))
                                     .font(.caption.weight(.semibold).monospacedDigit())

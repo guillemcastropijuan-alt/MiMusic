@@ -405,6 +405,8 @@
 "Tu playlist más escuchada" = "Deine meistgehörte Playlist";
 "Tu resumen" = "Dein Rückblick";
 "Tu top %lld" = "Deine Top %lld";
+"Tu álbum favorito" = "Dein Lieblingsalbum";
+"Tu álbum nº %lld" = "Dein Album Nr. %lld";
 "Turquesa" = "Türkis";
 "Tus listas" = "Deine Playlists";
 "Tus álbumes más escuchados" = "Deine meistgehörten Alben";
@@ -429,6 +431,7 @@
 "Volver a leer las etiquetas de todas las canciones" = "Tags aller Titel neu lesen";
 "Volver a lo normal" = "Zurücksetzen";
 "Volver al diseño original" = "Originaldesign wiederherstellen";
+"Y ahora, los álbumes" = "Und jetzt die Alben";
 "Z → A" = "Z → A";
 "canciones" = "Titel";
 "contiene" = "enthält";

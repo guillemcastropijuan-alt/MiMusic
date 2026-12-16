@@ -405,6 +405,8 @@
 "Tu playlist más escuchada" = "가장 많이 들은 플레이리스트";
 "Tu resumen" = "나의 요약";
 "Tu top %lld" = "나의 톱 %lld";
+"Tu álbum favorito" = "가장 좋아하는 앨범";
+"Tu álbum nº %lld" = "나의 %lld위 앨범";
 "Turquesa" = "청록";
 "Tus listas" = "내 목록";
 "Tus álbumes más escuchados" = "가장 많이 들은 앨범";
@@ -429,6 +431,7 @@
 "Volver a leer las etiquetas de todas las canciones" = "모든 곡의 태그 다시 읽기";
 "Volver a lo normal" = "원래대로";
 "Volver al diseño original" = "원래 디자인으로 되돌리기";
+"Y ahora, los álbumes" = "이제 앨범";
 "Z → A" = "ㅎ → ㄱ";
 "canciones" = "곡";
 "contiene" = "포함";

@@ -405,6 +405,8 @@
 "Tu playlist más escuchada" = "你最常听的歌单";
 "Tu resumen" = "你的回顾";
 "Tu top %lld" = "你的前 %lld 名";
+"Tu álbum favorito" = "你最爱的专辑";
+"Tu álbum nº %lld" = "你的第 %lld 名专辑";
 "Turquesa" = "绿松石色";
 "Tus listas" = "你的歌单";
 "Tus álbumes más escuchados" = "你最常听的专辑";
@@ -429,6 +431,7 @@
 "Volver a leer las etiquetas de todas las canciones" = "重新读取所有歌曲的标签";
 "Volver a lo normal" = "恢复正常";
 "Volver al diseño original" = "恢复原始设计";
+"Y ahora, los álbumes" = "接下来是专辑";
 "Z → A" = "Z → A";
 "canciones" = "首歌曲";
 "contiene" = "包含";
