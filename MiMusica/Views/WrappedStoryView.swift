@@ -70,7 +70,7 @@ struct WrappedStoryView: View {
     enum Slide: Hashable {
         case intro, minutes, plays, topSong, topSongs
         case artistsIntro, artist(Int), topArtists
-        case playlist, genre, outro
+        case albums, playlist, genre, outro
     }
 
     private var slides: [Slide] {
@@ -84,6 +84,7 @@ struct WrappedStoryView: View {
             for i in stride(from: artists - 1, through: 0, by: -1) { s.append(.artist(i)) }
         }
         if artists > 1 { s.append(.topArtists) }
+        if !topAlbums.isEmpty { s.append(.albums) }
         if topPlaylist != nil { s.append(.playlist) }
         if topGenre != nil { s.append(.genre) }
         return s + [.outro]
@@ -103,6 +104,26 @@ struct WrappedStoryView: View {
             counts[g, default: 0] += item.count
         }
         return counts.max { $0.value < $1.value }.map { ($0.key, $0.value) }
+    }
+
+    /// Top 5 álbumes (sumando las escuchas de sus canciones) con su canción más escuchada
+    private var topAlbums: [(name: String, artist: String, plays: Int, best: Song)] {
+        var groups: [String: (name: String, artist: String, plays: Int, best: Song, bestCount: Int)] = [:]
+        for item in summary.topSongs {
+            let s = item.song
+            guard s.album != "Álbum desconocido", !library.isSingle(s) else { continue }
+            let artist = s.albumArtist ?? s.artist
+            let key = s.album.lowercased() + "|" + artist.lowercased()
+            if var g = groups[key] {
+                g.plays += item.count
+                if item.count > g.bestCount { g.best = s; g.bestCount = item.count }
+                groups[key] = g
+            } else {
+                groups[key] = (s.album, artist, item.count, s, item.count)
+            }
+        }
+        return groups.values.sorted { $0.plays > $1.plays }.prefix(5)
+            .map { ($0.name, $0.artist, $0.plays, $0.best) }
     }
 
     /// Tu playlist más escuchada (por las escuchas de sus canciones en este periodo)
@@ -150,6 +171,9 @@ struct WrappedStoryView: View {
                 !used.contains($0.id) && $0.artist.localizedCaseInsensitiveContains(name)
             }
             result[.artist(i)] = take(theirs)
+        }
+        if let album = topAlbums.first {
+            result[.albums] = take(album.best)
         }
         if let pl = topPlaylist {
             result[.playlist] = take(pl.songs.first { !used.contains($0.id) })
@@ -338,6 +362,8 @@ struct WrappedStoryView: View {
                              RankingSlide.Row(id: $0.id, title: $0.name, subtitle: loc("%lld canciones", $0.songs),
                                               trailing: "\($0.minutes) min", song: nil, artist: $0.name)
                          })
+        case .albums:
+            AlbumsSlide(albums: topAlbums)
         case .playlist:
             if let pl = topPlaylist {
                 HeroSlide(kicker: loc("Tu playlist más escuchada"), rank: nil,
@@ -588,6 +614,50 @@ private struct HeroSlide<Img: View>: View {
                 Spacer()
             }
             if confetti { Confetti().allowsHitTesting(false) }
+        }
+    }
+}
+
+/// Top 5 álbumes, cada uno con su mejor canción
+private struct AlbumsSlide: View {
+    let albums: [(name: String, artist: String, plays: Int, best: Song)]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Spacer(minLength: 4)
+            Appear(delay: 0.1) {
+                GlowText(loc("Tus álbumes más escuchados"), size: 30)
+                    .lineLimit(2).minimumScaleFactor(0.6)
+            }
+            ForEach(Array(albums.enumerated()), id: \.offset) { i, a in
+                Appear(delay: 0.5 + Double(i) * 0.35) {
+                    HStack(spacing: 12) {
+                        Text(verbatim: "\(i + 1)")
+                            .font(.system(size: 24, weight: .black, design: .rounded))
+                            .frame(width: 26)
+                        CardArtwork(song: a.best, size: i == 0 ? 70 : 56)
+                            .shadow(color: .black.opacity(0.3), radius: 6, y: 3)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: a.name).font(.headline).lineLimit(1)
+                            Text(verbatim: a.artist).font(.caption).opacity(0.8).lineLimit(1)
+                            HStack(spacing: 4) {
+                                Image(systemName: "star.fill").font(.caption2)
+                                Text(verbatim: a.best.title).lineLimit(1)
+                            }
+                            .font(.caption.weight(.semibold))
+                            .opacity(0.95)
+                        }
+                        Spacer(minLength: 6)
+                        Text(verbatim: loc("%lld veces", a.plays))
+                            .font(.caption.weight(.semibold).monospacedDigit())
+                            .fixedSize()
+                    }
+                    .padding(.horizontal, 10).padding(.vertical, 8)
+                    .background(.ultraThinMaterial.opacity(i == 0 ? 0.9 : 0.6),
+                                in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                }
+            }
+            Spacer(minLength: 4)
         }
     }
 }
