@@ -154,36 +154,38 @@ struct WrappedStoryView: View {
     }
     typealias RankedSong = StatsStore.RankedSong
 
-    /// Una canción distinta para cada pantalla (sin repetir mientras haya canciones)
+    /// Una canción distinta para cada pantalla. Primero se reservan las que tienen que
+    /// ir en un sitio concreto (tu nº 1, una del top 5, la de cada artista, álbum,
+    /// playlist y género) y luego el resto de pantallas cogen las siguientes sin repetir.
     private var slideSongs: [Slide: Song] {
         var used = Set<String>()
         var result: [Slide: Song] = [:]
         let ranked = summary.topSongs.map(\.song)
-        func take(_ preferred: Song?) -> Song? {
-            if let p = preferred, !used.contains(p.id) { used.insert(p.id); return p }
-            if let next = ranked.first(where: { !used.contains($0.id) }) { used.insert(next.id); return next }
-            return preferred ?? ranked.first
-        }
-        result[.topSong] = take(ranked.first)
-        // En "Canciones más escuchadas" suena una de ese top 5 (la siguiente a la nº 1)
-        result[.topSongs] = take(ranked.prefix(5).first { !used.contains($0.id) } ?? ranked.first)
-        for i in 0..<min(5, summary.topArtists.count) {
-            let name = summary.topArtists[i].name
-            let theirs = summary.topSongs.map(\.song).first {
-                !used.contains($0.id) && $0.artist.localizedCaseInsensitiveContains(name)
+        /// La primera de la lista que no haya salido; si todas han salido, la primera
+        func take(_ candidates: [Song], for slide: Slide) {
+            guard result[slide] == nil else { return }
+            if let pick = candidates.first(where: { !used.contains($0.id) }) ?? candidates.first {
+                used.insert(pick.id)
+                result[slide] = pick
             }
-            result[.artist(i)] = take(theirs)
         }
+        // 1. Tu canción nº 1 y, en "Canciones más escuchadas", otra de ese top 5
+        take(Array(ranked.prefix(1)), for: .topSong)
+        take(Array(ranked.dropFirst().prefix(4)), for: .topSongs)
+        // 2. Cada artista suena con sus canciones (de su más escuchada hacia abajo)
+        for i in 0..<min(5, summary.topArtists.count) {
+            take(topSongs(of: summary.topArtists[i].name).map(\.song), for: .artist(i))
+        }
+        // 3. Álbumes: la mejor del nº 1 o, si ya ha salido, otra de ese álbum
         if let album = topAlbums.first {
-            result[.albums] = take(album.best)
+            let ofAlbum = ranked.filter { $0.album == album.best.album }
+            take([album.best] + ofAlbum, for: .albums)
         }
-        if let pl = topPlaylist {
-            result[.playlist] = take(pl.songs.first { !used.contains($0.id) })
-        }
-        if let genre = topGenre?.name {
-            result[.genre] = take(ranked.first { $0.genre == genre && !used.contains($0.id) })
-        }
-        for s in slides where result[s] == nil { result[s] = take(nil) }
+        // 4. Playlist y género
+        if let pl = topPlaylist { take(pl.songs, for: .playlist) }
+        if let genre = topGenre?.name { take(ranked.filter { $0.genre == genre }, for: .genre) }
+        // 5. El resto de pantallas, en orden, con las siguientes de tu ranking
+        for slide in slides { take(ranked, for: slide) }
         return result
     }
 
@@ -294,6 +296,7 @@ struct WrappedStoryView: View {
 
     @ViewBuilder
     private func slide(_ s: Slide, song: Song?) -> some View {
+        let playingID = song?.id
         switch s {
         case .intro:
             VStack(spacing: 18) {
@@ -332,7 +335,7 @@ struct WrappedStoryView: View {
                           pills: [loc("%lld veces", top.count)], confetti: true)
             }
         case .topSongs:
-            RankingSlide(title: loc("Canciones más escuchadas"),
+            RankingSlide(title: loc("Canciones más escuchadas"), playingID: playingID,
                          rows: summary.topSongs.prefix(5).map {
                              RankingSlide.Row(id: $0.id, title: $0.song.title, subtitle: $0.song.artist,
                                               trailing: loc("%lld veces", $0.count), song: $0.song, artist: nil)
@@ -833,6 +836,7 @@ private struct RankingSlide: View {
     }
 
     let title: String
+    var playingID: String? = nil
     let rows: [Row]
 
     var body: some View {
@@ -855,7 +859,15 @@ private struct RankingSlide: View {
                             ArtistPhotoCircle(name: artist, size: 54)
                         }
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: row.title).font(.headline).lineLimit(1)
+                            HStack(spacing: 6) {
+                                Text(verbatim: row.title).font(.headline).lineLimit(1)
+                                // La que está sonando de fondo
+                                if row.song?.id == playingID, playingID != nil {
+                                    Image(systemName: "speaker.wave.2.fill")
+                                        .font(.caption)
+                                        .symbolEffect(.variableColor.iterative)
+                                }
+                            }
                             Text(verbatim: row.subtitle).font(.subheadline).opacity(0.8).lineLimit(1)
                         }
                         Spacer(minLength: 6)
