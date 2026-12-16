@@ -165,6 +165,8 @@ struct WrappedStoryView: View {
             return preferred ?? ranked.first
         }
         result[.topSong] = take(ranked.first)
+        // En "Canciones más escuchadas" suena una de ese top 5 (la siguiente a la nº 1)
+        result[.topSongs] = take(ranked.prefix(5).first { !used.contains($0.id) } ?? ranked.first)
         for i in 0..<min(5, summary.topArtists.count) {
             let name = summary.topArtists[i].name
             let theirs = summary.topSongs.map(\.song).first {
