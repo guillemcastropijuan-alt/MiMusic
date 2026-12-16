@@ -10,6 +10,7 @@ struct StatsView: View {
     @State private var showPicker = false
     @State private var songForPlaylist: Song?
     @State private var showCards = false
+    @State private var showStory = false
 
     var body: some View {
         bodyContent.swipeBackEnabled()
@@ -94,6 +95,18 @@ struct StatsView: View {
                 .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12))
 
                 if summary.plays > 0 {
+                    // Resumen animado, pantalla a pantalla
+                    Button { showStory = true } label: {
+                        Label("Ver mi resumen", systemImage: "play.fill")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.purple)
+                    .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: 2, leading: 12, bottom: 4, trailing: 12))
+
                     Button { showCards = true } label: {
                         Label("Crear tarjetas para compartir", systemImage: "rectangle.portrait.on.rectangle.portrait.angled.fill")
                             .font(.subheadline.weight(.semibold))
@@ -161,6 +174,9 @@ struct StatsView: View {
         .listStyle(.plain)
         .navigationTitle("Más reproducidas")
         .navigationBarTitleDisplayMode(.inline)
+        .fullScreenCover(isPresented: $showStory) {
+            WrappedStoryView(title: stats.title(range), summary: summary)
+        }
         .sheet(isPresented: $showCards) {
             ShareCardsSheet(title: stats.title(range), summary: summary)
         }

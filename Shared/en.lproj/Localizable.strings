@@ -3,6 +3,7 @@
 "%+.1f dB" = "%+.1f dB";
 "%lld años" = "%lld years";
 "%lld canciones" = "%lld songs";
+"%lld canciones distintas" = "%lld different songs";
 "%lld carátulas" = "%lld artworks";
 "%lld de %lld" = "%lld of %lld";
 "%lld escuchas" = "%lld plays";
@@ -173,6 +174,7 @@
 "Escuchadas recientemente" = "Recently played";
 "Escuchas" = "Plays";
 "Escuchas registradas" = "Recorded plays";
+"Eso son %lld horas." = "That's %lld hours.";
 "Español, catalán o inglés." = "Spanish, Catalan or English.";
 "Esta canción no tiene letra" = "This song has no lyrics";
 "Esta semana" = "This week";
@@ -201,10 +203,12 @@
 "Guardada en Fotos" = "Saved to Photos";
 "Guardar" = "Save";
 "Guardar en Fotos" = "Save to Photos";
+"Guardar o compartir tarjetas" = "Save or share cards";
 "Género" = "Genre";
 "Géneros" = "Genres";
 "Géneros y años" = "Genres and years";
 "Hacia abajo vuelve a la pantalla anterior del mismo apartado (por ejemplo, de un álbum a todos los álbumes). Funciona estando arriba del todo de la lista." = "Swiping down goes back to the previous screen in the same tab (for example, from an album to all albums). It works when you're at the very top of the list.";
+"Has escuchado" = "You listened to";
 "Hecho" = "Done";
 "Hip-Hop" = "Hip-Hop";
 "Idioma" = "Language";
@@ -225,6 +229,7 @@
 "Las canciones cuyo álbum se llama así no salen en Álbumes: tienen su propio apartado (primera casilla de Álbumes y en Listas)." = "Songs whose album has this name don't appear in Albums: they get their own section (first tile in Albums and in Playlists).";
 "Las colaboraciones («Bruno Mars, Anderson .Paak», «Ye feat. …») se separan en cada artista. Aquí pones los nombres que llevan coma o «&» y son un solo artista, como «Tyler, The Creator»." = "Collaborations (“Bruno Mars, Anderson .Paak”, “Ye feat. …”) are split into each artist. Here you add names that contain a comma or “&” but are a single artist, like “Tyler, The Creator”.";
 "Lavanda" = "Lavender";
+"Le has dado al play" = "You pressed play";
 "Letra encontrada. Revísala y pulsa Guardar." = "Lyrics found. Check them and tap Save.";
 "Letras" = "Lyrics";
 "Leyendo canciones…" = "Reading songs…";
@@ -236,6 +241,7 @@
 "Listas" = "Playlists";
 "Listas inteligentes" = "Smart playlists";
 "Listas y playlists" = "Lists and playlists";
+"Lo que más suena es" = "What you play most is";
 "Lo que ocultes no sale en ningún sitio de la app, pero no se borra. También puedes ocultar una canción desde su menú ⋯." = "Anything you hide won't appear anywhere in the app, but it isn't deleted. You can also hide a song from its ⋯ menu.";
 "Los últimos 15 segundos la música se va apagando en vez de cortarse de golpe." = "In the last 15 seconds the music fades out instead of stopping abruptly.";
 "Manualmente" = "Manually";
@@ -382,6 +388,7 @@
 "Texto" = "Text";
 "Tipo" = "Type";
 "Toca el ❤️ en el reproductor para añadir canciones aquí." = "Tap ❤️ in the player to add songs here.";
+"Toca para avanzar" = "Tap to continue";
 "Toca una canción en Álbumes, Artistas o Listas para empezar." = "Tap a song in Albums, Artists or Playlists to start.";
 "Toca una lista para añadir o quitar. ✓ = ya está ahí." = "Tap a playlist to add or remove. ✓ = already there.";
 "Tocar la carátula para ver la letra" = "Tap the artwork to see the lyrics";
@@ -392,7 +399,11 @@
 "Todos los álbumes" = "All albums";
 "Tono" = "Pitch";
 "Tras %lld canciones" = "After %lld songs";
+"Tu artista favorito" = "Your favorite artist";
+"Tu canción del momento" = "Your song of the moment";
 "Tu canción nº 1" = "Your #1 song";
+"Tu música, en resumen" = "Your music, wrapped up";
+"Tu resumen" = "Your recap";
 "Turquesa" = "Turquoise";
 "Tus listas" = "Your playlists";
 "Título" = "Title";
@@ -406,6 +417,8 @@
 "Velocidad" = "Speed";
 "Velocidad y tono" = "Speed and pitch";
 "Ver la carátula en grande" = "Show artwork full screen";
+"Ver mi resumen" = "See my recap";
+"Ver otra vez" = "Watch again";
 "Verde" = "Green";
 "Voces" = "Vocals";
 "Volumen" = "Volume";
@@ -421,6 +434,7 @@
 "escuchas" = "plays";
 "menos de" = "less than";
 "minutos" = "minutes";
+"minutos de música" = "minutes of music";
 "minutos escuchados" = "minutes listened";
 "más de" = "more than";
 "no contiene" = "doesn't contain";
@@ -428,6 +442,7 @@
 "poco habitual" = "uncommon";
 "semitonos" = "semitones";
 "sí" = "yes";
+"veces" = "times";
 "¿Borrar esta canción del iPhone?" = "Delete this song from the iPhone?";
 "Álbum" = "Album";
 "Álbum no encontrado" = "Album not found";

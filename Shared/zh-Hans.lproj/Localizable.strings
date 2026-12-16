@@ -3,6 +3,7 @@
 "%+.1f dB" = "%+.1f dB";
 "%lld años" = "%lld 个年份";
 "%lld canciones" = "%lld 首歌曲";
+"%lld canciones distintas" = "%lld 首不同的歌曲";
 "%lld carátulas" = "%lld 张封面";
 "%lld de %lld" = "%lld/%lld";
 "%lld escuchas" = "%lld 次播放";
@@ -171,6 +172,7 @@
 "Escuchadas recientemente" = "最近播放";
 "Escuchas" = "播放次数";
 "Escuchas registradas" = "已记录的播放";
+"Eso son %lld horas." = "相当于 %lld 小时。";
 "Esta canción no tiene letra" = "这首歌没有歌词";
 "Esta semana" = "本周";
 "Está en: %@" = "所在歌单：%@";
@@ -198,10 +200,12 @@
 "Guardada en Fotos" = "已存储到照片";
 "Guardar" = "保存";
 "Guardar en Fotos" = "存储到照片";
+"Guardar o compartir tarjetas" = "保存或分享卡片";
 "Género" = "流派";
 "Géneros" = "流派";
 "Géneros y años" = "流派和年份";
 "Hacia abajo vuelve a la pantalla anterior del mismo apartado (por ejemplo, de un álbum a todos los álbumes). Funciona estando arriba del todo de la lista." = "向下滑动返回同一标签中的上一页（例如从专辑回到所有专辑）。需在列表最顶部时使用。";
+"Has escuchado" = "你听了";
 "Hecho" = "完成";
 "Hip-Hop" = "嘻哈";
 "Idioma" = "语言";
@@ -221,6 +225,7 @@
 "Las canciones cuyo álbum se llama así no salen como un álbum más: tienen su propia casilla en Álbumes (si la activas) y su apartado en Biblioteca." = "专辑名为此名称的歌曲不会作为普通专辑显示：它们在专辑中有自己的格子（如已开启），并在资料库中有单独分类。";
 "Las colaboraciones («Bruno Mars, Anderson .Paak», «Ye feat. …») se separan en cada artista. Aquí pones los nombres que llevan coma o «&» y son un solo artista, como «Tyler, The Creator»." = "合作歌曲（“Bruno Mars, Anderson .Paak”“Ye feat. …”）会拆分到每位艺人。在这里填写带逗号或“&”但其实是同一位艺人的名字，比如“Tyler, The Creator”。";
 "Lavanda" = "薰衣草色";
+"Le has dado al play" = "你按下播放";
 "Letra encontrada. Revísala y pulsa Guardar." = "已找到歌词。检查后点“保存”。";
 "Letras" = "歌词";
 "Leyendo canciones…" = "正在读取歌曲…";
@@ -232,6 +237,7 @@
 "Listas" = "歌单";
 "Listas inteligentes" = "智能歌单";
 "Listas y playlists" = "列表和歌单";
+"Lo que más suena es" = "你最常听的是";
 "Lo que ocultes no sale en ningún sitio de la app, pero no se borra. También puedes ocultar una canción desde su menú ⋯." = "隐藏的内容不会出现在 App 任何地方，但不会被删除。也可以在歌曲的 ⋯ 菜单中隐藏。";
 "Los últimos 15 segundos la música se va apagando en vez de cortarse de golpe." = "最后 15 秒音乐会逐渐变弱，而不是突然停止。";
 "Manualmente" = "手动";
@@ -377,6 +383,7 @@
 "Texto" = "文本";
 "Tipo" = "类型";
 "Toca el ❤️ en el reproductor para añadir canciones aquí." = "在播放器中点 ❤️ 即可把歌曲加到这里。";
+"Toca para avanzar" = "轻点继续";
 "Toca una canción en Álbumes, Artistas o Listas para empezar." = "在专辑、艺人或歌单中点一首歌开始播放。";
 "Toca una lista para añadir o quitar. ✓ = ya está ahí." = "点歌单即可添加或移除。✓ = 已在其中。";
 "Tocar la carátula para ver la letra" = "点封面查看歌词";
@@ -387,7 +394,11 @@
 "Todos los álbumes" = "所有专辑";
 "Tono" = "音调";
 "Tras %lld canciones" = "%lld 首歌后";
+"Tu artista favorito" = "你最爱的艺人";
+"Tu canción del momento" = "你的当下之歌";
 "Tu canción nº 1" = "你的第 1 名歌曲";
+"Tu música, en resumen" = "你的音乐回顾";
+"Tu resumen" = "你的回顾";
 "Turquesa" = "绿松石色";
 "Tus listas" = "你的歌单";
 "Título" = "标题";
@@ -401,6 +412,8 @@
 "Velocidad" = "速度";
 "Velocidad y tono" = "速度和音调";
 "Ver la carátula en grande" = "放大查看封面";
+"Ver mi resumen" = "查看我的回顾";
+"Ver otra vez" = "再看一遍";
 "Verde" = "绿色";
 "Voces" = "人声";
 "Volumen" = "音量";
@@ -416,6 +429,7 @@
 "escuchas" = "次播放";
 "menos de" = "少于";
 "minutos" = "分钟";
+"minutos de música" = "分钟音乐";
 "minutos escuchados" = "收听分钟数";
 "más de" = "多于";
 "no contiene" = "不包含";
@@ -423,6 +437,7 @@
 "poco habitual" = "不常见";
 "semitonos" = "半音";
 "sí" = "是";
+"veces" = "次";
 "¿Borrar esta canción del iPhone?" = "要从 iPhone 删除这首歌吗？";
 "Álbum" = "专辑";
 "Álbum no encontrado" = "未找到专辑";

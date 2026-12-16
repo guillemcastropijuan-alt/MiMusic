@@ -3,6 +3,7 @@
 "%+.1f dB" = "%+.1f dB";
 "%lld años" = "%lld개 연도";
 "%lld canciones" = "%lld곡";
+"%lld canciones distintas" = "서로 다른 곡 %lld곡";
 "%lld carátulas" = "앨범 아트 %lld개";
 "%lld de %lld" = "%lld/%lld";
 "%lld escuchas" = "%lld회 재생";
@@ -171,6 +172,7 @@
 "Escuchadas recientemente" = "최근 들은 곡";
 "Escuchas" = "재생 횟수";
 "Escuchas registradas" = "기록된 재생";
+"Eso son %lld horas." = "%lld시간이에요.";
 "Esta canción no tiene letra" = "이 곡에는 가사가 없습니다";
 "Esta semana" = "이번 주";
 "Está en: %@" = "포함된 곳: %@";
@@ -198,10 +200,12 @@
 "Guardada en Fotos" = "사진에 저장됨";
 "Guardar" = "저장";
 "Guardar en Fotos" = "사진에 저장";
+"Guardar o compartir tarjetas" = "카드 저장 또는 공유";
 "Género" = "장르";
 "Géneros" = "장르";
 "Géneros y años" = "장르와 연도";
 "Hacia abajo vuelve a la pantalla anterior del mismo apartado (por ejemplo, de un álbum a todos los álbumes). Funciona estando arriba del todo de la lista." = "아래로 밀면 같은 탭의 이전 화면으로 돌아갑니다(예: 앨범에서 전체 앨범으로). 목록 맨 위에 있을 때 작동합니다.";
+"Has escuchado" = "들은 시간";
 "Hecho" = "완료";
 "Hip-Hop" = "힙합";
 "Idioma" = "언어";
@@ -221,6 +225,7 @@
 "Las canciones cuyo álbum se llama así no salen como un álbum más: tienen su propia casilla en Álbumes (si la activas) y su apartado en Biblioteca." = "앨범 이름이 이것인 곡은 일반 앨범으로 나오지 않고, 앨범에 별도 칸(켠 경우)과 보관함에 별도 항목이 생깁니다.";
 "Las colaboraciones («Bruno Mars, Anderson .Paak», «Ye feat. …») se separan en cada artista. Aquí pones los nombres que llevan coma o «&» y son un solo artista, como «Tyler, The Creator»." = "콜라보(‘Bruno Mars, Anderson .Paak’, ‘Ye feat. …’)는 각 아티스트로 나뉩니다. 쉼표나 ‘&’가 있지만 한 아티스트인 이름(예: ‘Tyler, The Creator’)을 여기에 넣으세요.";
 "Lavanda" = "라벤더";
+"Le has dado al play" = "재생 버튼을 누른 횟수";
 "Letra encontrada. Revísala y pulsa Guardar." = "가사를 찾았습니다. 확인하고 저장을 누르세요.";
 "Letras" = "가사";
 "Leyendo canciones…" = "곡 읽는 중…";
@@ -232,6 +237,7 @@
 "Listas" = "목록";
 "Listas inteligentes" = "스마트 목록";
 "Listas y playlists" = "목록과 플레이리스트";
+"Lo que más suena es" = "가장 많이 들은 장르";
 "Lo que ocultes no sale en ningún sitio de la app, pero no se borra. También puedes ocultar una canción desde su menú ⋯." = "숨긴 항목은 앱 어디에도 나오지 않지만 삭제되지는 않습니다. 곡의 ⋯ 메뉴에서도 숨길 수 있습니다.";
 "Los últimos 15 segundos la música se va apagando en vez de cortarse de golpe." = "마지막 15초 동안 음악이 갑자기 끊기지 않고 서서히 줄어듭니다.";
 "Manualmente" = "직접";
@@ -377,6 +383,7 @@
 "Texto" = "텍스트";
 "Tipo" = "종류";
 "Toca el ❤️ en el reproductor para añadir canciones aquí." = "플레이어에서 ❤️를 눌러 곡을 여기에 추가하세요.";
+"Toca para avanzar" = "탭하여 계속";
 "Toca una canción en Álbumes, Artistas o Listas para empezar." = "앨범, 아티스트 또는 목록에서 곡을 눌러 시작하세요.";
 "Toca una lista para añadir o quitar. ✓ = ya está ahí." = "목록을 눌러 추가하거나 제거하세요. ✓ = 이미 있음.";
 "Tocar la carátula para ver la letra" = "앨범 아트를 눌러 가사 보기";
@@ -387,7 +394,11 @@
 "Todos los álbumes" = "모든 앨범";
 "Tono" = "음정";
 "Tras %lld canciones" = "%lld곡 후";
+"Tu artista favorito" = "가장 좋아하는 아티스트";
+"Tu canción del momento" = "지금 나의 노래";
 "Tu canción nº 1" = "나의 1위 곡";
+"Tu música, en resumen" = "나의 음악 요약";
+"Tu resumen" = "나의 요약";
 "Turquesa" = "청록";
 "Tus listas" = "내 목록";
 "Título" = "제목";
@@ -401,6 +412,8 @@
 "Velocidad" = "속도";
 "Velocidad y tono" = "속도와 음정";
 "Ver la carátula en grande" = "앨범 아트 크게 보기";
+"Ver mi resumen" = "내 요약 보기";
+"Ver otra vez" = "다시 보기";
 "Verde" = "초록";
 "Voces" = "보컬";
 "Volumen" = "볼륨";
@@ -416,6 +429,7 @@
 "escuchas" = "회 재생";
 "menos de" = "미만";
 "minutos" = "분";
+"minutos de música" = "분의 음악";
 "minutos escuchados" = "들은 시간(분)";
 "más de" = "초과";
 "no contiene" = "포함 안 함";
@@ -423,6 +437,7 @@
 "poco habitual" = "드묾";
 "semitonos" = "반음";
 "sí" = "예";
+"veces" = "번";
 "¿Borrar esta canción del iPhone?" = "이 곡을 iPhone에서 삭제할까요?";
 "Álbum" = "앨범";
 "Álbum no encontrado" = "앨범을 찾을 수 없음";

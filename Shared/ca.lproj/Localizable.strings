@@ -3,6 +3,7 @@
 "%+.1f dB" = "%+.1f dB";
 "%lld años" = "%lld anys";
 "%lld canciones" = "%lld cançons";
+"%lld canciones distintas" = "%lld cançons diferents";
 "%lld carátulas" = "%lld caràtules";
 "%lld de %lld" = "%lld de %lld";
 "%lld escuchas" = "%lld escoltes";
@@ -173,6 +174,7 @@
 "Escuchadas recientemente" = "Escoltades recentment";
 "Escuchas" = "Escoltes";
 "Escuchas registradas" = "Escoltes registrades";
+"Eso son %lld horas." = "Això són %lld hores.";
 "Español, catalán o inglés." = "Castellà, català o anglès.";
 "Esta canción no tiene letra" = "Aquesta cançó no té lletra";
 "Esta semana" = "Aquesta setmana";
@@ -201,10 +203,12 @@
 "Guardada en Fotos" = "Desada a Fotos";
 "Guardar" = "Desa";
 "Guardar en Fotos" = "Desa a Fotos";
+"Guardar o compartir tarjetas" = "Desa o comparteix targetes";
 "Género" = "Gènere";
 "Géneros" = "Gèneres";
 "Géneros y años" = "Gèneres i anys";
 "Hacia abajo vuelve a la pantalla anterior del mismo apartado (por ejemplo, de un álbum a todos los álbumes). Funciona estando arriba del todo de la lista." = "Cap avall torna a la pantalla anterior del mateix apartat (per exemple, d'un àlbum a tots els àlbums). Funciona quan ets a dalt de tot de la llista.";
+"Has escuchado" = "Has escoltat";
 "Hecho" = "Fet";
 "Hip-Hop" = "Hip-hop";
 "Idioma" = "Idioma";
@@ -225,6 +229,7 @@
 "Las canciones cuyo álbum se llama así no salen en Álbumes: tienen su propio apartado (primera casilla de Álbumes y en Listas)." = "Les cançons amb un àlbum que es diu així no surten a Àlbums: tenen el seu propi apartat (primera casella d'Àlbums i a Llistes).";
 "Las colaboraciones («Bruno Mars, Anderson .Paak», «Ye feat. …») se separan en cada artista. Aquí pones los nombres que llevan coma o «&» y son un solo artista, como «Tyler, The Creator»." = "Les col·laboracions («Bruno Mars, Anderson .Paak», «Ye feat. …») se separen en cada artista. Aquí hi poses els noms que porten coma o «&» i són un sol artista, com «Tyler, The Creator».";
 "Lavanda" = "Lavanda";
+"Le has dado al play" = "Has premut el play";
 "Letra encontrada. Revísala y pulsa Guardar." = "S'ha trobat la lletra. Revisa-la i prem Desa.";
 "Letras" = "Lletres";
 "Leyendo canciones…" = "Llegint cançons…";
@@ -236,6 +241,7 @@
 "Listas" = "Llistes";
 "Listas inteligentes" = "Llistes intel·ligents";
 "Listas y playlists" = "Llistes i playlists";
+"Lo que más suena es" = "El que més sona és";
 "Lo que ocultes no sale en ningún sitio de la app, pero no se borra. También puedes ocultar una canción desde su menú ⋯." = "El que amaguis no surt enlloc de l'app, però no s'esborra. També pots amagar una cançó des del seu menú ⋯.";
 "Los últimos 15 segundos la música se va apagando en vez de cortarse de golpe." = "Els darrers 15 segons la música es va apagant en lloc de tallar-se de cop.";
 "Manualmente" = "Manualment";
@@ -382,6 +388,7 @@
 "Texto" = "Text";
 "Tipo" = "Tipus";
 "Toca el ❤️ en el reproductor para añadir canciones aquí." = "Toca el ❤️ al reproductor per afegir cançons aquí.";
+"Toca para avanzar" = "Toca per avançar";
 "Toca una canción en Álbumes, Artistas o Listas para empezar." = "Toca una cançó a Àlbums, Artistes o Llistes per començar.";
 "Toca una lista para añadir o quitar. ✓ = ya está ahí." = "Toca una llista per afegir o treure. ✓ = ja hi és.";
 "Tocar la carátula para ver la letra" = "Toca la caràtula per veure la lletra";
@@ -392,7 +399,11 @@
 "Todos los álbumes" = "Tots els àlbums";
 "Tono" = "To";
 "Tras %lld canciones" = "Després de %lld cançons";
+"Tu artista favorito" = "El teu artista preferit";
+"Tu canción del momento" = "La teva cançó del moment";
 "Tu canción nº 1" = "La teva cançó núm. 1";
+"Tu música, en resumen" = "La teva música, en resum";
+"Tu resumen" = "El teu resum";
 "Turquesa" = "Turquesa";
 "Tus listas" = "Les teves llistes";
 "Título" = "Títol";
@@ -406,6 +417,8 @@
 "Velocidad" = "Velocitat";
 "Velocidad y tono" = "Velocitat i to";
 "Ver la carátula en grande" = "Mostra la caràtula en gran";
+"Ver mi resumen" = "Veure el meu resum";
+"Ver otra vez" = "Torna-ho a veure";
 "Verde" = "Verd";
 "Voces" = "Veus";
 "Volumen" = "Volum";
@@ -421,6 +434,7 @@
 "escuchas" = "escoltes";
 "menos de" = "menys de";
 "minutos" = "minuts";
+"minutos de música" = "minuts de música";
 "minutos escuchados" = "minuts escoltats";
 "más de" = "més de";
 "no contiene" = "no conté";
@@ -428,6 +442,7 @@
 "poco habitual" = "poc habitual";
 "semitonos" = "semitons";
 "sí" = "sí";
+"veces" = "vegades";
 "¿Borrar esta canción del iPhone?" = "Vols esborrar aquesta cançó de l'iPhone?";
 "Álbum" = "Àlbum";
 "Álbum no encontrado" = "No s'ha trobat l'àlbum";
