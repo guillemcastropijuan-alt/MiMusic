@@ -183,7 +183,11 @@ struct WrappedStoryView: View {
             best(topSongs(of: summary.topArtists[i].name).map(\.song), for: .artist(i))
         }
         // Las pantallas del top de artistas suenan con canciones de esos artistas
-        let fromTopArtists = summary.topArtists.prefix(5).flatMap { topSongs(of: $0.name).map(\.song) }
+        // (todas juntas y ordenadas por escuchas: siempre las más escuchadas primero)
+        let fromTopArtists = summary.topArtists.prefix(5)
+            .flatMap { topSongs(of: $0.name) }
+            .sorted { $0.count > $1.count }
+            .map(\.song)
         take(fromTopArtists, for: .topArtists)
         take(fromTopArtists, for: .artistsIntro)
         // 3. Álbumes: la mejor del nº 1 o, si ya ha salido, otra de ese álbum
