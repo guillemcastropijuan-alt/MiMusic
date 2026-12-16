@@ -176,6 +176,10 @@ struct WrappedStoryView: View {
         for i in 0..<min(5, summary.topArtists.count) {
             take(topSongs(of: summary.topArtists[i].name).map(\.song), for: .artist(i))
         }
+        // Las pantallas del top de artistas suenan con canciones de esos artistas
+        let fromTopArtists = summary.topArtists.prefix(5).flatMap { topSongs(of: $0.name).map(\.song) }
+        take(fromTopArtists, for: .topArtists)
+        take(fromTopArtists, for: .artistsIntro)
         // 3. Álbumes: la mejor del nº 1 o, si ya ha salido, otra de ese álbum
         if let album = topAlbums.first {
             let ofAlbum = ranked.filter { $0.album == album.best.album }
@@ -362,7 +366,7 @@ struct WrappedStoryView: View {
             ArtistSlide(kicker: i == 0 ? loc("Tu artista favorito") : loc("Tu artista nº %lld", i + 1),
                         rank: i + 1, artist: a, songs: topSongs(of: a.name), confetti: i == 0)
         case .topArtists:
-            RankingSlide(title: loc("Artistas más escuchados"),
+            RankingSlide(title: loc("Artistas más escuchados"), playingArtist: song?.artist,
                          rows: summary.topArtists.prefix(5).map {
                              RankingSlide.Row(id: $0.id, title: $0.name, subtitle: loc("%lld canciones", $0.songs),
                                               trailing: "\($0.minutes) min", song: nil, artist: $0.name)
@@ -837,7 +841,16 @@ private struct RankingSlide: View {
 
     let title: String
     var playingID: String? = nil
+    /// Intérprete de la canción que suena (para marcar su artista en la lista)
+    var playingArtist: String? = nil
     let rows: [Row]
+
+    private func isPlaying(_ row: Row) -> Bool {
+        if let id = playingID, row.song?.id == id { return true }
+        if let who = playingArtist, let name = row.artist,
+           who.localizedCaseInsensitiveContains(name) { return true }
+        return false
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -862,7 +875,7 @@ private struct RankingSlide: View {
                             HStack(spacing: 6) {
                                 Text(verbatim: row.title).font(.headline).lineLimit(1)
                                 // La que está sonando de fondo
-                                if row.song?.id == playingID, playingID != nil {
+                                if isPlaying(row) {
                                     Image(systemName: "speaker.wave.2.fill")
                                         .font(.caption)
                                         .symbolEffect(.variableColor.iterative)
