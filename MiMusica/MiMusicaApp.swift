@@ -400,8 +400,11 @@ struct TabBarView: View {
         .padding(.bottom, atTop ? 0 : 2)
         // Siempre del color de fondo elegido (negro si no hay ninguno), sin que se
         // transparente la carátula de lo que haya detrás
-        .background(Color(uiColor: .systemBackground).id(settings.prefs.backgroundTint ?? "-"),
-                    ignoresSafeAreaEdges: atTop ? .top : .bottom)
+        .background {
+            Color(uiColor: .systemBackground)
+                .id(settings.prefs.backgroundTint ?? "-")
+                .ignoresSafeArea(edges: atTop ? .top : .bottom)
+        }
         .overlay(alignment: atTop ? .bottom : .top) { Divider() }
         .onChange(of: router.tab) { _, new in bounce[new, default: 0] += 1 }
         .sensoryFeedback(.selection, trigger: router.tab)
