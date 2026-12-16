@@ -1,4 +1,49 @@
 import SwiftUI
+import AVFoundation
+
+/// Música de fondo del resumen: un trozo de una canción distinta en cada pantalla,
+/// pasando de una a otra con un fundido (como el Wrapped de Spotify)
+@MainActor
+final class StoryMusic {
+    private var current: AVAudioPlayer?
+    private var currentID: String?
+    var muted = false {
+        didSet { current?.setVolume(muted ? 0 : 1, fadeDuration: 0.4) }
+    }
+
+    func play(_ song: Song?) {
+        guard let song, song.id != currentID else { return }
+        currentID = song.id
+        fadeOut(current)
+        guard let player = try? AVAudioPlayer(contentsOf: song.url) else { current = nil; return }
+        // Empieza hacia el estribillo (más o menos a un tercio) y en bucle por si la pantalla se alarga
+        player.currentTime = max(0, player.duration * 0.33)
+        player.numberOfLoops = -1
+        player.volume = 0
+        player.prepareToPlay()
+        player.play()
+        player.setVolume(muted ? 0 : 1, fadeDuration: 1.0)
+        current = player
+    }
+
+    func pause() { current?.pause() }
+    func resume() { current?.play() }
+
+    func stop() {
+        fadeOut(current)
+        current = nil
+        currentID = nil
+    }
+
+    private func fadeOut(_ player: AVAudioPlayer?) {
+        guard let player else { return }
+        player.setVolume(0, fadeDuration: 0.9)
+        Task {
+            try? await Task.sleep(for: .seconds(1))
+            player.stop()
+        }
+    }
+}
 
 /// Resumen animado tipo "Wrapped": pantallas que pasan solas, una por dato,
 /// y al final la tarjeta para guardar o compartir.
@@ -6,6 +51,11 @@ struct WrappedStoryView: View {
     let title: String
     let summary: StatsStore.Summary
     @Environment(\.dismiss) private var dismiss
+    @Environment(PlayerManager.self) private var player
+    @AppStorage("storyMuted") private var muted = false
+    @State private var music = StoryMusic()
+    /// Si sonaba algo antes de abrir el resumen, se vuelve a poner al cerrarlo
+    @State private var wasPlaying = false
     @AppStorage("cardTheme") private var themeRaw = CardTheme.sunset.rawValue
 
     @State private var index = 0
@@ -16,7 +66,7 @@ struct WrappedStoryView: View {
     private let slideDuration: Double = 5.5
     private let tick = Timer.publish(every: 0.05, on: .main, in: .common).autoconnect()
 
-    private enum Slide: Equatable { case intro, minutes, plays, topSong, topSongs, topArtist, topArtists, genre, outro }
+    private enum Slide: Hashable { case intro, minutes, plays, topSong, topSongs, topArtist, topArtists, genre, outro }
 
     private var slides: [Slide] {
         var s: [Slide] = [.intro, .minutes, .plays]
@@ -26,6 +76,32 @@ struct WrappedStoryView: View {
         if summary.topArtists.count > 1 { s += [.topArtists] }
         if topGenre != nil { s += [.genre] }
         return s + [.outro]
+    }
+
+    /// Una canción distinta para cada pantalla (sin repetir mientras haya canciones)
+    private var slideSongs: [Slide: Song] {
+        var used = Set<String>()
+        var result: [Slide: Song] = [:]
+        let ranked = summary.topSongs.map(\.song)
+        func take(_ preferred: Song?) -> Song? {
+            if let p = preferred, !used.contains(p.id) { used.insert(p.id); return p }
+            if let next = ranked.first(where: { !used.contains($0.id) }) { used.insert(next.id); return next }
+            return preferred ?? ranked.first
+        }
+        // Primero las pantallas con canción "propia"
+        result[.topSong] = take(ranked.first)
+        if let artist = summary.topArtists.first?.name {
+            let theirs = ranked.first { $0.artist.localizedCaseInsensitiveContains(artist) && !used.contains($0.id) }
+            result[.topArtist] = take(theirs)
+        }
+        if let genre = topGenre?.name {
+            let ofGenre = ranked.first { $0.genre == genre && !used.contains($0.id) }
+            result[.genre] = take(ofGenre)
+        }
+        for s in slides where result[s] == nil {
+            result[s] = take(nil)
+        }
+        return result
     }
 
     private var theme: CardTheme { CardTheme(rawValue: themeRaw) ?? .sunset }
@@ -76,6 +152,21 @@ struct WrappedStoryView: View {
         }
         .foregroundStyle(.white)
         .statusBarHidden()
+        .onAppear {
+            wasPlaying = player.isPlaying
+            if wasPlaying { player.pause() }
+            music.muted = muted
+            music.play(slideSongs[current])
+        }
+        .onChange(of: index) { _, i in
+            music.play(slideSongs[slides[min(i, slides.count - 1)]])
+        }
+        .onChange(of: paused) { _, p in p ? music.pause() : music.resume() }
+        .onChange(of: muted) { _, m in music.muted = m }
+        .onDisappear {
+            music.stop()
+            if wasPlaying { player.resume() }
+        }
         .onReceive(tick) { _ in
             guard !paused, current != .outro else { return }
             progress += 0.05 / slideDuration
@@ -107,6 +198,11 @@ struct WrappedStoryView: View {
                         }
                 }
                 .frame(height: 3)
+            }
+            Button { muted.toggle() } label: {
+                Image(systemName: muted ? "speaker.slash.fill" : "speaker.wave.2.fill")
+                    .font(.headline)
+                    .padding(8)
             }
             Button { dismiss() } label: {
                 Image(systemName: "xmark")
