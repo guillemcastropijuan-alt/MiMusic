@@ -99,7 +99,6 @@ struct StylePicker: View {
     @AppStorage("timeRightOnLeft") private var timeLeft = false
     @State private var saved: [SavedDesign] = SavedDesigns.load()
     @State private var naming = false
-    @State private var newName = ""
     @State private var renaming: SavedDesign?
     @State private var deleting: SavedDesign?
 
@@ -148,7 +147,7 @@ struct StylePicker: View {
                     Button { overwrite(item) } label: {
                         Label("Guardar aquí el diseño actual", systemImage: "square.and.arrow.down")
                     }
-                    Button { newName = item.name; renaming = item } label: {
+                    Button { renaming = item } label: {
                         Label("Cambiar nombre", systemImage: "pencil")
                     }
                     Button(role: .destructive) { deleting = item } label: {
@@ -160,40 +159,41 @@ struct StylePicker: View {
                 }
             }
             Button {
-                newName = loc("Mi diseño %lld", saved.count + 1)
                 naming = true
             } label: {
                 Label("Guardar el diseño actual", systemImage: "plus.circle.fill")
+            }
+            // Las hojas van en esta fila: puestas en la sección no llegaban a abrirse
+            .sheet(isPresented: $naming) {
+                NewPlaylistSheet(title: "Guardar diseño", placeholder: "Nombre del diseño",
+                                 icon: "paintbrush.pointed.fill", buttonTitle: "Guardar",
+                                 initialName: loc("Mi diseño %lld", saved.count + 1)) { name in
+                    saveCurrent(named: name)
+                }
+            }
+            .sheet(item: $renaming) { item in
+                NewPlaylistSheet(title: "Cambiar nombre", placeholder: "Nombre del diseño",
+                                 icon: "pencil", buttonTitle: "Guardar", initialName: item.name) { name in
+                    let clean = name.trimmingCharacters(in: .whitespaces)
+                    if !clean.isEmpty, let i = saved.firstIndex(where: { $0.id == item.id }) {
+                        saved[i].name = clean
+                        SavedDesigns.save(saved)
+                    }
+                }
+            }
+            .confirmationDialog(deleting.map { loc("¿Borrar «%@»?", $0.name) } ?? "",
+                                isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+                                titleVisibility: .visible) {
+                Button("Borrar", role: .destructive) {
+                    saved.removeAll { $0.id == deleting?.id }
+                    SavedDesigns.save(saved)
+                    deleting = nil
+                }
             }
         } header: {
             Text("Mis diseños")
         } footer: {
             Text("Guarda cómo lo tienes todo (diseño, colores, pestañas, letra…) para volver a ponerlo de un toque. Mantén pulsado uno para cambiarle el nombre, actualizarlo o borrarlo.")
-        }
-        .alert("Guardar diseño", isPresented: $naming) {
-            TextField("Nombre", text: $newName)
-            Button("Guardar") { saveCurrent(named: newName) }
-            Button("Cancelar", role: .cancel) {}
-        }
-        .alert("Cambiar nombre", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
-            TextField("Nombre", text: $newName)
-            Button("Guardar") {
-                if let r = renaming, let i = saved.firstIndex(of: r) {
-                    saved[i].name = newName.trimmingCharacters(in: .whitespaces).isEmpty ? r.name : newName
-                    SavedDesigns.save(saved)
-                }
-                renaming = nil
-            }
-            Button("Cancelar", role: .cancel) { renaming = nil }
-        }
-        .confirmationDialog(deleting.map { loc("¿Borrar «%@»?", $0.name) } ?? "",
-                            isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
-                            titleVisibility: .visible) {
-            Button("Borrar", role: .destructive) {
-                saved.removeAll { $0.id == deleting?.id }
-                SavedDesigns.save(saved)
-                deleting = nil
-            }
         }
     }
 

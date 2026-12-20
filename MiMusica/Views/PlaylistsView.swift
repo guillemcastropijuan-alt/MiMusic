@@ -276,6 +276,10 @@ struct SongPickerSheet: View {
 /// Crear playlist con un campo de nombre grande y legible
 struct NewPlaylistSheet: View {
     var title = "Nueva playlist"
+    var placeholder = "Nombre de la playlist"
+    var icon = "music.note.list"
+    var buttonTitle = "Crear"
+    var initialName = ""
     let onCreate: (String) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
@@ -284,11 +288,11 @@ struct NewPlaylistSheet: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 24) {
-                Image(systemName: "music.note.list")
+                Image(systemName: icon)
                     .font(.system(size: 54, weight: .semibold))
                     .foregroundStyle(.tint)
                     .padding(.top, 24)
-                TextField("Nombre de la playlist", text: $name)
+                TextField(loc(placeholder), text: $name)
                     .font(.title2.weight(.semibold))
                     .multilineTextAlignment(.center)
                     .padding(.vertical, 14)
@@ -298,7 +302,7 @@ struct NewPlaylistSheet: View {
                     .submitLabel(.done)
                     .onSubmit { create() }
                 Button { create() } label: {
-                    Text("Crear").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 12)
+                    Text(verbatim: loc(buttonTitle)).font(.headline).frame(maxWidth: .infinity).padding(.vertical, 12)
                 }
                 .buttonStyle(.borderedProminent)
                 Spacer()
@@ -311,7 +315,10 @@ struct NewPlaylistSheet: View {
                     Button("Cancelar") { dismiss() }
                 }
             }
-            .onAppear { focused = true }
+            .onAppear {
+                if name.isEmpty { name = initialName }
+                focused = true
+            }
         }
         .presentationDetents([.medium])
     }

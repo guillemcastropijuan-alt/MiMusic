@@ -38,7 +38,7 @@ struct AlbumsView: View {
         .navigationBarTitleDisplayMode(design.prefs.largeTitles ? .large : .inline)
         .pinnedSearch($searchText, prompt: "Buscar álbum", place: .albums)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .topBarLeading) {
                 Menu {
                     Picker("Ordenar por", selection: Binding(
                         get: { sortRaw },
