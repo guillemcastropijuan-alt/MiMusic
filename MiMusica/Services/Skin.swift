@@ -120,3 +120,11 @@ extension EnvironmentValues {
         set { self[SkinKey.self] = newValue }
     }
 }
+
+/// Lista lisa (Musicolet) o agrupada (el resto)
+struct PlainOrGroupedList: ViewModifier {
+    let plain: Bool
+    func body(content: Content) -> some View {
+        if plain { content.listStyle(.plain) } else { content.listStyle(.insetGrouped) }
+    }
+}

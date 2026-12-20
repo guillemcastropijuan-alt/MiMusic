@@ -12,6 +12,7 @@ struct SearchView: View {
     @State private var songForPlaylist: Song?
     /// Álbumes al azar para cuando aún no has escrito nada
     @State private var suggestions: [Album] = []
+    @Environment(\.skin) private var skin
 
     private var recent: [String] {
         recentRaw.split(separator: "\n").map(String.init)
@@ -77,6 +78,15 @@ struct SearchView: View {
                     }
                 }
                 .listRowSeparator(.hidden)
+            }
+            if q.isEmpty && skin != .original && skin != .musicolet && !library.songs.isEmpty {
+                Section {
+                    BrowseGenresGrid()
+                        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 12, trailing: 16))
+                        .listRowSeparator(.hidden)
+                } header: {
+                    Text("Explorar todo")
+                }
             }
             if q.isEmpty && !recent.isEmpty {
                 Section {

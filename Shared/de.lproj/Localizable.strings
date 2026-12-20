@@ -61,6 +61,7 @@
 "Añadida" = "Hinzugefügt";
 "Añadida hace (días)" = "Hinzugefügt vor (Tagen)";
 "Añadidas recientemente" = "Kürzlich hinzugefügt";
+"Añadido recientemente" = "Kürzlich hinzugefügt";
 "Añadir" = "Hinzufügen";
 "Añadir %lld canciones" = "%lld Titel hinzufügen";
 "Añadir (%lld)" = "Hinzufügen (%lld)";
@@ -94,6 +95,7 @@
 "Busca en internet la misma carátula que ya tienen, pero en grande (1000 px), y solo la cambia si es igual. Si no la encuentra, deja la que hay." = "Sucht online dasselbe Cover in groß (1000 px) und ersetzt es nur, wenn es übereinstimmt. Findet es nichts, bleibt das aktuelle.";
 "Busca en tu música" = "Durchsuche deine Musik";
 "Busca la foto de cada artista en Deezer cuando lo ves en Artistas (si hay internet). Si sale una equivocada, en la página del artista puedes elegir otra o quitarla." = "Sucht das Foto jedes Künstlers auf Deezer, wenn du ihn unter Künstler siehst (mit Internet). Ist eines falsch, kannst du auf der Künstlerseite ein anderes wählen oder es entfernen.";
+"Busca la misma carátula en grande (en Apple Music y, si no está, en Album of the Year) y solo la cambia si es igual. Si no la encuentra, deja la que hay." = "Sucht dasselbe Cover in groß (bei Apple Music und sonst bei Album of the Year) und ersetzt es nur, wenn es übereinstimmt. Findet es nichts, bleibt das aktuelle.";
 "Busca letras, años, géneros, nº de pista y carátulas que falten. Solo cuando tú lo pidas." = "Sucht fehlende Songtexte, Jahre, Genres, Titelnummern und Cover. Nur wenn du es willst.";
 "Buscando… %lld de %lld" = "Suche… %lld von %lld";
 "Buscar" = "Suchen";
@@ -128,6 +130,7 @@
 "Cancelar temporizador" = "Timer abbrechen";
 "Canciones" = "Titel";
 "Canciones más escuchadas" = "Top-Titel";
+"Canciones que te gustan" = "Lieblingssongs";
 "Canciones, artistas o álbumes" = "Titel, Künstler oder Alben";
 "Canciones, álbumes o artistas" = "Titel, Alben oder Künstler";
 "Canción" = "Titel";
@@ -210,6 +213,7 @@
 "Excluir" = "Ausschließen";
 "Excluir: audios que no quieres ver (notas de voz, pruebas…). Internet: letras, años y carátulas que falten, solo cuando tú lo pidas." = "Ausschließen: Audios, die du nicht sehen willst (Sprachnotizen, Tests …). Internet: fehlende Songtexte, Jahre und Cover, nur wenn du willst.";
 "Explorar" = "Entdecken";
+"Explorar todo" = "Alles durchsuchen";
 "Favorita" = "Favorit";
 "Favoritas" = "Favoriten";
 "Fecha de modificación" = "Änderungsdatum";
@@ -314,6 +318,7 @@
 "Mostrar la letra" = "Songtext zeigen";
 "Mostrar los nombres" = "Beschriftungen zeigen";
 "Mostrar primero" = "Zuerst zeigen";
+"Más" = "Mehr";
 "Más antiguas primero" = "Älteste zuerst";
 "Más cortas primero" = "Kürzeste zuerst";
 "Más escuchadas" = "Meistgespielt";
@@ -378,6 +383,7 @@
 "Pestañas, apartados de Biblioteca, barra, gestos, buscador, letras y colores." = "Tabs, Mediathek-Bereiche, Leiste, Gesten, Suche, Songtexte und Farben.";
 "Pista" = "Titel";
 "Plano" = "Flach";
+"Playlist" = "Playlist";
 "Playlist borrada" = "Playlist gelöscht";
 "Playlists" = "Playlists";
 "Pon esta canción para sincronizar la letra." = "Spiel diesen Titel ab, um den Songtext zu synchronisieren.";
@@ -399,6 +405,7 @@
 "Qué buscar" = "Was suchen";
 "Qué mirar" = "Was prüfen";
 "REPRODUCIENDO DESDE" = "WIEDERGABE AUS";
+"Recién añadidos" = "Neu hinzugefügt";
 "Reglas" = "Regeln";
 "Reintentar las no encontradas" = "Nicht gefundene erneut versuchen";
 "Reproducciones" = "Wiedergaben";
@@ -470,6 +477,7 @@
 "Tras %lld canciones" = "Nach %lld Titeln";
 "Tu artista favorito" = "Dein Lieblingskünstler";
 "Tu artista nº %lld" = "Dein Künstler Nr. %lld";
+"Tu biblioteca" = "Deine Bibliothek";
 "Tu canción del momento" = "Dein Song des Moments";
 "Tu canción nº 1" = "Dein Titel Nr. 1";
 "Tu música, en resumen" = "Deine Musik im Rückblick";

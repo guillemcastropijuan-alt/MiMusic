@@ -61,6 +61,7 @@
 "Añadida" = "Adicionada";
 "Añadida hace (días)" = "Adicionada há (dias)";
 "Añadidas recientemente" = "Adicionadas recentemente";
+"Añadido recientemente" = "Adicionados recentemente";
 "Añadir" = "Adicionar";
 "Añadir %lld canciones" = "Adicionar %lld músicas";
 "Añadir (%lld)" = "Adicionar (%lld)";
@@ -94,6 +95,7 @@
 "Busca en internet la misma carátula que ya tienen, pero en grande (1000 px), y solo la cambia si es igual. Si no la encuentra, deja la que hay." = "Busca na internet a mesma capa que já têm, mas em tamanho grande (1000 px), e só troca se for igual. Se não encontrar, mantém a atual.";
 "Busca en tu música" = "Pesquise na sua música";
 "Busca la foto de cada artista en Deezer cuando lo ves en Artistas (si hay internet). Si sale una equivocada, en la página del artista puedes elegir otra o quitarla." = "Procura a foto de cada artista no Deezer quando você o vê em Artistas (se houver internet). Se aparecer uma errada, na página do artista você pode escolher outra ou removê-la.";
+"Busca la misma carátula en grande (en Apple Music y, si no está, en Album of the Year) y solo la cambia si es igual. Si no la encuentra, deja la que hay." = "Procura a mesma capa em tamanho grande (no Apple Music e, se não estiver, no Album of the Year) e só troca se for igual. Se não encontrar, mantém a atual.";
 "Busca letras, años, géneros, nº de pista y carátulas que falten. Solo cuando tú lo pidas." = "Procura letras, anos, gêneros, nº de faixa e capas que faltam. Só quando você pedir.";
 "Buscando… %lld de %lld" = "Buscando… %lld de %lld";
 "Buscar" = "Pesquisar";
@@ -128,6 +130,7 @@
 "Cancelar temporizador" = "Cancelar temporizador";
 "Canciones" = "Músicas";
 "Canciones más escuchadas" = "Músicas mais ouvidas";
+"Canciones que te gustan" = "Músicas curtidas";
 "Canciones, artistas o álbumes" = "Músicas, artistas ou álbuns";
 "Canciones, álbumes o artistas" = "Músicas, álbuns ou artistas";
 "Canción" = "Música";
@@ -210,6 +213,7 @@
 "Excluir" = "Excluir";
 "Excluir: audios que no quieres ver (notas de voz, pruebas…). Internet: letras, años y carátulas que falten, solo cuando tú lo pidas." = "Excluir: áudios que você não quer ver (notas de voz, testes…). Internet: letras, anos e capas que faltam, só quando você pedir.";
 "Explorar" = "Explorar";
+"Explorar todo" = "Explorar tudo";
 "Favorita" = "Favorita";
 "Favoritas" = "Favoritas";
 "Fecha de modificación" = "Data de modificação";
@@ -314,6 +318,7 @@
 "Mostrar la letra" = "Mostrar a letra";
 "Mostrar los nombres" = "Mostrar os nomes";
 "Mostrar primero" = "Mostrar primeiro";
+"Más" = "Mais";
 "Más antiguas primero" = "Mais antigas primeiro";
 "Más cortas primero" = "Mais curtas primeiro";
 "Más escuchadas" = "Mais ouvidas";
@@ -378,6 +383,7 @@
 "Pestañas, apartados de Biblioteca, barra, gestos, buscador, letras y colores." = "Abas, seções da Biblioteca, barra, gestos, pesquisa, letras e cores.";
 "Pista" = "Faixa";
 "Plano" = "Plano";
+"Playlist" = "Playlist";
 "Playlist borrada" = "Playlist apagada";
 "Playlists" = "Playlists";
 "Pon esta canción para sincronizar la letra." = "Toque esta música para sincronizar a letra.";
@@ -399,6 +405,7 @@
 "Qué buscar" = "O que procurar";
 "Qué mirar" = "O que ver";
 "REPRODUCIENDO DESDE" = "TOCANDO DE";
+"Recién añadidos" = "Recém-adicionados";
 "Reglas" = "Regras";
 "Reintentar las no encontradas" = "Tentar de novo as não encontradas";
 "Reproducciones" = "Reproduções";
@@ -470,6 +477,7 @@
 "Tras %lld canciones" = "Após %lld músicas";
 "Tu artista favorito" = "Seu artista favorito";
 "Tu artista nº %lld" = "Seu artista nº %lld";
+"Tu biblioteca" = "Sua biblioteca";
 "Tu canción del momento" = "Sua música do momento";
 "Tu canción nº 1" = "Sua música nº 1";
 "Tu música, en resumen" = "Sua música, em resumo";

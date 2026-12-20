@@ -140,8 +140,98 @@ struct PlayShuffleButtons: View {
     /// Nombre que tomará la cola (álbum, artista, lista…)
     var name: String = "Cola"
     @Environment(PlayerManager.self) private var player
+    @Environment(\.skin) private var skin
 
     var body: some View {
+        Group {
+            switch skin {
+            case .spotify: spotify
+            case .musicolet: musicolet
+            case .vinyl: vinyl
+            default: classic
+            }
+        }
+        .disabled(songs.isEmpty)
+        .opacity(songs.isEmpty ? 0.5 : 1)
+    }
+
+    private var newQueueMenu: some View {
+        Menu {
+            Button { player.playInNewQueue(songs, from: name) } label: {
+                Label("Reproducir en una cola nueva", systemImage: "plus.square.on.square")
+            }
+            Button { player.playInNewQueue(songs, from: name, shuffle: true) } label: {
+                Label("Aleatorio en una cola nueva", systemImage: "shuffle")
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .frame(width: 40, height: 44)
+        }
+    }
+
+    // Spotify: ⋯ a la izquierda; aleatorio y el gran botón verde a la derecha
+    private var spotify: some View {
+        HStack(spacing: 14) {
+            newQueueMenu
+            Spacer()
+            Button { player.shufflePlay(songs, from: name) } label: {
+                Image(systemName: "shuffle").font(.title2.weight(.semibold)).foregroundStyle(.secondary)
+                    .frame(width: 44, height: 44)
+            }
+            Button { player.playInOrder(songs, from: name) } label: {
+                Image(systemName: "play.fill").font(.title2).foregroundStyle(.black)
+                    .frame(width: 56, height: 56)
+                    .background(Circle().fill(Color.green))
+            }
+            .buttonStyle(PressableStyle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    // Musicolet: dos botones planos del color elegido
+    private var musicolet: some View {
+        HStack(spacing: 8) {
+            Button { player.playInOrder(songs, from: name) } label: {
+                Label("Reproducir", systemImage: "play.fill").frame(maxWidth: .infinity).padding(.vertical, 10)
+                    .foregroundStyle(.white)
+                    .background(RoundedRectangle(cornerRadius: 4).fill(.tint))
+            }
+            Button { player.shufflePlay(songs, from: name) } label: {
+                Label("Aleatorio", systemImage: "shuffle").frame(maxWidth: .infinity).padding(.vertical, 10)
+                    .foregroundStyle(.tint)
+                    .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(.tint, lineWidth: 1.5))
+            }
+            newQueueMenu
+        }
+        .font(.subheadline.weight(.bold))
+        .buttonStyle(.plain)
+    }
+
+    // Vinilo: botones redondos
+    private var vinyl: some View {
+        HStack(spacing: 22) {
+            Button { player.shufflePlay(songs, from: name) } label: {
+                Image(systemName: "shuffle").font(.title3.weight(.bold))
+                    .frame(width: 54, height: 54)
+                    .background(Circle().fill(Color.primary.opacity(0.1)))
+            }
+            Button { player.playInOrder(songs, from: name) } label: {
+                Image(systemName: "play.fill").font(.title.weight(.bold)).foregroundStyle(.white)
+                    .frame(width: 74, height: 74)
+                    .background(Circle().fill(.tint))
+                    .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
+            }
+            .buttonStyle(PressableStyle())
+            newQueueMenu
+                .frame(width: 54, height: 54)
+                .background(Circle().fill(Color.primary.opacity(0.1)))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var classic: some View {
         HStack(spacing: 10) {
             Button { player.playInOrder(songs, from: name) } label: {
                 FittingLabel(title: "Reproducir", icon: "play.fill")
@@ -167,8 +257,6 @@ struct PlayShuffleButtons: View {
                         .fill(Color(uiColor: .secondarySystemFill)))
             }
         }
-        .disabled(songs.isEmpty)
-        .opacity(songs.isEmpty ? 0.5 : 1)
     }
 }
 

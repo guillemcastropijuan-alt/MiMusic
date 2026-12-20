@@ -13,8 +13,18 @@ struct ListsView: View {
     @State private var searchText = ""
     @State private var songForPlaylist: Song?
     @Environment(PlayerManager.self) private var player
+    @Environment(\.skin) private var skin
 
     var body: some View {
+        switch skin {
+        case .spotify: SpotifyLibraryView()
+        case .appleMusic: AppleLibraryView()
+        case .vinyl: VinylLibraryView()
+        default: classic
+        }
+    }
+
+    private var classic: some View {
         List {
             Section {
                 let p = design.prefs
@@ -159,7 +169,7 @@ struct ListsView: View {
                 Text("Listas inteligentes")
             }
         }
-        .listStyle(.insetGrouped)
+        .modifier(PlainOrGroupedList(plain: skin == .musicolet))
         .sheet(item: $songForPlaylist) { song in
             AddToPlaylistSheet(songIDs: [song.id])
         }

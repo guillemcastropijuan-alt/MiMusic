@@ -84,7 +84,7 @@ struct QualityView: View {
                                 Text(verbatim: upgradeResult).font(.footnote).foregroundStyle(.secondary)
                             }
                         } footer: {
-                            Text("Busca en internet la misma carátula que ya tienen, pero en grande (1000 px), y solo la cambia si es igual. Si no la encuentra, deja la que hay.")
+                            Text("Busca la misma carátula en grande (en Apple Music y, si no está, en Album of the Year) y solo la cambia si es igual. Si no la encuentra, deja la que hay.")
                         }
                     }
                 }

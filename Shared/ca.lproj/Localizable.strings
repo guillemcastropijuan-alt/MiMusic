@@ -62,6 +62,7 @@
 "Añadida" = "Afegida";
 "Añadida hace (días)" = "Afegida fa (dies)";
 "Añadidas recientemente" = "Afegides recentment";
+"Añadido recientemente" = "Afegit recentment";
 "Añadir" = "Afegeix";
 "Añadir %lld canciones" = "Afegeix %lld cançons";
 "Añadir (%lld)" = "Afegeix (%lld)";
@@ -95,6 +96,7 @@
 "Busca en internet la misma carátula que ya tienen, pero en grande (1000 px), y solo la cambia si es igual. Si no la encuentra, deja la que hay." = "Cerca a internet la mateixa caràtula que ja tenen, però en gran (1000 px), i només la canvia si és igual. Si no la troba, deixa la que hi ha.";
 "Busca en tu música" = "Cerca a la teva música";
 "Busca la foto de cada artista en Deezer cuando lo ves en Artistas (si hay internet). Si sale una equivocada, en la página del artista puedes elegir otra o quitarla." = "Cerca la foto de cada artista a Deezer quan el veus a Artistes (si hi ha internet). Si en surt una d'equivocada, a la pàgina de l'artista en pots triar una altra o treure-la.";
+"Busca la misma carátula en grande (en Apple Music y, si no está, en Album of the Year) y solo la cambia si es igual. Si no la encuentra, deja la que hay." = "Cerca la mateixa caràtula en gran (a Apple Music i, si no hi és, a Album of the Year) i només la canvia si és igual. Si no la troba, deixa la que hi ha.";
 "Busca letras, años, géneros, nº de pista y carátulas que falten. Solo cuando tú lo pidas." = "Cerca lletres, anys, gèneres, núm. de pista i caràtules que faltin. Només quan ho demanis.";
 "Buscando… %lld de %lld" = "Cercant… %lld de %lld";
 "Buscar" = "Cerca";
@@ -129,6 +131,7 @@
 "Cancelar temporizador" = "Cancel·la el temporitzador";
 "Canciones" = "Cançons";
 "Canciones más escuchadas" = "Cançons més escoltades";
+"Canciones que te gustan" = "Cançons que t'agraden";
 "Canciones, artistas o álbumes" = "Cançons, artistes o àlbums";
 "Canciones, álbumes o artistas" = "Cançons, àlbums o artistes";
 "Canción" = "Cançó";
@@ -213,6 +216,7 @@
 "Excluir" = "Exclou";
 "Excluir: audios que no quieres ver (notas de voz, pruebas…). Internet: letras, años y carátulas que falten, solo cuando tú lo pidas." = "Excloure: àudios que no vols veure (notes de veu, proves…). Internet: lletres, anys i caràtules que faltin, només quan tu ho demanis.";
 "Explorar" = "Explora";
+"Explorar todo" = "Explora-ho tot";
 "Favorita" = "Preferida";
 "Favoritas" = "Preferides";
 "Fecha de modificación" = "Data de modificació";
@@ -318,6 +322,7 @@
 "Mostrar la letra" = "Mostra la lletra";
 "Mostrar los nombres" = "Mostra els noms";
 "Mostrar primero" = "Mostra primer";
+"Más" = "Més";
 "Más antiguas primero" = "Més antigues primer";
 "Más cortas primero" = "Més curtes primer";
 "Más escuchadas" = "Més escoltades";
@@ -383,6 +388,7 @@
 "Pestañas, barra arriba o abajo, gestos de deslizar, colores y más." = "Pestanyes, barra a dalt o a baix, gestos de lliscar, colors i més.";
 "Pista" = "Pista";
 "Plano" = "Pla";
+"Playlist" = "Playlist";
 "Playlist borrada" = "Llista esborrada";
 "Playlists" = "Llistes";
 "Pon esta canción para sincronizar la letra." = "Posa aquesta cançó per sincronitzar la lletra.";
@@ -404,6 +410,7 @@
 "Qué buscar" = "Què cercar";
 "Qué mirar" = "Què mirar";
 "REPRODUCIENDO DESDE" = "REPRODUINT DES DE";
+"Recién añadidos" = "Acabats d'afegir";
 "Reglas" = "Regles";
 "Reintentar las no encontradas" = "Torna a provar les no trobades";
 "Reproducciones" = "Reproduccions";
@@ -475,6 +482,7 @@
 "Tras %lld canciones" = "Després de %lld cançons";
 "Tu artista favorito" = "El teu artista preferit";
 "Tu artista nº %lld" = "El teu artista núm. %lld";
+"Tu biblioteca" = "La teva biblioteca";
 "Tu canción del momento" = "La teva cançó del moment";
 "Tu canción nº 1" = "La teva cançó núm. 1";
 "Tu música, en resumen" = "La teva música, en resum";
