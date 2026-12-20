@@ -488,6 +488,7 @@ struct VinylLibraryView: View {
 // MARK: - Buscar: "Explorar todo" por géneros (Spotify / Apple Music / Vinilo)
 
 struct BrowseGenresGrid: View {
+    @Binding var open: String?
     @Environment(LibraryStore.self) private var library
     @Environment(\.skin) private var skin
 
@@ -503,10 +504,11 @@ struct BrowseGenresGrid: View {
         if !groups.isEmpty {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                 ForEach(Array(groups.enumerated()), id: \.element.id) { i, g in
-                    NavigationLink { GroupSongsView(title: g.title, songs: g.songs) } label: {
+                    Button { open = g.id } label: {
                         tile(g, color: Self.palette[i % Self.palette.count])
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.borderless)
+                    .foregroundStyle(.primary)
                 }
             }
         }

@@ -180,6 +180,7 @@
 "Disco %lld" = "Disc %lld";
 "Discos que giran, todo redondo" = "Spinning records, all round";
 "Diseño" = "Design";
+"Diseño %lld" = "Design %lld";
 "Duración" = "Duration";
 "Duración (min)" = "Duration (min)";
 "Ecualizador" = "Equalizer";

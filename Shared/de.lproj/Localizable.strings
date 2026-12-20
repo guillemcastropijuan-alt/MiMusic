@@ -179,6 +179,7 @@
 "Disco %lld" = "CD %lld";
 "Discos que giran, todo redondo" = "Drehende Platten, alles rund";
 "Diseño" = "Design";
+"Diseño %lld" = "Design %lld";
 "Duración" = "Dauer";
 "Duración (min)" = "Dauer (Min.)";
 "Ecualizador" = "Equalizer";

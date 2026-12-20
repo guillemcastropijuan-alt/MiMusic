@@ -11,10 +11,10 @@ enum Skin: String, Codable, CaseIterable, Identifiable {
     var name: String {
         switch self {
         case .original: return loc("Original")
-        case .spotify: return loc("Tipo Spotify")
-        case .appleMusic: return loc("Tipo Apple Music")
-        case .musicolet: return loc("Tipo Musicolet")
-        case .vinyl: return loc("Vinilo")
+        case .spotify: return loc("Diseño %lld", 1)
+        case .appleMusic: return loc("Diseño %lld", 2)
+        case .musicolet: return loc("Diseño %lld", 3)
+        case .vinyl: return loc("Diseño %lld", 4)
         }
     }
 

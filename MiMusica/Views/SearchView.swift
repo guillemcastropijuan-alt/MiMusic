@@ -13,6 +13,8 @@ struct SearchView: View {
     /// Álbumes al azar para cuando aún no has escrito nada
     @State private var suggestions: [Album] = []
     @Environment(\.skin) private var skin
+    @State private var openAlbumID: String?
+    @State private var openGenreID: String?
 
     private var recent: [String] {
         recentRaw.split(separator: "\n").map(String.init)
@@ -53,12 +55,13 @@ struct SearchView: View {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(alignment: .top, spacing: 12) {
                                 ForEach(suggestions) { album in
-                                    NavigationLink {
-                                        AlbumDetailView(albumID: album.id)
-                                    } label: {
+                                    // Botones (no enlaces): con varios enlaces en una misma fila,
+                                    // al tocar uno se abrían todos
+                                    Button { openAlbumID = album.id } label: {
                                         AlbumCell(album: album).frame(width: 120)
                                     }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(.borderless)
+                                    .foregroundStyle(.primary)
                                 }
                             }
                             .padding(.vertical, 4)
@@ -81,7 +84,7 @@ struct SearchView: View {
             }
             if q.isEmpty && skin != .original && skin != .musicolet && !library.songs.isEmpty {
                 Section {
-                    BrowseGenresGrid()
+                    BrowseGenresGrid(open: $openGenreID)
                         .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 12, trailing: 16))
                         .listRowSeparator(.hidden)
                 } header: {
@@ -167,6 +170,14 @@ struct SearchView: View {
         }
         .listStyle(.plain)
         .navigationTitle("Buscar")
+        .navigationDestination(item: $openAlbumID) { id in
+            AlbumDetailView(albumID: id)
+        }
+        .navigationDestination(item: $openGenreID) { id in
+            if let g = library.groups(for: .genre).first(where: { $0.id == id }) {
+                GroupSongsView(title: g.title, songs: g.songs)
+            }
+        }
         .navigationBarTitleDisplayMode(design.prefs.largeTitles ? .large : .inline)
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
                     prompt: "Canciones, álbumes o artistas")

@@ -179,6 +179,7 @@
 "Disco %lld" = "第 %lld 碟";
 "Discos que giran, todo redondo" = "旋转唱片，全部圆形";
 "Diseño" = "设计";
+"Diseño %lld" = "设计 %lld";
 "Duración" = "时长";
 "Duración (min)" = "时长（分钟）";
 "Ecualizador" = "均衡器";
