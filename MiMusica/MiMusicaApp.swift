@@ -54,6 +54,9 @@ struct MiMusicaApp: App {
                 .environment(player)
                 .environment(router)
                 .tint(settings.accent.color)
+                // Diseño de toda la interfaz
+                .environment(\.skin, settings.prefs.skin)
+                .fontDesign(settings.prefs.skin.fontDesign)
                 // Modo oscuro / claro / el del iPhone
                 .preferredColorScheme(settings.prefs.colorMode == "dark" ? .dark
                                       : settings.prefs.colorMode == "light" ? .light : nil)
@@ -95,6 +98,9 @@ struct RootView: View {
     @State private var dragAxis: Axis?
     @State private var downStartedAtTop = false
     @State private var lastDragStart: CGPoint = .zero
+    /// Al soltar sin cambiar de apartado: el de al lado sigue en su sitio (fuera de la
+    /// pantalla) mientras el actual vuelve; si no, cruzaba la pantalla como si cambiaras
+    @State private var returning: (tab: AppTab, side: CGFloat)?
     /// Alto del mini reproductor (para dejar ese hueco al final de las listas)
     @State private var miniHeight: CGFloat = 0
 
@@ -120,7 +126,8 @@ struct RootView: View {
             GeometryReader { geo in
                 let width = geo.size.width
                 let index = tabs.firstIndex(of: router.tab) ?? 0
-                let neighbor: AppTab? = dragX < 0 ? tabs[safe: index + 1] : (dragX > 0 ? tabs[safe: index - 1] : nil)
+                let neighbor: AppTab? = dragX < 0 ? tabs[safe: index + 1] : (dragX > 0 ? tabs[safe: index - 1] : returning?.tab)
+                let side: CGFloat = dragX != 0 ? (dragX < 0 ? 1 : -1) : (returning?.side ?? 1)
 
                 ZStack {
                     ForEach(tabs) { tab in
@@ -146,7 +153,7 @@ struct RootView: View {
                                 // Recortado a los lados, pero sin cortar por arriba/abajo: así el color
                                 // de cada pantalla llega hasta la zona de la cámara (sin franja negra)
                                 .mask { SideClip(top: !prefs.tabBarAtTop, bottom: prefs.tabBarAtTop) }
-                                .offset(x: isCurrent ? dragX : (isNeighbor ? (dragX < 0 ? dragX + width : dragX - width) : 0))
+                                .offset(x: isCurrent ? dragX : (isNeighbor ? dragX + side * width : 0))
                                 .opacity(isCurrent || isNeighbor ? 1 : 0)
                                 .allowsHitTesting(isCurrent && dragX == 0)
                                 .accessibilityHidden(!isCurrent)
@@ -203,13 +210,14 @@ struct RootView: View {
             // que era el tirón al pasar de Buscar a Biblioteca)
             let width = UIScreen.main.bounds.width
             let index = tabs.firstIndex(of: router.tab) ?? 0
-            let neighbor: AppTab? = dragX < 0 ? tabs[safe: index + 1] : (dragX > 0 ? tabs[safe: index - 1] : nil)
+            let neighbor: AppTab? = dragX < 0 ? tabs[safe: index + 1] : (dragX > 0 ? tabs[safe: index - 1] : returning?.tab)
+                let side: CGFloat = dragX != 0 ? (dragX < 0 ? 1 : -1) : (returning?.side ?? 1)
             ZStack {
                 topBackground(for: router.tab)
                     .offset(x: dragX)
                 if let neighbor {
                     topBackground(for: neighbor)
-                        .offset(x: dragX < 0 ? dragX + width : dragX - width)
+                        .offset(x: dragX + side * width)
                 }
             }
             .ignoresSafeArea()
@@ -241,7 +249,7 @@ struct RootView: View {
         // En Sonando, el mismo fondo de la carátula desde arriba del todo (sin franja
         // que cambie de color al entrar); en el resto, el color de la pantalla
         if tab == .nowPlaying, let song = player.current {
-            NowPlayingBackdrop(song: song)
+            NowPlayingBackdrop(song: song, skin: settings.prefs.skin)
                 .ignoresSafeArea()
                 .clipped()
         } else {
@@ -337,7 +345,13 @@ struct RootView: View {
                 switching = false
             }
         } else if dragX != 0 {
-            withAnimation(.easeOut(duration: 0.18)) { dragX = 0 }
+            let index = tabs.firstIndex(of: router.tab) ?? 0
+            if let n = dragX < 0 ? tabs[safe: index + 1] : tabs[safe: index - 1] {
+                returning = (n, dragX < 0 ? 1 : -1)
+            }
+            withAnimation(.easeOut(duration: 0.18)) { dragX = 0 } completion: {
+                if dragX == 0 { returning = nil }
+            }
         }
     }
 
@@ -389,14 +403,41 @@ struct TabBarView: View {
     /// (vale igual tocando la barra que deslizando)
     @State private var bounce: [AppTab: Int] = [:]
 
+    @Namespace private var indicator
+
     var body: some View {
+        Group {
+            switch settings.prefs.skin.tabBar {
+            case .bar: classicBar
+            case .spotify: spotifyBar
+            case .floating: floatingBar
+            case .textUnderline: textBar
+            case .dots: dotsBar
+            }
+        }
+        .onChange(of: router.tab) { _, new in bounce[new, default: 0] += 1 }
+        .sensoryFeedback(.selection, trigger: router.tab)
+        .sensoryFeedback(.impact(weight: .light), trigger: router.resetTokens)
+    }
+
+    private func select(_ tab: AppTab) {
+        withAnimation(.easeInOut(duration: 0.2)) { router.select(tab) }
+    }
+
+    private var appBackground: some View {
+        Color(uiColor: .systemBackground)
+            .id(settings.prefs.backgroundTint ?? "-")
+            .ignoresSafeArea(edges: atTop ? .top : .bottom)
+    }
+
+    // MARK: Original
+
+    private var classicBar: some View {
         let showLabels = settings.prefs.showTabLabels
-        HStack(spacing: 0) {
+        return HStack(spacing: 0) {
             ForEach(tabs) { tab in
                 let selected = router.tab == tab
-                Button {
-                    withAnimation(.easeInOut(duration: 0.2)) { router.select(tab) }
-                } label: {
+                Button { select(tab) } label: {
                     VStack(spacing: 3) {
                         Image(systemName: tab.icon)
                             .font(.system(size: showLabels ? 23 : 25, weight: .medium))
@@ -422,15 +463,163 @@ struct TabBarView: View {
         .padding(.bottom, atTop ? 0 : 2)
         // Siempre del color de fondo elegido (negro si no hay ninguno), sin que se
         // transparente la carátula de lo que haya detrás
+        .background { appBackground }
+        .overlay(alignment: atTop ? .bottom : .top) { Divider() }
+    }
+
+    // MARK: Tipo Spotify: iconos rellenos en blanco, sin línea, fundido hacia el fondo
+
+    private var spotifyBar: some View {
+        let showLabels = settings.prefs.showTabLabels
+        return HStack(spacing: 0) {
+            ForEach(tabs) { tab in
+                let selected = router.tab == tab
+                Button { select(tab) } label: {
+                    VStack(spacing: 4) {
+                        Image(systemName: tab.icon)
+                            .symbolVariant(selected ? .fill : .none)
+                            .font(.system(size: 22, weight: selected ? .bold : .regular))
+                            .scaleEffect(selected ? 1.08 : 1)
+                            .frame(height: 26)
+                        if showLabels {
+                            Text(tab.title)
+                                .font(.system(size: 10, weight: selected ? .bold : .medium))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                        }
+                    }
+                    .foregroundStyle(selected ? Color.primary : Color.secondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 10)
+                    .padding(.bottom, atTop ? 8 : 2)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(tab.title)
+            }
+        }
         .background {
-            Color(uiColor: .systemBackground)
+            LinearGradient(colors: [Color(uiColor: .systemBackground).opacity(0.85), Color(uiColor: .systemBackground)],
+                           startPoint: atTop ? .bottom : .top, endPoint: atTop ? .top : .bottom)
                 .id(settings.prefs.backgroundTint ?? "-")
                 .ignoresSafeArea(edges: atTop ? .top : .bottom)
         }
+    }
+
+    // MARK: Tipo Apple Music: cápsula flotante con la pestaña elegida resaltada
+
+    private var floatingBar: some View {
+        let showLabels = settings.prefs.showTabLabels
+        return HStack(spacing: 2) {
+            ForEach(tabs) { tab in
+                let selected = router.tab == tab
+                Button { select(tab) } label: {
+                    VStack(spacing: 2) {
+                        Image(systemName: tab.icon)
+                            .font(.system(size: 19, weight: .semibold))
+                            .symbolEffect(.bounce, value: bounce[tab, default: 0])
+                            .frame(height: 24)
+                        if showLabels {
+                            Text(tab.title)
+                                .font(.system(size: 9, weight: .semibold))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                        }
+                    }
+                    .foregroundStyle(selected ? settings.accent.color : Color.primary.opacity(0.75))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 7)
+                    .background {
+                        if selected {
+                            Capsule().fill(Color.primary.opacity(0.1))
+                                .matchedGeometryEffect(id: "sel", in: indicator)
+                        }
+                    }
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(tab.title)
+            }
+        }
+        .padding(5)
+        .background(.regularMaterial, in: Capsule())
+        .overlay(Capsule().strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5))
+        .shadow(color: .black.opacity(0.15), radius: 14, y: 4)
+        .padding(.horizontal, 14)
+        .padding(.top, atTop ? 4 : 6)
+        .padding(.bottom, atTop ? 6 : 0)
+        .background { appBackground }
+    }
+
+    // MARK: Tipo Musicolet: solo texto, con una raya debajo de la elegida
+
+    private var textBar: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 22) {
+                    ForEach(tabs) { tab in
+                        let selected = router.tab == tab
+                        Button { select(tab) } label: {
+                            VStack(spacing: 6) {
+                                Text(tab.title.uppercased())
+                                    .font(.system(size: 13, weight: selected ? .bold : .semibold))
+                                    .foregroundStyle(selected ? settings.accent.color : Color.secondary)
+                                ZStack {
+                                    Capsule().fill(Color.clear).frame(height: 3)
+                                    if selected {
+                                        Capsule().fill(settings.accent.color).frame(height: 3)
+                                            .matchedGeometryEffect(id: "line", in: indicator)
+                                    }
+                                }
+                            }
+                            .fixedSize()
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .id(tab)
+                    }
+                }
+                .padding(.horizontal, 18)
+                .padding(.top, atTop ? 6 : 10)
+                .padding(.bottom, atTop ? 0 : 4)
+            }
+            .onChange(of: router.tab) { _, t in withAnimation { proxy.scrollTo(t, anchor: .center) } }
+        }
+        .background { appBackground }
         .overlay(alignment: atTop ? .bottom : .top) { Divider() }
-        .onChange(of: router.tab) { _, new in bounce[new, default: 0] += 1 }
-        .sensoryFeedback(.selection, trigger: router.tab)
-        .sensoryFeedback(.impact(weight: .light), trigger: router.resetTokens)
+    }
+
+    // MARK: Vinilo: iconos redondeados y un punto debajo de la elegida
+
+    private var dotsBar: some View {
+        HStack(spacing: 0) {
+            ForEach(tabs) { tab in
+                let selected = router.tab == tab
+                Button { select(tab) } label: {
+                    VStack(spacing: 5) {
+                        Image(systemName: tab.icon)
+                            .font(.system(size: 21, weight: .semibold, design: .rounded))
+                            .symbolEffect(.bounce, value: bounce[tab, default: 0])
+                            .frame(width: 44, height: 34)
+                            .background {
+                                if selected {
+                                    Circle().fill(settings.accent.color.opacity(0.18))
+                                        .matchedGeometryEffect(id: "bubble", in: indicator)
+                                }
+                            }
+                        Circle().fill(selected ? settings.accent.color : .clear).frame(width: 5, height: 5)
+                    }
+                    .foregroundStyle(selected ? settings.accent.color : Color.secondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 6)
+                    .padding(.bottom, atTop ? 4 : 0)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(tab.title)
+            }
+        }
+        .background { appBackground }
     }
 }
 

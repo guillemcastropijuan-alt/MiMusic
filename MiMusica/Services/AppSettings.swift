@@ -159,6 +159,8 @@ struct DesignPrefs: Codable, Equatable {
     var singlesAtEnd = false
     /// Apartados que NO salen en Biblioteca › Explorar (por defecto salen todos)
     var libraryHidden: [String] = []
+    /// Diseño de toda la interfaz (barra, reproductor, filas, cuadrícula…)
+    var skin: Skin = .original
 
     init() {}
 
@@ -206,6 +208,7 @@ struct DesignPrefs: Codable, Equatable {
         singlesInAlbums = (try? c.decode(Bool.self, forKey: .singlesInAlbums)) ?? d.singlesInAlbums
         singlesAtEnd = (try? c.decode(Bool.self, forKey: .singlesAtEnd)) ?? d.singlesAtEnd
         libraryHidden = (try? c.decode([String].self, forKey: .libraryHidden)) ?? d.libraryHidden
+        skin = (try? c.decode(Skin.self, forKey: .skin)) ?? d.skin
         // Si aparece una pestaña nueva en una versión futura, se añade al final
         for tab in AppTab.allCases where !tabOrder.contains(tab) { tabOrder.append(tab) }
     }

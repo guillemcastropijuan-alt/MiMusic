@@ -61,7 +61,9 @@ struct WrappedStoryView: View {
     @State private var wasPlaying = false
 
     @State private var index = 0
-    @State private var progress: CGFloat = 0
+    /// El avance de la barrita va aparte: así cambiarlo 20 veces por segundo no vuelve a
+    /// calcular toda la pantalla (eso era lo que lo dejaba a tirones)
+    @State private var clock = StoryClock()
     @State private var paused = false
     @State private var showCards = false
 
@@ -251,7 +253,7 @@ struct WrappedStoryView: View {
             .allowsHitTesting(current != .outro)
 
             VStack {
-                progressBars
+                StoryProgressBars(clock: clock, count: slides.count, index: index, muted: $muted) { dismiss() }
                 Spacer()
             }
         }
@@ -274,8 +276,8 @@ struct WrappedStoryView: View {
         }
         .onReceive(tick) { _ in
             guard !paused, current != .outro else { return }
-            progress += 0.05 / slideDuration
-            if progress >= 1 { go(1) }
+            clock.progress += 0.05 / slideDuration
+            if clock.progress >= 1 { go(1) }
         }
         .sheet(isPresented: $showCards) {
             ShareCardsSheet(title: title, summary: summary)
@@ -284,10 +286,10 @@ struct WrappedStoryView: View {
 
     private func go(_ step: Int) {
         let next = index + step
-        if next < 0 { progress = 0; return }
+        if next < 0 { clock.progress = 0; return }
         if next >= slides.count { dismiss(); return }
         withAnimation(.spring(duration: 0.55)) { index = next }
-        progress = 0
+        clock.progress = 0
     }
 
     private func backdropStyle(_ s: Slide) -> StoryBackdrop.Style {
@@ -299,30 +301,6 @@ struct WrappedStoryView: View {
     }
 
     // MARK: - Partes fijas
-
-    private var progressBars: some View {
-        HStack(spacing: 3) {
-            ForEach(0..<slides.count, id: \.self) { i in
-                GeometryReader { g in
-                    Capsule().fill(.white.opacity(0.3))
-                        .overlay(alignment: .leading) {
-                            Capsule().fill(.white)
-                                .frame(width: g.size.width * (i < index ? 1 : i == index ? progress : 0))
-                        }
-                }
-                .frame(height: 3)
-            }
-            Button { muted.toggle() } label: {
-                Image(systemName: muted ? "speaker.slash.fill" : "speaker.wave.2.fill")
-                    .font(.headline).padding(8)
-            }
-            Button { dismiss() } label: {
-                Image(systemName: "xmark").font(.headline).padding(8)
-            }
-        }
-        .padding(.horizontal, 12)
-        .padding(.top, 8)
-    }
 
     // MARK: - Pantallas
 
@@ -475,7 +453,7 @@ struct WrappedStoryView: View {
                                 .foregroundStyle(theme.colors.last ?? .black)
                         }
                         HStack(spacing: 24) {
-                            Button { withAnimation { index = 0 }; progress = 0 } label: {
+                            Button { withAnimation { index = 0 }; clock.progress = 0 } label: {
                                 Label("Ver otra vez", systemImage: "arrow.counterclockwise")
                             }
                             Button { dismiss() } label: { Label("Cerrar", systemImage: "xmark") }
@@ -485,6 +463,47 @@ struct WrappedStoryView: View {
                 }
             }
         }
+    }
+}
+
+// MARK: - Barritas de arriba
+
+@Observable
+final class StoryClock {
+    var progress: CGFloat = 0
+}
+
+struct StoryProgressBars: View {
+    let clock: StoryClock
+    let count: Int
+    let index: Int
+    @Binding var muted: Bool
+    let onClose: () -> Void
+
+    var body: some View {
+        HStack(spacing: 3) {
+            ForEach(0..<count, id: \.self) { i in
+                Capsule().fill(.white.opacity(0.3))
+                    .frame(height: 3)
+                    .overlay {
+                        GeometryReader { g in
+                            Capsule().fill(.white)
+                                .frame(width: g.size.width * (i < index ? 1 : i == index ? clock.progress : 0))
+                                .animation(i == index && clock.progress > 0 ? .linear(duration: 0.05) : nil,
+                                           value: clock.progress)
+                        }
+                    }
+            }
+            Button { muted.toggle() } label: {
+                Image(systemName: muted ? "speaker.slash.fill" : "speaker.wave.2.fill")
+                    .font(.headline).padding(8)
+            }
+            Button { onClose() } label: {
+                Image(systemName: "xmark").font(.headline).padding(8)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.top, 8)
     }
 }
 
@@ -530,7 +549,6 @@ struct StoryBackdrop: View {
             }
         }
         .clipped()
-        .drawingGroup() // se pinta de una vez en la GPU
         .onAppear {
             withAnimation(.easeInOut(duration: 7).repeatForever(autoreverses: true)) { drift = true }
         }
@@ -643,6 +661,9 @@ private struct SpinningArtwork: View {
     var body: some View {
         CardArtwork(song: song, size: size)
             .shadow(color: ArtworkColors.shared.color(for: song).opacity(0.9), radius: 26)
+            .padding(40)
+            .drawingGroup() // la carátula con su brillo se pinta una vez; luego solo se gira
+            .padding(-40)
             .rotation3DEffect(.degrees(tilt ? 8 : -8), axis: (x: 0.3, y: 1, z: 0))
             .onAppear {
                 withAnimation(.easeInOut(duration: 1.8).repeatForever(autoreverses: true)) { tilt = true }

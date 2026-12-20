@@ -91,9 +91,11 @@
 "Borrar lista" = "Apagar lista";
 "Borrar «%@»" = "Apagar «%@»";
 "Buena" = "Boa";
+"Busca en internet la misma carátula que ya tienen, pero en grande (1000 px), y solo la cambia si es igual. Si no la encuentra, deja la que hay." = "Busca na internet a mesma capa que já têm, mas em tamanho grande (1000 px), e só troca se for igual. Se não encontrar, mantém a atual.";
 "Busca en tu música" = "Pesquise na sua música";
 "Busca la foto de cada artista en Deezer cuando lo ves en Artistas (si hay internet). Si sale una equivocada, en la página del artista puedes elegir otra o quitarla." = "Procura a foto de cada artista no Deezer quando você o vê em Artistas (se houver internet). Se aparecer uma errada, na página do artista você pode escolher outra ou removê-la.";
 "Busca letras, años, géneros, nº de pista y carátulas que falten. Solo cuando tú lo pidas." = "Procura letras, anos, gêneros, nº de faixa e capas que faltam. Só quando você pedir.";
+"Buscando… %lld de %lld" = "Buscando… %lld de %lld";
 "Buscar" = "Pesquisar";
 "Buscar ahora" = "Pesquisar agora";
 "Buscar artista" = "Pesquisar artista";
@@ -115,6 +117,7 @@
 "Calidad de canciones y carátulas" = "Qualidade das músicas e capas";
 "Calidad estimada por los kbps del archivo (tamaño ÷ duración). Por debajo de 128 kbps se nota peor; 320 kbps o sin pérdida (FLAC, ALAC, WAV) es lo mejor." = "Qualidade estimada pelos kbps do arquivo (tamanho ÷ duração). Abaixo de 128 kbps soa pior; 320 kbps ou sem perdas (FLAC, ALAC, WAV) é o melhor.";
 "Cambia de golpe el color, el modo, la cuadrícula y la barra. Luego puedes retocar cada cosa abajo." = "Muda de uma vez a cor, o modo, a grade e a barra. Depois você pode ajustar cada item abaixo.";
+"Cambia toda la interfaz: la barra de pestañas, el mini reproductor, la pantalla de Sonando, las listas y la cuadrícula. Luego puedes retocar cada cosa abajo." = "Muda toda a interface: a barra de abas, o mini player, a tela Tocando, as listas e a grade. Depois você pode ajustar cada item abaixo.";
 "Cambiar carátula" = "Mudar capa";
 "Cambiar carátula del álbum" = "Mudar capa do álbum";
 "Cambiar foto" = "Mudar foto";
@@ -152,7 +155,10 @@
 "Coral" = "Coral";
 "Crear" = "Criar";
 "Crear tarjetas para compartir" = "Criar cartões para compartilhar";
+"Cristal, barra flotante, rojo" = "Vidro, barra flutuante, vermelho";
 "Datos de iTunes y letras de LRCLIB: gratis, sin cuenta y sin anuncios. Sin internet la app funciona igual." = "Dados do iTunes e letras do LRCLIB: grátis, sem conta e sem anúncios. Sem internet o app funciona igual.";
+"De menos a más" = "Do menor para o maior";
+"De más a menos" = "Do maior para o menor";
 "Deja la app abierta mientras busca. Con muchos álbumes puede tardar un rato (iTunes solo deja unas 20 consultas por minuto)." = "Deixe o app aberto enquanto procura. Com muitos álbuns pode demorar (o iTunes só permite umas 20 consultas por minuto).";
 "Dejarlo cerrado" = "Deixar fechado";
 "Dentro de un álbum" = "Dentro de um álbum";
@@ -164,8 +170,11 @@
 "Deslizar a los lados para cambiar de apartado" = "Deslizar para os lados para mudar de aba";
 "Deslizar hacia abajo para volver atrás" = "Deslizar para baixo para voltar";
 "Detener" = "Parar";
+"Dirección" = "Direção";
 "Disco" = "Disco";
 "Disco %lld" = "Disco %lld";
+"Discos que giran, todo redondo" = "Discos girando, tudo redondo";
+"Diseño" = "Design";
 "Duración" = "Duração";
 "Duración (min)" = "Duração (min)";
 "Ecualizador" = "Equalizador";
@@ -219,12 +228,16 @@
 "Grafito" = "Grafite";
 "Graves" = "Graves";
 "Gris, sin nombres en la barra" = "Cinza, sem nomes na barra";
+"Guarda cómo lo tienes todo (diseño, colores, pestañas, letra…) para volver a ponerlo de un toque. Mantén pulsado uno para cambiarle el nombre, actualizarlo o borrarlo." = "Salva como está tudo (design, cores, abas, letra…) para voltar a usar com um toque. Toque e segure um para renomear, atualizar ou apagar.";
 "Guardada en Fotos" = "Salva em Fotos";
 "Guardadas %lld de %lld letras." = "%lld de %lld letras salvas.";
 "Guardando… %lld de %lld" = "Salvando… %lld de %lld";
 "Guardar" = "Salvar";
 "Guardar (+%lld / −%lld)" = "Salvar (+%lld / −%lld)";
 "Guardar ahora todas las letras en sus archivos" = "Salvar agora todas as letras nos arquivos";
+"Guardar aquí el diseño actual" = "Salvar aqui o design atual";
+"Guardar diseño" = "Salvar design";
+"Guardar el diseño actual" = "Salvar o design atual";
 "Guardar en Fotos" = "Salvar em Fotos";
 "Guardar la letra dentro del archivo" = "Salvar a letra dentro do arquivo";
 "Guardar o compartir tarjetas" = "Salvar ou compartilhar cartões";
@@ -275,12 +288,15 @@
 "Marrón" = "Marrom";
 "Media" = "Média";
 "Medir ya toda la biblioteca" = "Medir já toda a biblioteca";
+"Mejoradas %lld de %lld canciones." = "%lld de %lld músicas melhoradas.";
+"Mejorar las carátulas de baja calidad" = "Melhorar capas de baixa qualidade";
 "Menos de 128 kbps" = "Menos de 128 kbps";
 "Menos de 300 px" = "Menos de 300 px";
 "Menos reproducidas primero" = "Menos tocadas primeiro";
 "Menta" = "Menta";
 "Mes" = "Mês";
 "Meses" = "Meses";
+"Mi diseño %lld" = "Meu design %lld";
 "Midiendo… %lld de %lld" = "Medindo… %lld de %lld";
 "Mini reproductor" = "Mini player";
 "Minimalista" = "Minimalista";
@@ -289,6 +305,7 @@
 "Mirando canciones… %lld de %lld" = "Verificando músicas… %lld de %lld";
 "Mis artistas más escuchados" = "Meus artistas mais ouvidos";
 "Mis canciones más escuchadas" = "Minhas músicas mais ouvidas";
+"Mis diseños" = "Meus designs";
 "Mis más escuchadas" = "Minhas mais ouvidas";
 "Modo" = "Modo";
 "Morado" = "Roxo";
@@ -333,6 +350,7 @@
 "Nº de disco" = "Nº do disco";
 "Nº de pista" = "Nº da faixa";
 "Número" = "Número";
+"Número de canciones" = "Número de músicas";
 "Ocultar" = "Ocultar";
 "Ocultar canciones o audios" = "Ocultar músicas ou áudios";
 "Ocultar de la biblioteca" = "Ocultar da biblioteca";
@@ -341,6 +359,7 @@
 "Ordenar por" = "Ordenar por";
 "Original" = "Original";
 "Oscuro" = "Escuro";
+"Oscuro, verde, botón blanco grande" = "Escuro, verde, botão branco grande";
 "Oscuro, verde, carátulas grandes" = "Escuro, verde, capas grandes";
 "Para descubrir" = "Para descobrir";
 "Parar dentro de…" = "Parar dentro de…";
@@ -354,6 +373,7 @@
 "Personalizado" = "Personalizado";
 "Pestañas" = "Abas";
 "Pestañas arriba, compacto" = "Abas em cima, compacto";
+"Pestañas de texto arriba, compacto" = "Abas de texto em cima, compacto";
 "Pestañas, apartados de Biblioteca, barra, gestos, buscador, letras y colores." = "Abas, seções da Biblioteca, barra, gestos, pesquisa, letras e cores.";
 "Pista" = "Faixa";
 "Plano" = "Plano";
@@ -394,6 +414,7 @@
 "Rojo" = "Vermelho";
 "Rosa" = "Rosa";
 "Ruta" = "Caminho";
+"SIGUIENTE" = "A SEGUIR";
 "Se parará al acabar esta canción" = "Vai parar ao acabar esta música";
 "Se parará dentro de %@" = "Vai parar dentro de %@";
 "Se parará tras %lld canciones" = "Vai parar após %lld músicas";
@@ -473,6 +494,7 @@
 "Ver mi resumen" = "Ver meu resumo";
 "Ver otra vez" = "Ver de novo";
 "Verde" = "Verde";
+"Vinilo" = "Vinil";
 "Voces" = "Vozes";
 "Volumen" = "Volume";
 "Volver a la carátula original" = "Voltar à capa original";
@@ -498,6 +520,7 @@
 "sí" = "sim";
 "veces" = "vezes";
 "¿Borrar esta canción del iPhone?" = "Apagar esta música do iPhone?";
+"¿Borrar «%@»?" = "Apagar “%@”?";
 "Álbum" = "Álbum";
 "Álbum no encontrado" = "Álbum não encontrado";
 "Álbumes" = "Álbuns";

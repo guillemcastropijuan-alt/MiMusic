@@ -1,5 +1,6 @@
 import SwiftUI
 import ImageIO
+import AVFoundation
 
 /// Ajustes › Calidad: canciones agrupadas por calidad de sonido (kbps) y carátulas por
 /// resolución, de peor a mejor, para ver rápido cuáles conviene volver a descargar
@@ -9,6 +10,9 @@ struct QualityView: View {
     @State private var audio: [Tier: [Song]] = [:]
     @State private var art: [Tier: [Song]] = [:]
     @State private var loading = true
+    @State private var checked = 0
+    @State private var upgrading: (done: Int, total: Int)?
+    @State private var upgradeResult: String?
 
     enum Tier: Int, CaseIterable, Identifiable {
         case none, low, medium, good, high, lossless
@@ -26,7 +30,13 @@ struct QualityView: View {
                 .listRowBackground(Color.clear)
             }
             if loading {
-                Section { HStack { ProgressView(); Text("Mirando canciones…").foregroundStyle(.secondary) } }
+                Section {
+                    VStack(alignment: .leading, spacing: 6) {
+                        ProgressView(value: Double(checked), total: Double(max(library.songs.count, 1)))
+                        Text("Mirando canciones… \(checked) de \(library.songs.count)")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
             } else {
                 Section {
                     // De peor a mejor: lo que hay que revisar sale primero
@@ -52,6 +62,31 @@ struct QualityView: View {
                     Text(verbatim: mode == 0
                          ? loc("Calidad estimada por los kbps del archivo (tamaño ÷ duración). Por debajo de 128 kbps se nota peor; 320 kbps o sin pérdida (FLAC, ALAC, WAV) es lo mejor.")
                          : loc("Resolución de la carátula. Por debajo de 300 px se ve borrosa en la pantalla de Sonando; a partir de 600 px se ve bien."))
+                }
+                if mode == 1 {
+                    let low = (art[.low] ?? []) + (art[.medium] ?? [])
+                    if !low.isEmpty || upgradeResult != nil {
+                        Section {
+                            if let upgrading {
+                                VStack(alignment: .leading, spacing: 6) {
+                                    ProgressView(value: Double(upgrading.done), total: Double(max(upgrading.total, 1)))
+                                    Text("Buscando… \(upgrading.done) de \(upgrading.total)")
+                                        .font(.footnote).foregroundStyle(.secondary)
+                                }
+                            } else if !low.isEmpty {
+                                Button {
+                                    Task { await upgrade(low) }
+                                } label: {
+                                    Label("Mejorar las carátulas de baja calidad", systemImage: "wand.and.sparkles")
+                                }
+                            }
+                            if let upgradeResult {
+                                Text(verbatim: upgradeResult).font(.footnote).foregroundStyle(.secondary)
+                            }
+                        } footer: {
+                            Text("Busca en internet la misma carátula que ya tienen, pero en grande (1000 px), y solo la cambia si es igual. Si no la encuentra, deja la que hay.")
+                        }
+                    }
                 }
             }
         }
@@ -109,18 +144,40 @@ struct QualityView: View {
 
     private func analyze() async {
         let songs = library.songs
-        let result = await Task.detached(priority: .userInitiated) { () -> ([Tier: [Song]], [Tier: [Song]]) in
-            var a: [Tier: [Song]] = [:]
-            var c: [Tier: [Song]] = [:]
-            for s in songs {
-                a[Self.audioTier(s), default: []].append(s)
-                c[Self.artTier(s), default: []].append(s)
+        var a: [Tier: [Song]] = [:]
+        var c: [Tier: [Song]] = [:]
+        checked = 0
+        for chunk in stride(from: 0, to: songs.count, by: 40).map({ Array(songs[$0..<min($0 + 40, songs.count)]) }) {
+            let part = await Task.detached(priority: .userInitiated) { () -> [(Song, Tier, Tier)] in
+                var out: [(Song, Tier, Tier)] = []
+                for s in chunk { out.append((s, Self.audioTier(s), await Self.artTier(s))) }
+                return out
+            }.value
+            for (s, at, ct) in part {
+                a[at, default: []].append(s)
+                c[ct, default: []].append(s)
             }
-            return (a, c)
-        }.value
-        audio = result.0
-        art = result.1
+            checked += chunk.count
+        }
+        audio = a
+        art = c
         loading = false
+    }
+
+    /// Mejora las carátulas de baja calidad, álbum por álbum
+    private func upgrade(_ songs: [Song]) async {
+        let groups = Dictionary(grouping: songs) { "\($0.album)|\($0.albumArtist ?? $0.artist)" }.values.map { $0 }
+        upgrading = (0, groups.count)
+        upgradeResult = nil
+        var improved = 0
+        for (i, g) in groups.enumerated() {
+            improved += await OnlineFiller.shared.upgradeArtwork(for: g, library: library)
+            upgrading = (i + 1, groups.count)
+        }
+        upgrading = nil
+        upgradeResult = loc("Mejoradas %lld de %lld canciones.", improved, songs.count)
+        loading = true
+        await analyze()
     }
 
     nonisolated private static func audioTier(_ s: Song) -> Tier {
@@ -138,22 +195,44 @@ struct QualityView: View {
         }
     }
 
-    nonisolated private static func artTier(_ s: Song) -> Tier {
+    /// Resolución de la carátula de verdad (la guardada para la app es una miniatura)
+    nonisolated private static func artTier(_ s: Song) async -> Tier {
         let fm = FileManager.default
-        if fm.fileExists(atPath: Paths.deletedArtworkMarker(for: s.id).path) { return .none }
-        // La que se ve: la tuya, si no la de internet, si no la del archivo
-        let file = [Paths.customArtworkFile(for: s.id), Paths.onlineArtworkFile(for: s.id), Paths.artworkFile(for: s.id)]
-            .first { fm.fileExists(atPath: $0.path) } ?? Paths.artworkFile(for: s.id)
-        guard let src = CGImageSourceCreateWithURL(file as CFURL, nil),
-              let props = CGImageSourceCopyPropertiesAtIndex(src, 0, nil) as? [CFString: Any],
-              let w = props[kCGImagePropertyPixelWidth] as? Int,
-              let h = props[kCGImagePropertyPixelHeight] as? Int else { return .none }
-        let px = min(w, h)
+        if fm.fileExists(atPath: Paths.deletedArtworkMarker(for: s.id).path) || !s.hasArtwork { return .none }
+        var px: Int?
+        // La que has puesto tú manda; luego la que va dentro del archivo; luego la de internet
+        let custom = Paths.customArtworkFile(for: s.id)
+        if fm.fileExists(atPath: custom.path) { px = pixels(of: custom) }
+        if px == nil {
+            let asset = AVURLAsset(url: s.url)
+            if let items = try? await asset.load(.commonMetadata),
+               let item = AVMetadataItem.metadataItems(from: items, filteredByIdentifier: .commonIdentifierArtwork).first,
+               let data = try? await item.load(.dataValue),
+               let src = CGImageSourceCreateWithData(data as CFData, nil) {
+                px = pixels(src)
+            }
+        }
+        if px == nil {
+            let online = Paths.onlineArtworkFile(for: s.id)
+            if fm.fileExists(atPath: online.path) { px = pixels(of: online) }
+        }
+        guard let px else { return .none }
         switch px {
         case ..<300: return .low
         case ..<600: return .medium
         case ..<1000: return .good
         default: return .high
         }
+    }
+
+    nonisolated private static func pixels(of url: URL) -> Int? {
+        CGImageSourceCreateWithURL(url as CFURL, nil).flatMap { pixels($0) }
+    }
+
+    nonisolated private static func pixels(_ src: CGImageSource) -> Int? {
+        guard let props = CGImageSourceCopyPropertiesAtIndex(src, 0, nil) as? [CFString: Any],
+              let w = props[kCGImagePropertyPixelWidth] as? Int,
+              let h = props[kCGImagePropertyPixelHeight] as? Int else { return nil }
+        return min(w, h)
     }
 }

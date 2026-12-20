@@ -91,9 +91,11 @@
 "Borrar lista" = "删除歌单";
 "Borrar «%@»" = "删除“%@”";
 "Buena" = "良好";
+"Busca en internet la misma carátula que ya tienen, pero en grande (1000 px), y solo la cambia si es igual. Si no la encuentra, deja la que hay." = "在网上查找相同封面的大图（1000 px），只有完全一致时才替换。找不到则保留现有封面。";
 "Busca en tu música" = "搜索你的音乐";
 "Busca la foto de cada artista en Deezer cuando lo ves en Artistas (si hay internet). Si sale una equivocada, en la página del artista puedes elegir otra o quitarla." = "在“艺人”中看到艺人时，会在 Deezer 上查找其照片（需联网）。如果照片不对，可以在艺人页面另选或移除。";
 "Busca letras, años, géneros, nº de pista y carátulas que falten. Solo cuando tú lo pidas." = "查找缺少的歌词、年份、流派、曲目号和封面。仅在你要求时进行。";
+"Buscando… %lld de %lld" = "正在查找… %lld/%lld";
 "Buscar" = "搜索";
 "Buscar ahora" = "立即搜索";
 "Buscar artista" = "搜索艺人";
@@ -115,6 +117,7 @@
 "Calidad de canciones y carátulas" = "歌曲和封面质量";
 "Calidad estimada por los kbps del archivo (tamaño ÷ duración). Por debajo de 128 kbps se nota peor; 320 kbps o sin pérdida (FLAC, ALAC, WAV) es lo mejor." = "根据文件的 kbps（大小 ÷ 时长）估算质量。低于 128 kbps 音质较差；320 kbps 或无损（FLAC、ALAC、WAV）最佳。";
 "Cambia de golpe el color, el modo, la cuadrícula y la barra. Luego puedes retocar cada cosa abajo." = "一键更改颜色、模式、网格和标签栏。之后可在下方逐项微调。";
+"Cambia toda la interfaz: la barra de pestañas, el mini reproductor, la pantalla de Sonando, las listas y la cuadrícula. Luego puedes retocar cada cosa abajo." = "更改整个界面：标签栏、迷你播放器、正在播放页面、列表和网格。之后可在下方逐项微调。";
 "Cambiar carátula" = "更换封面";
 "Cambiar carátula del álbum" = "更换专辑封面";
 "Cambiar foto" = "更换照片";
@@ -152,7 +155,10 @@
 "Coral" = "珊瑚色";
 "Crear" = "创建";
 "Crear tarjetas para compartir" = "创建分享卡片";
+"Cristal, barra flotante, rojo" = "玻璃、悬浮栏、红色";
 "Datos de iTunes y letras de LRCLIB: gratis, sin cuenta y sin anuncios. Sin internet la app funciona igual." = "数据来自 iTunes，歌词来自 LRCLIB：免费、无需账号、无广告。没有网络 App 也能照常使用。";
+"De menos a más" = "从少到多";
+"De más a menos" = "从多到少";
 "Deja la app abierta mientras busca. Con muchos álbumes puede tardar un rato (iTunes solo deja unas 20 consultas por minuto)." = "搜索时请保持 App 打开。专辑很多时可能需要一段时间（iTunes 每分钟只允许约 20 次查询）。";
 "Dejarlo cerrado" = "保持隐藏";
 "Dentro de un álbum" = "专辑内";
@@ -164,8 +170,11 @@
 "Deslizar a los lados para cambiar de apartado" = "左右滑动切换标签";
 "Deslizar hacia abajo para volver atrás" = "向下滑动返回";
 "Detener" = "停止";
+"Dirección" = "方向";
 "Disco" = "碟";
 "Disco %lld" = "第 %lld 碟";
+"Discos que giran, todo redondo" = "旋转唱片，全部圆形";
+"Diseño" = "设计";
 "Duración" = "时长";
 "Duración (min)" = "时长（分钟）";
 "Ecualizador" = "均衡器";
@@ -219,12 +228,16 @@
 "Grafito" = "石墨色";
 "Graves" = "低音";
 "Gris, sin nombres en la barra" = "灰色，标签栏无文字";
+"Guarda cómo lo tienes todo (diseño, colores, pestañas, letra…) para volver a ponerlo de un toque. Mantén pulsado uno para cambiarle el nombre, actualizarlo o borrarlo." = "保存当前的全部设置（设计、颜色、标签、歌词…），一键即可恢复。长按可重命名、更新或删除。";
 "Guardada en Fotos" = "已存储到照片";
 "Guardadas %lld de %lld letras." = "已保存 %lld/%lld 首歌词。";
 "Guardando… %lld de %lld" = "正在保存… %lld/%lld";
 "Guardar" = "保存";
 "Guardar (+%lld / −%lld)" = "保存（+%lld / −%lld）";
 "Guardar ahora todas las letras en sus archivos" = "立即将所有歌词保存到文件";
+"Guardar aquí el diseño actual" = "将当前设计保存到这里";
+"Guardar diseño" = "保存设计";
+"Guardar el diseño actual" = "保存当前设计";
 "Guardar en Fotos" = "存储到照片";
 "Guardar la letra dentro del archivo" = "将歌词保存到文件中";
 "Guardar o compartir tarjetas" = "保存或分享卡片";
@@ -275,12 +288,15 @@
 "Marrón" = "棕色";
 "Media" = "中";
 "Medir ya toda la biblioteca" = "立即测量整个资料库";
+"Mejoradas %lld de %lld canciones." = "已提升 %lld/%lld 首歌曲。";
+"Mejorar las carátulas de baja calidad" = "提升低质量封面";
 "Menos de 128 kbps" = "低于 128 kbps";
 "Menos de 300 px" = "小于 300 px";
 "Menos reproducidas primero" = "最少播放优先";
 "Menta" = "薄荷色";
 "Mes" = "月";
 "Meses" = "月份";
+"Mi diseño %lld" = "我的设计 %lld";
 "Midiendo… %lld de %lld" = "正在测量… %lld/%lld";
 "Mini reproductor" = "迷你播放器";
 "Minimalista" = "极简";
@@ -289,6 +305,7 @@
 "Mirando canciones… %lld de %lld" = "正在检查歌曲… %lld/%lld";
 "Mis artistas más escuchados" = "我最常听的艺人";
 "Mis canciones más escuchadas" = "我最常听的歌曲";
+"Mis diseños" = "我的设计";
 "Mis más escuchadas" = "我最常听的";
 "Modo" = "模式";
 "Morado" = "紫色";
@@ -333,6 +350,7 @@
 "Nº de disco" = "碟号";
 "Nº de pista" = "曲目号";
 "Número" = "编号";
+"Número de canciones" = "歌曲数量";
 "Ocultar" = "隐藏";
 "Ocultar canciones o audios" = "隐藏歌曲或音频";
 "Ocultar de la biblioteca" = "在资料库中隐藏";
@@ -341,6 +359,7 @@
 "Ordenar por" = "排序方式";
 "Original" = "原始";
 "Oscuro" = "深色";
+"Oscuro, verde, botón blanco grande" = "深色、绿色、白色大按钮";
 "Oscuro, verde, carátulas grandes" = "深色、绿色、大封面";
 "Para descubrir" = "发现";
 "Parar dentro de…" = "在…后停止";
@@ -354,6 +373,7 @@
 "Personalizado" = "自定义";
 "Pestañas" = "标签";
 "Pestañas arriba, compacto" = "标签在顶部，紧凑";
+"Pestañas de texto arriba, compacto" = "顶部文字标签，紧凑";
 "Pestañas, apartados de Biblioteca, barra, gestos, buscador, letras y colores." = "标签、资料库分类、标签栏、手势、搜索、歌词和颜色。";
 "Pista" = "曲目";
 "Plano" = "平直";
@@ -394,6 +414,7 @@
 "Rojo" = "红色";
 "Rosa" = "粉色";
 "Ruta" = "路径";
+"SIGUIENTE" = "下一首";
 "Se parará al acabar esta canción" = "将在这首歌结束时停止";
 "Se parará dentro de %@" = "将在 %@ 后停止";
 "Se parará tras %lld canciones" = "将在 %lld 首歌后停止";
@@ -473,6 +494,7 @@
 "Ver mi resumen" = "查看我的回顾";
 "Ver otra vez" = "再看一遍";
 "Verde" = "绿色";
+"Vinilo" = "黑胶";
 "Voces" = "人声";
 "Volumen" = "音量";
 "Volver a la carátula original" = "恢复原封面";
@@ -498,6 +520,7 @@
 "sí" = "是";
 "veces" = "次";
 "¿Borrar esta canción del iPhone?" = "要从 iPhone 删除这首歌吗？";
+"¿Borrar «%@»?" = "删除“%@”？";
 "Álbum" = "专辑";
 "Álbum no encontrado" = "未找到专辑";
 "Álbumes" = "专辑";

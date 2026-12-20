@@ -91,9 +91,11 @@
 "Borrar lista" = "목록 삭제";
 "Borrar «%@»" = "‘%@’ 삭제";
 "Buena" = "좋음";
+"Busca en internet la misma carátula que ya tienen, pero en grande (1000 px), y solo la cambia si es igual. Si no la encuentra, deja la que hay." = "이미 있는 것과 같은 앨범 아트를 큰 크기(1000px)로 온라인에서 찾아, 같을 때만 바꿉니다. 찾지 못하면 그대로 둡니다.";
 "Busca en tu música" = "내 음악 검색";
 "Busca la foto de cada artista en Deezer cuando lo ves en Artistas (si hay internet). Si sale una equivocada, en la página del artista puedes elegir otra o quitarla." = "아티스트에서 볼 때 Deezer에서 각 아티스트의 사진을 찾습니다(인터넷 연결 시). 잘못된 사진이 나오면 아티스트 페이지에서 다른 사진을 고르거나 지울 수 있습니다.";
 "Busca letras, años, géneros, nº de pista y carátulas que falten. Solo cuando tú lo pidas." = "빠진 가사, 연도, 장르, 트랙 번호, 앨범 아트를 찾습니다. 요청할 때만 합니다.";
+"Buscando… %lld de %lld" = "찾는 중… %lld/%lld";
 "Buscar" = "검색";
 "Buscar ahora" = "지금 검색";
 "Buscar artista" = "아티스트 검색";
@@ -115,6 +117,7 @@
 "Calidad de canciones y carátulas" = "노래 및 앨범 아트 품질";
 "Calidad estimada por los kbps del archivo (tamaño ÷ duración). Por debajo de 128 kbps se nota peor; 320 kbps o sin pérdida (FLAC, ALAC, WAV) es lo mejor." = "파일의 kbps(크기 ÷ 길이)로 추정한 품질입니다. 128kbps 미만은 음질이 떨어지고, 320kbps 또는 무손실(FLAC, ALAC, WAV)이 가장 좋습니다.";
 "Cambia de golpe el color, el modo, la cuadrícula y la barra. Luego puedes retocar cada cosa abajo." = "색상, 모드, 격자, 탭 막대를 한 번에 바꿉니다. 그런 다음 아래에서 하나씩 조정할 수 있어요.";
+"Cambia toda la interfaz: la barra de pestañas, el mini reproductor, la pantalla de Sonando, las listas y la cuadrícula. Luego puedes retocar cada cosa abajo." = "탭 막대, 미니 플레이어, 재생 중 화면, 목록, 격자 등 인터페이스 전체를 바꿉니다. 그런 다음 아래에서 하나씩 조정할 수 있어요.";
 "Cambiar carátula" = "아트 변경";
 "Cambiar carátula del álbum" = "앨범 아트 변경";
 "Cambiar foto" = "사진 변경";
@@ -152,7 +155,10 @@
 "Coral" = "코랄";
 "Crear" = "만들기";
 "Crear tarjetas para compartir" = "공유 카드 만들기";
+"Cristal, barra flotante, rojo" = "유리, 떠 있는 막대, 빨강";
 "Datos de iTunes y letras de LRCLIB: gratis, sin cuenta y sin anuncios. Sin internet la app funciona igual." = "iTunes 데이터와 LRCLIB 가사: 무료, 계정 없음, 광고 없음. 인터넷이 없어도 앱은 똑같이 작동합니다.";
+"De menos a más" = "적은 순";
+"De más a menos" = "많은 순";
 "Deja la app abierta mientras busca. Con muchos álbumes puede tardar un rato (iTunes solo deja unas 20 consultas por minuto)." = "검색하는 동안 앱을 열어 두세요. 앨범이 많으면 시간이 걸릴 수 있습니다(iTunes는 분당 약 20회만 허용).";
 "Dejarlo cerrado" = "숨긴 채로 두기";
 "Dentro de un álbum" = "앨범 안";
@@ -164,8 +170,11 @@
 "Deslizar a los lados para cambiar de apartado" = "옆으로 밀어 탭 전환";
 "Deslizar hacia abajo para volver atrás" = "아래로 밀어 뒤로 가기";
 "Detener" = "정지";
+"Dirección" = "방향";
 "Disco" = "디스크";
 "Disco %lld" = "디스크 %lld";
+"Discos que giran, todo redondo" = "돌아가는 레코드, 모두 둥글게";
+"Diseño" = "디자인";
 "Duración" = "재생 시간";
 "Duración (min)" = "재생 시간 (분)";
 "Ecualizador" = "이퀄라이저";
@@ -219,12 +228,16 @@
 "Grafito" = "그래파이트";
 "Graves" = "저음";
 "Gris, sin nombres en la barra" = "회색, 탭 이름 없음";
+"Guarda cómo lo tienes todo (diseño, colores, pestañas, letra…) para volver a ponerlo de un toque. Mantén pulsado uno para cambiarle el nombre, actualizarlo o borrarlo." = "디자인, 색상, 탭, 가사 등 지금 설정을 그대로 저장해 한 번에 다시 적용할 수 있어요. 길게 눌러 이름 변경, 업데이트 또는 삭제하세요.";
 "Guardada en Fotos" = "사진에 저장됨";
 "Guardadas %lld de %lld letras." = "가사 %lld/%lld개 저장됨.";
 "Guardando… %lld de %lld" = "저장 중… %lld/%lld";
 "Guardar" = "저장";
 "Guardar (+%lld / −%lld)" = "저장 (+%lld / −%lld)";
 "Guardar ahora todas las letras en sus archivos" = "지금 모든 가사를 파일에 저장";
+"Guardar aquí el diseño actual" = "현재 디자인을 여기에 저장";
+"Guardar diseño" = "디자인 저장";
+"Guardar el diseño actual" = "현재 디자인 저장";
 "Guardar en Fotos" = "사진에 저장";
 "Guardar la letra dentro del archivo" = "가사를 파일 안에 저장";
 "Guardar o compartir tarjetas" = "카드 저장 또는 공유";
@@ -275,12 +288,15 @@
 "Marrón" = "갈색";
 "Media" = "보통";
 "Medir ya toda la biblioteca" = "지금 보관함 전체 측정";
+"Mejoradas %lld de %lld canciones." = "노래 %lld/%lld곡 개선됨.";
+"Mejorar las carátulas de baja calidad" = "저품질 앨범 아트 개선";
 "Menos de 128 kbps" = "128kbps 미만";
 "Menos de 300 px" = "300px 미만";
 "Menos reproducidas primero" = "적게 재생한 곡 먼저";
 "Menta" = "민트";
 "Mes" = "월";
 "Meses" = "월";
+"Mi diseño %lld" = "내 디자인 %lld";
 "Midiendo… %lld de %lld" = "측정 중… %lld/%lld";
 "Mini reproductor" = "미니 플레이어";
 "Minimalista" = "미니멀";
@@ -289,6 +305,7 @@
 "Mirando canciones… %lld de %lld" = "곡 확인 중… %lld/%lld";
 "Mis artistas más escuchados" = "내가 가장 많이 들은 아티스트";
 "Mis canciones más escuchadas" = "내가 가장 많이 들은 곡";
+"Mis diseños" = "내 디자인";
 "Mis más escuchadas" = "내가 가장 많이 들은 곡";
 "Modo" = "모드";
 "Morado" = "보라";
@@ -333,6 +350,7 @@
 "Nº de disco" = "디스크 번호";
 "Nº de pista" = "트랙 번호";
 "Número" = "번호";
+"Número de canciones" = "노래 수";
 "Ocultar" = "숨기기";
 "Ocultar canciones o audios" = "곡 또는 오디오 숨기기";
 "Ocultar de la biblioteca" = "보관함에서 숨기기";
@@ -341,6 +359,7 @@
 "Ordenar por" = "정렬 기준";
 "Original" = "원래대로";
 "Oscuro" = "다크";
+"Oscuro, verde, botón blanco grande" = "어둡게, 초록, 큰 흰색 버튼";
 "Oscuro, verde, carátulas grandes" = "어둡게, 초록, 큰 앨범 아트";
 "Para descubrir" = "둘러볼 앨범";
 "Parar dentro de…" = "…후 정지";
@@ -354,6 +373,7 @@
 "Personalizado" = "사용자 지정";
 "Pestañas" = "탭";
 "Pestañas arriba, compacto" = "탭 위쪽, 컴팩트";
+"Pestañas de texto arriba, compacto" = "위쪽 텍스트 탭, 컴팩트";
 "Pestañas, apartados de Biblioteca, barra, gestos, buscador, letras y colores." = "탭, 보관함 항목, 막대, 제스처, 검색, 가사, 색상.";
 "Pista" = "트랙";
 "Plano" = "플랫";
@@ -394,6 +414,7 @@
 "Rojo" = "빨강";
 "Rosa" = "분홍";
 "Ruta" = "경로";
+"SIGUIENTE" = "다음 곡";
 "Se parará al acabar esta canción" = "이 곡이 끝나면 정지합니다";
 "Se parará dentro de %@" = "%@ 후 정지합니다";
 "Se parará tras %lld canciones" = "%lld곡 후 정지합니다";
@@ -473,6 +494,7 @@
 "Ver mi resumen" = "내 요약 보기";
 "Ver otra vez" = "다시 보기";
 "Verde" = "초록";
+"Vinilo" = "바이닐";
 "Voces" = "보컬";
 "Volumen" = "볼륨";
 "Volver a la carátula original" = "원래 앨범 아트로";
@@ -498,6 +520,7 @@
 "sí" = "예";
 "veces" = "번";
 "¿Borrar esta canción del iPhone?" = "이 곡을 iPhone에서 삭제할까요?";
+"¿Borrar «%@»?" = "‘%@’을(를) 삭제할까요?";
 "Álbum" = "앨범";
 "Álbum no encontrado" = "앨범을 찾을 수 없음";
 "Álbumes" = "앨범";

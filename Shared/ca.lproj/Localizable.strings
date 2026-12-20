@@ -92,9 +92,11 @@
 "Borrar lista" = "Esborra la llista";
 "Borrar «%@»" = "Esborra «%@»";
 "Buena" = "Bona";
+"Busca en internet la misma carátula que ya tienen, pero en grande (1000 px), y solo la cambia si es igual. Si no la encuentra, deja la que hay." = "Cerca a internet la mateixa caràtula que ja tenen, però en gran (1000 px), i només la canvia si és igual. Si no la troba, deixa la que hi ha.";
 "Busca en tu música" = "Cerca a la teva música";
 "Busca la foto de cada artista en Deezer cuando lo ves en Artistas (si hay internet). Si sale una equivocada, en la página del artista puedes elegir otra o quitarla." = "Cerca la foto de cada artista a Deezer quan el veus a Artistes (si hi ha internet). Si en surt una d'equivocada, a la pàgina de l'artista en pots triar una altra o treure-la.";
 "Busca letras, años, géneros, nº de pista y carátulas que falten. Solo cuando tú lo pidas." = "Cerca lletres, anys, gèneres, núm. de pista i caràtules que faltin. Només quan ho demanis.";
+"Buscando… %lld de %lld" = "Cercant… %lld de %lld";
 "Buscar" = "Cerca";
 "Buscar ahora" = "Cerca ara";
 "Buscar artista" = "Cerca un artista";
@@ -116,6 +118,7 @@
 "Calidad de canciones y carátulas" = "Qualitat de cançons i caràtules";
 "Calidad estimada por los kbps del archivo (tamaño ÷ duración). Por debajo de 128 kbps se nota peor; 320 kbps o sin pérdida (FLAC, ALAC, WAV) es lo mejor." = "Qualitat estimada pels kbps del fitxer (mida ÷ durada). Per sota de 128 kbps se sent pitjor; 320 kbps o sense pèrdua (FLAC, ALAC, WAV) és el millor.";
 "Cambia de golpe el color, el modo, la cuadrícula y la barra. Luego puedes retocar cada cosa abajo." = "Canvia de cop el color, el mode, la quadrícula i la barra. Després pots retocar cada cosa a sota.";
+"Cambia toda la interfaz: la barra de pestañas, el mini reproductor, la pantalla de Sonando, las listas y la cuadrícula. Luego puedes retocar cada cosa abajo." = "Canvia tota la interfície: la barra de pestanyes, el mini reproductor, la pantalla de Sonant, les llistes i la quadrícula. Després pots retocar cada cosa a sota.";
 "Cambiar carátula" = "Canvia la caràtula";
 "Cambiar carátula del álbum" = "Canvia la caràtula de l'àlbum";
 "Cambiar foto" = "Canvia la foto";
@@ -153,7 +156,10 @@
 "Coral" = "Corall";
 "Crear" = "Crea";
 "Crear tarjetas para compartir" = "Crea targetes per compartir";
+"Cristal, barra flotante, rojo" = "Vidre, barra flotant, vermell";
 "Datos de iTunes y letras de LRCLIB: gratis, sin cuenta y sin anuncios. Sin internet la app funciona igual." = "Dades d'iTunes i lletres de LRCLIB: gratis, sense compte i sense anuncis. Sense internet l'app funciona igual.";
+"De menos a más" = "De menys a més";
+"De más a menos" = "De més a menys";
 "Deja la app abierta mientras busca. Con muchos álbumes puede tardar un rato (iTunes solo deja unas 20 consultas por minuto)." = "Deixa l'app oberta mentre cerca. Amb molts àlbums pot trigar una estona (iTunes només deixa unes 20 consultes per minut).";
 "Dejarlo cerrado" = "Deixa-ho tancat";
 "Dentro de un álbum" = "Dins d'un àlbum";
@@ -165,8 +171,11 @@
 "Deslizar a los lados para cambiar de apartado" = "Llisca als costats per canviar d'apartat";
 "Deslizar hacia abajo para volver atrás" = "Llisca cap avall per tornar enrere";
 "Detener" = "Atura";
+"Dirección" = "Direcció";
 "Disco" = "Disc";
 "Disco %lld" = "Disc %lld";
+"Discos que giran, todo redondo" = "Discos que giren, tot rodó";
+"Diseño" = "Disseny";
 "Duración" = "Durada";
 "Duración (min)" = "Durada (min)";
 "Ecualizador" = "Equalitzador";
@@ -222,12 +231,16 @@
 "Grafito" = "Grafit";
 "Graves" = "Greus";
 "Gris, sin nombres en la barra" = "Gris, sense noms a la barra";
+"Guarda cómo lo tienes todo (diseño, colores, pestañas, letra…) para volver a ponerlo de un toque. Mantén pulsado uno para cambiarle el nombre, actualizarlo o borrarlo." = "Desa com ho tens tot (disseny, colors, pestanyes, lletra…) per tornar-ho a posar d'un toc. Mantén premut un per canviar-li el nom, actualitzar-lo o esborrar-lo.";
 "Guardada en Fotos" = "Desada a Fotos";
 "Guardadas %lld de %lld letras." = "Desades %lld de %lld lletres.";
 "Guardando… %lld de %lld" = "Desant… %lld de %lld";
 "Guardar" = "Desa";
 "Guardar (+%lld / −%lld)" = "Desa (+%lld / −%lld)";
 "Guardar ahora todas las letras en sus archivos" = "Desa ara totes les lletres als seus fitxers";
+"Guardar aquí el diseño actual" = "Desa aquí el disseny actual";
+"Guardar diseño" = "Desa el disseny";
+"Guardar el diseño actual" = "Desa el disseny actual";
 "Guardar en Fotos" = "Desa a Fotos";
 "Guardar la letra dentro del archivo" = "Desa la lletra dins del fitxer";
 "Guardar o compartir tarjetas" = "Desa o comparteix targetes";
@@ -279,12 +292,15 @@
 "Marrón" = "Marró";
 "Media" = "Mitjana";
 "Medir ya toda la biblioteca" = "Mesura ara tota la biblioteca";
+"Mejoradas %lld de %lld canciones." = "Millorades %lld de %lld cançons.";
+"Mejorar las carátulas de baja calidad" = "Millora les caràtules de baixa qualitat";
 "Menos de 128 kbps" = "Menys de 128 kbps";
 "Menos de 300 px" = "Menys de 300 px";
 "Menos reproducidas primero" = "Menys reproduïdes primer";
 "Menta" = "Menta";
 "Mes" = "Mes";
 "Meses" = "Mesos";
+"Mi diseño %lld" = "El meu disseny %lld";
 "Midiendo… %lld de %lld" = "Mesurant… %lld de %lld";
 "Mini reproductor" = "Minireproductor";
 "Minimalista" = "Minimalista";
@@ -293,6 +309,7 @@
 "Mirando canciones… %lld de %lld" = "Mirant cançons… %lld de %lld";
 "Mis artistas más escuchados" = "Els meus artistes més escoltats";
 "Mis canciones más escuchadas" = "Les meves cançons més escoltades";
+"Mis diseños" = "Els meus dissenys";
 "Mis más escuchadas" = "Les meves més escoltades";
 "Modo" = "Mode";
 "Morado" = "Lila";
@@ -337,6 +354,7 @@
 "Nº de disco" = "Núm. de disc";
 "Nº de pista" = "Núm. de pista";
 "Número" = "Número";
+"Número de canciones" = "Nombre de cançons";
 "Ocultar" = "Amaga";
 "Ocultar canciones o audios" = "Amaga cançons o àudios";
 "Ocultar de la biblioteca" = "Amaga de la biblioteca";
@@ -345,6 +363,7 @@
 "Ordenar por" = "Ordena per";
 "Original" = "Original";
 "Oscuro" = "Fosc";
+"Oscuro, verde, botón blanco grande" = "Fosc, verd, botó blanc gran";
 "Oscuro, verde, carátulas grandes" = "Fosc, verd, caràtules grans";
 "Para descubrir" = "Per descobrir";
 "Parar dentro de…" = "Atura d'aquí a…";
@@ -358,6 +377,7 @@
 "Personalizado" = "Personalitzat";
 "Pestañas" = "Pestanyes";
 "Pestañas arriba, compacto" = "Pestanyes a dalt, compacte";
+"Pestañas de texto arriba, compacto" = "Pestanyes de text a dalt, compacte";
 "Pestañas, apartados de Biblioteca, barra, gestos, buscador, letras y colores." = "Pestanyes, apartats de Biblioteca, barra, gestos, cercador, lletres i colors.";
 "Pestañas, barra arriba o abajo, gestos de deslizar, colores y más." = "Pestanyes, barra a dalt o a baix, gestos de lliscar, colors i més.";
 "Pista" = "Pista";
@@ -399,6 +419,7 @@
 "Rojo" = "Vermell";
 "Rosa" = "Rosa";
 "Ruta" = "Ruta";
+"SIGUIENTE" = "SEGÜENT";
 "Se parará al acabar esta canción" = "S'aturarà en acabar aquesta cançó";
 "Se parará dentro de %@" = "S'aturarà d'aquí a %@";
 "Se parará tras %lld canciones" = "S'aturarà després de %lld cançons";
@@ -478,6 +499,7 @@
 "Ver mi resumen" = "Veure el meu resum";
 "Ver otra vez" = "Torna-ho a veure";
 "Verde" = "Verd";
+"Vinilo" = "Vinil";
 "Voces" = "Veus";
 "Volumen" = "Volum";
 "Volver a la carátula original" = "Torna a la caràtula original";
@@ -503,6 +525,7 @@
 "sí" = "sí";
 "veces" = "vegades";
 "¿Borrar esta canción del iPhone?" = "Vols esborrar aquesta cançó de l'iPhone?";
+"¿Borrar «%@»?" = "Vols esborrar «%@»?";
 "Álbum" = "Àlbum";
 "Álbum no encontrado" = "No s'ha trobat l'àlbum";
 "Álbumes" = "Àlbums";

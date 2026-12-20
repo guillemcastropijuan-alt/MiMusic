@@ -6,21 +6,13 @@ struct CustomizeView: View {
     /// Apartado que se ha quedado sin forma de entrar
     @State private var lockedItem: LibraryItem?
     @AppStorage("timeRightOnLeft") private var timeLeft = false
-    @AppStorage("scrollerOnLeft") private var scrollerLeft = false
 
     var body: some View {
         let prefs = design.prefs
 
         List {
-            Section {
-                StylePicker()
-                    .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
-                    .reportsScrollTop()
-            } header: {
-                Text("Estilo")
-            } footer: {
-                Text("Cambia de golpe el color, el modo, la cuadrícula y la barra. Luego puedes retocar cada cosa abajo.")
-            }
+            // Diseño completo de la interfaz y diseños guardados
+            StylePicker()
 
             // Pestañas: mostrar/ocultar y ordenar arrastrando
             Section {
@@ -221,10 +213,6 @@ struct CustomizeView: View {
                     Text("4").tag(4)
                 }
                 .id(design.accent) // el color se actualiza al momento
-                Picker("Barra para bajar rápido en Álbumes", selection: $scrollerLeft) {
-                    Text("Derecha").tag(false)
-                    Text("Izquierda").tag(true)
-                }
             }
 
             Section {

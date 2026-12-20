@@ -92,9 +92,11 @@
 "Borrar lista" = "Delete playlist";
 "Borrar «%@»" = "Delete “%@”";
 "Buena" = "Good";
+"Busca en internet la misma carátula que ya tienen, pero en grande (1000 px), y solo la cambia si es igual. Si no la encuentra, deja la que hay." = "Searches online for the same artwork they already have, but big (1000 px), and only replaces it if it matches. If it can't find it, it keeps the current one.";
 "Busca en tu música" = "Search your music";
 "Busca la foto de cada artista en Deezer cuando lo ves en Artistas (si hay internet). Si sale una equivocada, en la página del artista puedes elegir otra o quitarla." = "Looks up each artist's photo on Deezer when you see them in Artists (with internet). If a wrong one shows up, you can pick another or remove it on the artist's page.";
 "Busca letras, años, géneros, nº de pista y carátulas que falten. Solo cuando tú lo pidas." = "Finds missing lyrics, years, genres, track numbers and artwork. Only when you ask.";
+"Buscando… %lld de %lld" = "Searching… %lld of %lld";
 "Buscar" = "Search";
 "Buscar ahora" = "Search now";
 "Buscar artista" = "Search artist";
@@ -116,6 +118,7 @@
 "Calidad de canciones y carátulas" = "Song and artwork quality";
 "Calidad estimada por los kbps del archivo (tamaño ÷ duración). Por debajo de 128 kbps se nota peor; 320 kbps o sin pérdida (FLAC, ALAC, WAV) es lo mejor." = "Quality estimated from the file's kbps (size ÷ length). Below 128 kbps it sounds worse; 320 kbps or lossless (FLAC, ALAC, WAV) is best.";
 "Cambia de golpe el color, el modo, la cuadrícula y la barra. Luego puedes retocar cada cosa abajo." = "Changes the color, mode, grid and bar in one go. You can then fine-tune each one below.";
+"Cambia toda la interfaz: la barra de pestañas, el mini reproductor, la pantalla de Sonando, las listas y la cuadrícula. Luego puedes retocar cada cosa abajo." = "Changes the whole interface: tab bar, mini player, Now Playing screen, lists and grid. You can then fine-tune each thing below.";
 "Cambiar carátula" = "Change artwork";
 "Cambiar carátula del álbum" = "Change album artwork";
 "Cambiar foto" = "Change photo";
@@ -153,7 +156,10 @@
 "Coral" = "Coral";
 "Crear" = "Create";
 "Crear tarjetas para compartir" = "Create cards to share";
+"Cristal, barra flotante, rojo" = "Glass, floating bar, red";
 "Datos de iTunes y letras de LRCLIB: gratis, sin cuenta y sin anuncios. Sin internet la app funciona igual." = "Data from iTunes and lyrics from LRCLIB: free, no account and no ads. Without internet the app works just the same.";
+"De menos a más" = "Lowest first";
+"De más a menos" = "Highest first";
 "Deja la app abierta mientras busca. Con muchos álbumes puede tardar un rato (iTunes solo deja unas 20 consultas por minuto)." = "Keep the app open while it searches. With many albums it can take a while (iTunes only allows about 20 lookups per minute).";
 "Dejarlo cerrado" = "Keep it hidden";
 "Dentro de un álbum" = "Inside an album";
@@ -165,8 +171,11 @@
 "Deslizar a los lados para cambiar de apartado" = "Swipe sideways to switch tabs";
 "Deslizar hacia abajo para volver atrás" = "Swipe down to go back";
 "Detener" = "Stop";
+"Dirección" = "Direction";
 "Disco" = "Disc";
 "Disco %lld" = "Disc %lld";
+"Discos que giran, todo redondo" = "Spinning records, all round";
+"Diseño" = "Design";
 "Duración" = "Duration";
 "Duración (min)" = "Duration (min)";
 "Ecualizador" = "Equalizer";
@@ -222,12 +231,16 @@
 "Grafito" = "Graphite";
 "Graves" = "Bass";
 "Gris, sin nombres en la barra" = "Gray, no tab names";
+"Guarda cómo lo tienes todo (diseño, colores, pestañas, letra…) para volver a ponerlo de un toque. Mantén pulsado uno para cambiarle el nombre, actualizarlo o borrarlo." = "Saves how you have everything set up (design, colors, tabs, lyrics…) so you can bring it back with one tap. Long-press one to rename, update or delete it.";
 "Guardada en Fotos" = "Saved to Photos";
 "Guardadas %lld de %lld letras." = "Saved %lld of %lld lyrics.";
 "Guardando… %lld de %lld" = "Saving… %lld of %lld";
 "Guardar" = "Save";
 "Guardar (+%lld / −%lld)" = "Save (+%lld / −%lld)";
 "Guardar ahora todas las letras en sus archivos" = "Save all lyrics into their files now";
+"Guardar aquí el diseño actual" = "Save current design here";
+"Guardar diseño" = "Save design";
+"Guardar el diseño actual" = "Save current design";
 "Guardar en Fotos" = "Save to Photos";
 "Guardar la letra dentro del archivo" = "Save lyrics inside the file";
 "Guardar o compartir tarjetas" = "Save or share cards";
@@ -279,12 +292,15 @@
 "Marrón" = "Brown";
 "Media" = "Medium";
 "Medir ya toda la biblioteca" = "Measure the whole library now";
+"Mejoradas %lld de %lld canciones." = "Improved %lld of %lld songs.";
+"Mejorar las carátulas de baja calidad" = "Improve low-quality artwork";
 "Menos de 128 kbps" = "Under 128 kbps";
 "Menos de 300 px" = "Under 300 px";
 "Menos reproducidas primero" = "Least played first";
 "Menta" = "Mint";
 "Mes" = "Month";
 "Meses" = "Months";
+"Mi diseño %lld" = "My design %lld";
 "Midiendo… %lld de %lld" = "Measuring… %lld of %lld";
 "Mini reproductor" = "Mini player";
 "Minimalista" = "Minimal";
@@ -293,6 +309,7 @@
 "Mirando canciones… %lld de %lld" = "Checking songs… %lld of %lld";
 "Mis artistas más escuchados" = "My most played artists";
 "Mis canciones más escuchadas" = "My most played songs";
+"Mis diseños" = "My designs";
 "Mis más escuchadas" = "My most played";
 "Modo" = "Mode";
 "Morado" = "Purple";
@@ -337,6 +354,7 @@
 "Nº de disco" = "Disc no.";
 "Nº de pista" = "Track no.";
 "Número" = "Number";
+"Número de canciones" = "Number of songs";
 "Ocultar" = "Hide";
 "Ocultar canciones o audios" = "Hide songs or audio files";
 "Ocultar de la biblioteca" = "Hide from library";
@@ -345,6 +363,7 @@
 "Ordenar por" = "Sort by";
 "Original" = "Original";
 "Oscuro" = "Dark";
+"Oscuro, verde, botón blanco grande" = "Dark, green, big white button";
 "Oscuro, verde, carátulas grandes" = "Dark, green, big artwork";
 "Para descubrir" = "To discover";
 "Parar dentro de…" = "Stop in…";
@@ -358,6 +377,7 @@
 "Personalizado" = "Custom";
 "Pestañas" = "Tabs";
 "Pestañas arriba, compacto" = "Tabs on top, compact";
+"Pestañas de texto arriba, compacto" = "Text tabs on top, compact";
 "Pestañas, apartados de Biblioteca, barra, gestos, buscador, letras y colores." = "Tabs, Library sections, bar, gestures, search, lyrics and colors.";
 "Pestañas, barra arriba o abajo, gestos de deslizar, colores y más." = "Tabs, bar at the top or bottom, swipe gestures, colors and more.";
 "Pista" = "Track";
@@ -399,6 +419,7 @@
 "Rojo" = "Red";
 "Rosa" = "Pink";
 "Ruta" = "Path";
+"SIGUIENTE" = "UP NEXT";
 "Se parará al acabar esta canción" = "It will stop when this song ends";
 "Se parará dentro de %@" = "It will stop in %@";
 "Se parará tras %lld canciones" = "It will stop after %lld songs";
@@ -478,6 +499,7 @@
 "Ver mi resumen" = "See my recap";
 "Ver otra vez" = "Watch again";
 "Verde" = "Green";
+"Vinilo" = "Vinyl";
 "Voces" = "Vocals";
 "Volumen" = "Volume";
 "Volver a la carátula original" = "Restore original artwork";
@@ -503,6 +525,7 @@
 "sí" = "yes";
 "veces" = "times";
 "¿Borrar esta canción del iPhone?" = "Delete this song from the iPhone?";
+"¿Borrar «%@»?" = "Delete “%@”?";
 "Álbum" = "Album";
 "Álbum no encontrado" = "Album not found";
 "Álbumes" = "Albums";

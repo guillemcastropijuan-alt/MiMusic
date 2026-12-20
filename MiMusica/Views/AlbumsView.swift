@@ -6,15 +6,21 @@ struct AlbumsView: View {
     @Environment(LibraryStore.self) private var library
     @State private var searchText = ""
     @State private var showImporter = false
-    @State private var scroller = ScrollController()
-    @AppStorage("scrollerOnLeft") private var scrollerOnLeft = false
+    @Environment(StatsStore.self) private var stats
+    @AppStorage("albumSort") private var sortRaw = AlbumSort.name.rawValue
+    @AppStorage("albumSortAscending") private var ascending = true
 
     var body: some View {
-        let albums = library.albums.filter {
+        let filtered = library.albums.filter {
             searchText.isEmpty ||
             $0.name.localizedStandardContains(searchText) ||
             $0.artist.localizedStandardContains(searchText)
         }
+        let sort = AlbumSort(rawValue: sortRaw) ?? .name
+        let albums = sort == .name && ascending ? filtered
+            : sort.sorted(filtered, ascending: ascending,
+                          playCounts: sort == .plays ? stats.playCounts() : [:],
+                          lastPlayed: sort == .lastPlayed ? stats.lastPlayedDates() : [:])
 
         let showSinglesTile = library.hideSingles && design.prefs.singlesInAlbums && !library.singles.isEmpty
             && (searchText.isEmpty || library.singlesName.localizedStandardContains(searchText))
@@ -27,21 +33,33 @@ struct AlbumsView: View {
                       singlesAtEnd: design.prefs.singlesAtEnd)
                 .padding(10)
                 .reportsScrollTop()
-                .background(ScrollControllerLink(controller: scroller).frame(width: 0, height: 0))
-        }
-        .overlay {
-            if albums.count > 12 {
-                FastScroller(controller: scroller, label: { f in
-                    let i = min(albums.count - 1, max(0, Int((f * CGFloat(albums.count - 1)).rounded())))
-                    let first = albums[i].name.trimmingCharacters(in: .whitespaces).prefix(1).uppercased()
-                    return first.isEmpty ? "#" : first
-                }, onLeft: scrollerOnLeft)
-            }
         }
         .navigationTitle("Álbumes")
         .navigationBarTitleDisplayMode(design.prefs.largeTitles ? .large : .inline)
         .pinnedSearch($searchText, prompt: "Buscar álbum", place: .albums)
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Picker("Ordenar por", selection: Binding(
+                        get: { sortRaw },
+                        set: { new in
+                            // Al cambiar de criterio, su dirección más lógica
+                            if new != sortRaw { ascending = (AlbumSort(rawValue: new) ?? .name).defaultAscending }
+                            sortRaw = new
+                        })) {
+                        ForEach(AlbumSort.allCases) { s in
+                            Label(s.name, systemImage: s.icon).tag(s.rawValue)
+                        }
+                    }
+                    Divider()
+                    Picker("Dirección", selection: $ascending) {
+                        Text(sort.isText ? loc("A → Z") : loc("De menos a más")).tag(true)
+                        Text(sort.isText ? loc("Z → A") : loc("De más a menos")).tag(false)
+                    }
+                } label: {
+                    Image(systemName: "arrow.up.arrow.down")
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button { showImporter = true } label: { Image(systemName: "plus") }
             }
@@ -137,13 +155,32 @@ struct AlbumGrid: View {
 
 struct AlbumCell: View {
     let album: Album
+    @Environment(\.skin) private var skin
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            ArtworkView(song: album.coverSong, cornerRadius: 10)
-                .shadow(color: .black.opacity(0.15), radius: 6, y: 3)
-            Text(album.name).font(.footnote.weight(.semibold)).lineLimit(1)
-            Text(album.artist).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+        VStack(alignment: skin == .vinyl ? .center : .leading, spacing: 4) {
+            ArtworkView(song: album.coverSong, cornerRadius: skin.albumCorner)
+                .shadow(color: .black.opacity(skin.albumShadow ? 0.15 : 0), radius: 6, y: 3)
+                .overlay {
+                    if skin == .vinyl {
+                        // El agujero del disco
+                        Circle().fill(Color(uiColor: .systemBackground)).frame(width: 10, height: 10)
+                            .overlay(Circle().strokeBorder(.black.opacity(0.2), lineWidth: 0.5))
+                    }
+                }
+            switch skin {
+            case .spotify:
+                Text(album.name).font(.footnote.weight(.bold)).lineLimit(1)
+                Text(verbatim: loc("Álbum") + " · " + album.artist).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+            case .musicolet:
+                Text(album.name).font(.caption.weight(.medium)).lineLimit(2)
+            case .vinyl:
+                Text(album.name).font(.footnote.weight(.semibold)).lineLimit(1)
+                Text(album.artist).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+            default:
+                Text(album.name).font(.footnote.weight(skin == .appleMusic ? .regular : .semibold)).lineLimit(1)
+                Text(album.artist).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+            }
         }
     }
 }

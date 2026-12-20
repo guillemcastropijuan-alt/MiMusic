@@ -40,28 +40,30 @@ struct SongRow: View {
     let song: Song
     var showArtwork = true
     @Environment(PlayerManager.self) private var player
+    @Environment(\.skin) private var skin
 
     var body: some View {
         let isCurrent = player.current?.id == song.id
+        let corner = skin.rowCorner
         HStack(spacing: 12) {
             if showArtwork {
-                ArtworkView(song: song, size: 48, cornerRadius: 8)
+                ArtworkView(song: song, size: skin.rowArtwork, cornerRadius: corner)
                     .overlay {
                         if isCurrent {
-                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            RoundedRectangle(cornerRadius: corner, style: .continuous)
                                 .fill(.black.opacity(0.45))
                             PlayingIndicator(isPlaying: player.isPlaying)
                                 .foregroundStyle(.white)
                         }
                     }
             }
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: skin == .musicolet ? 1 : 3) {
                 Text(song.title)
-                    .font(.body.weight(isCurrent ? .semibold : .regular))
+                    .font((skin == .musicolet ? Font.subheadline : .body).weight(isCurrent ? .semibold : skin.rowTitleWeight))
                     .lineLimit(1)
                     .foregroundStyle(isCurrent ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
-                Text("\(song.artist) · \(song.album)")
-                    .font(.subheadline)
+                Text(verbatim: skin.rowShowsAlbum ? "\(song.artist) · \(song.album)" : song.artist)
+                    .font(skin == .musicolet ? .caption : .subheadline)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
@@ -69,12 +71,21 @@ struct SongRow: View {
             if isCurrent && !showArtwork {
                 PlayingIndicator(isPlaying: player.isPlaying).foregroundStyle(.tint)
             } else {
-                Text(song.duration.mmss)
-                    .font(.caption.monospacedDigit())
-                    .foregroundStyle(.tertiary)
+                switch skin.rowTrailing {
+                case .duration:
+                    Text(song.duration.mmss)
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.tertiary)
+                case .more:
+                    Image(systemName: "ellipsis")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                case .none:
+                    EmptyView()
+                }
             }
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, skin == .musicolet ? 0 : 2)
         .contentShape(Rectangle())
     }
 }

@@ -1,29 +1,16 @@
 import SwiftUI
 
-/// Estilos de diseño completos: de un toque cambian color, fondo, modo, títulos,
-/// cuadrícula y barra para parecerse a otras apps. No tocan qué pestañas tienes.
-enum StylePreset: String, CaseIterable, Identifiable {
-    case original, spotify, appleMusic, musicolet, minimal
-
-    var id: String { rawValue }
-
-    var name: String {
-        switch self {
-        case .original: return loc("Original")
-        case .spotify: return loc("Tipo Spotify")
-        case .appleMusic: return loc("Tipo Apple Music")
-        case .musicolet: return loc("Tipo Musicolet")
-        case .minimal: return loc("Minimalista")
-        }
-    }
-
+/// Estilos de diseño completos: cada uno cambia TODA la interfaz (barra de pestañas,
+/// mini reproductor, Sonando, filas, cuadrícula, letra) además de los colores.
+/// No tocan qué pestañas tienes ni su orden.
+extension Skin {
     var subtitle: String {
         switch self {
         case .original: return loc("El diseño de My Music")
-        case .spotify: return loc("Oscuro, verde, carátulas grandes")
-        case .appleMusic: return loc("Claro, rojo, títulos grandes")
-        case .musicolet: return loc("Pestañas arriba, compacto")
-        case .minimal: return loc("Gris, sin nombres en la barra")
+        case .spotify: return loc("Oscuro, verde, botón blanco grande")
+        case .appleMusic: return loc("Cristal, barra flotante, rojo")
+        case .musicolet: return loc("Pestañas de texto arriba, compacto")
+        case .vinyl: return loc("Discos que giran, todo redondo")
         }
     }
 
@@ -31,22 +18,16 @@ enum StylePreset: String, CaseIterable, Identifiable {
         switch self {
         case .original, .appleMusic: return .rojo
         case .spotify: return .verde
-        case .musicolet: return .cian
-        case .minimal: return .grafito
+        case .musicolet: return .naranja
+        case .vinyl: return .morado
         }
     }
 
-    /// Colores para la miniatura (fondo, barra)
-    var previewBackground: Color {
-        switch self {
-        case .spotify: return Color(white: 0.08)
-        case .minimal: return Color(white: 0.14)
-        default: return Color(white: 0.97)
-        }
-    }
-
+    /// Lo que cambia además del diseño en sí
     func apply(to prefs: inout DesignPrefs) {
         let d = DesignPrefs()
+        prefs.skin = self
+        prefs.backgroundTint = nil
         switch self {
         case .original:
             prefs.colorMode = d.colorMode
@@ -70,95 +51,296 @@ enum StylePreset: String, CaseIterable, Identifiable {
             prefs.showTabLabels = true
             prefs.tabBarAtTop = false
         case .musicolet:
-            prefs.colorMode = "system"
-            prefs.albumColumns = 3
-            prefs.largeTitles = false
-            prefs.tintedPlayer = false
-            prefs.showTabLabels = true
-            prefs.tabBarAtTop = true
-        case .minimal:
             prefs.colorMode = "dark"
             prefs.albumColumns = 3
             prefs.largeTitles = false
-            prefs.tintedPlayer = false
+            prefs.tintedPlayer = true
+            prefs.showTabLabels = true
+            prefs.tabBarAtTop = true
+        case .vinyl:
+            prefs.colorMode = "system"
+            prefs.albumColumns = 3
+            prefs.largeTitles = true
+            prefs.tintedPlayer = true
             prefs.showTabLabels = false
             prefs.tabBarAtTop = false
         }
-        prefs.backgroundTint = nil
     }
 }
 
-/// Fila de tarjetas para elegir estilo (arriba de Personalización)
-struct StylePicker: View {
-    @Environment(AppSettings.self) private var design
-    @AppStorage("stylePreset") private var current = StylePreset.original.rawValue
+/// Un diseño guardado: todo Personalización tal y como estaba
+struct SavedDesign: Codable, Identifiable, Equatable {
+    var id = UUID()
+    var name: String
+    var prefs: DesignPrefs
+    var accent: String
+    var timeLeft: Bool
+    var created = Date()
+}
 
-    var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 12) {
-                ForEach(StylePreset.allCases) { style in
-                    Button {
-                        withAnimation(.snappy) {
-                            current = style.rawValue
-                            AppBackground.apply(nil)
-                            design.update { style.apply(to: &$0) }
-                            design.setAccent(style.accent)
-                        }
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                    } label: {
-                        card(style)
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 4)
-        }
-        .blocksTabSwipe()
+@MainActor
+enum SavedDesigns {
+    private static let key = "savedDesigns"
+
+    static func load() -> [SavedDesign] {
+        guard let data = UserDefaults.standard.data(forKey: key),
+              let list = try? JSONDecoder().decode([SavedDesign].self, from: data) else { return [] }
+        return list
     }
 
-    private func card(_ style: StylePreset) -> some View {
-        let selected = current == style.rawValue
-        let dark = style == .spotify || style == .minimal
-        return VStack(alignment: .leading, spacing: 8) {
-            // Miniatura: cuadrícula de carátulas y barra
-            ZStack(alignment: style == .musicolet ? .top : .bottom) {
-                RoundedRectangle(cornerRadius: 12, style: .continuous).fill(style.previewBackground)
-                VStack(spacing: 4) {
-                    let cols = style == .spotify || style == .appleMusic ? 2 : 3
-                    ForEach(0..<2, id: \.self) { _ in
-                        HStack(spacing: 4) {
-                            ForEach(0..<cols, id: \.self) { _ in
-                                RoundedRectangle(cornerRadius: 3)
-                                    .fill(style.accent.color.opacity(dark ? 0.55 : 0.35))
-                                    .aspectRatio(1, contentMode: .fit)
-                            }
+    static func save(_ list: [SavedDesign]) {
+        if let data = try? JSONEncoder().encode(list) { UserDefaults.standard.set(data, forKey: key) }
+    }
+}
+
+/// Arriba de Personalización: los estilos y tus diseños guardados
+struct StylePicker: View {
+    @Environment(AppSettings.self) private var design
+    @AppStorage("timeRightOnLeft") private var timeLeft = false
+    @State private var saved: [SavedDesign] = SavedDesigns.load()
+    @State private var naming = false
+    @State private var newName = ""
+    @State private var renaming: SavedDesign?
+    @State private var deleting: SavedDesign?
+
+    var body: some View {
+        Section {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 12) {
+                    ForEach(Skin.allCases) { skin in
+                        Button { applySkin(skin) } label: {
+                            SkinCard(skin: skin, selected: design.prefs.skin == skin)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 4)
+            }
+            .blocksTabSwipe()
+            .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
+            .reportsScrollTop()
+        } header: {
+            Text("Diseño")
+        } footer: {
+            Text("Cambia toda la interfaz: la barra de pestañas, el mini reproductor, la pantalla de Sonando, las listas y la cuadrícula. Luego puedes retocar cada cosa abajo.")
+        }
+
+        Section {
+            ForEach(saved) { item in
+                Button { applySaved(item) } label: {
+                    HStack(spacing: 12) {
+                        Circle()
+                            .fill((AccentChoice(rawValue: item.accent) ?? .rojo).color)
+                            .frame(width: 26, height: 26)
+                            .overlay(Image(systemName: "paintbrush.pointed.fill").font(.caption2).foregroundStyle(.white))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: item.name).foregroundStyle(.primary)
+                            Text(verbatim: item.prefs.skin.name).font(.caption).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        if isCurrent(item) {
+                            Image(systemName: "checkmark").foregroundStyle(.tint)
                         }
                     }
                 }
-                .padding(style == .musicolet ? .top : .bottom, 16)
-                .padding([.horizontal], 8)
-                .frame(maxHeight: .infinity, alignment: style == .musicolet ? .bottom : .top)
-                .padding(.vertical, 6)
-                HStack(spacing: 10) {
-                    ForEach(0..<4, id: \.self) { i in
-                        Circle()
-                            .fill(i == 1 ? style.accent.color : (dark ? Color.white : Color.black).opacity(0.25))
-                            .frame(width: 6, height: 6)
+                .contextMenu {
+                    Button { overwrite(item) } label: {
+                        Label("Guardar aquí el diseño actual", systemImage: "square.and.arrow.down")
+                    }
+                    Button { newName = item.name; renaming = item } label: {
+                        Label("Cambiar nombre", systemImage: "pencil")
+                    }
+                    Button(role: .destructive) { deleting = item } label: {
+                        Label("Borrar", systemImage: "trash")
                     }
                 }
-                .padding(.vertical, 5)
+                .swipeActions {
+                    Button(role: .destructive) { deleting = item } label: { Label("Borrar", systemImage: "trash") }
+                }
             }
-            .frame(width: 104, height: 120)
+            Button {
+                newName = loc("Mi diseño %lld", saved.count + 1)
+                naming = true
+            } label: {
+                Label("Guardar el diseño actual", systemImage: "plus.circle.fill")
+            }
+        } header: {
+            Text("Mis diseños")
+        } footer: {
+            Text("Guarda cómo lo tienes todo (diseño, colores, pestañas, letra…) para volver a ponerlo de un toque. Mantén pulsado uno para cambiarle el nombre, actualizarlo o borrarlo.")
+        }
+        .alert("Guardar diseño", isPresented: $naming) {
+            TextField("Nombre", text: $newName)
+            Button("Guardar") { saveCurrent(named: newName) }
+            Button("Cancelar", role: .cancel) {}
+        }
+        .alert("Cambiar nombre", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+            TextField("Nombre", text: $newName)
+            Button("Guardar") {
+                if let r = renaming, let i = saved.firstIndex(of: r) {
+                    saved[i].name = newName.trimmingCharacters(in: .whitespaces).isEmpty ? r.name : newName
+                    SavedDesigns.save(saved)
+                }
+                renaming = nil
+            }
+            Button("Cancelar", role: .cancel) { renaming = nil }
+        }
+        .confirmationDialog(deleting.map { loc("¿Borrar «%@»?", $0.name) } ?? "",
+                            isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+                            titleVisibility: .visible) {
+            Button("Borrar", role: .destructive) {
+                saved.removeAll { $0.id == deleting?.id }
+                SavedDesigns.save(saved)
+                deleting = nil
+            }
+        }
+    }
+
+    private func isCurrent(_ item: SavedDesign) -> Bool {
+        item.prefs == design.prefs && item.accent == design.accent.rawValue
+    }
+
+    private func applySkin(_ skin: Skin) {
+        withAnimation(.snappy) {
+            AppBackground.apply(nil)
+            design.update { skin.apply(to: &$0) }
+            design.setAccent(skin.accent)
+        }
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+    }
+
+    private func applySaved(_ item: SavedDesign) {
+        withAnimation(.snappy) {
+            AppBackground.apply(item.prefs.backgroundTint.flatMap(AccentChoice.init(rawValue:)))
+            design.update { $0 = item.prefs }
+            design.setAccent(AccentChoice(rawValue: item.accent) ?? .rojo)
+            timeLeft = item.timeLeft
+        }
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+    }
+
+    private func snapshot(named name: String, id: UUID = UUID()) -> SavedDesign {
+        SavedDesign(id: id, name: name, prefs: design.prefs, accent: design.accent.rawValue, timeLeft: timeLeft)
+    }
+
+    private func saveCurrent(named name: String) {
+        let clean = name.trimmingCharacters(in: .whitespaces)
+        saved.append(snapshot(named: clean.isEmpty ? loc("Mi diseño %lld", saved.count + 1) : clean))
+        SavedDesigns.save(saved)
+    }
+
+    private func overwrite(_ item: SavedDesign) {
+        guard let i = saved.firstIndex(of: item) else { return }
+        saved[i] = snapshot(named: item.name, id: item.id)
+        SavedDesigns.save(saved)
+    }
+}
+
+/// Miniatura de cada diseño: un esquema de cómo se ve
+private struct SkinCard: View {
+    let skin: Skin
+    let selected: Bool
+
+    var body: some View {
+        let accent = skin.accent.color
+        let dark = skin == .spotify || skin == .musicolet
+        let bg = dark ? Color(white: 0.08) : Color(white: 0.96)
+        let fg = dark ? Color.white : Color.black
+        VStack(alignment: .leading, spacing: 8) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 14, style: .continuous).fill(bg)
+                VStack(spacing: 5) {
+                    if skin == .musicolet { tabs(accent: accent, fg: fg) }
+                    grid(fg: fg, accent: accent)
+                    Spacer(minLength: 0)
+                    mini(accent: accent, fg: fg)
+                    if skin != .musicolet { tabs(accent: accent, fg: fg) }
+                }
+                .padding(7)
+            }
+            .frame(width: 104, height: 150)
             .overlay {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .strokeBorder(selected ? style.accent.color : Color.secondary.opacity(0.25), lineWidth: selected ? 2.5 : 1)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(selected ? accent : Color.secondary.opacity(0.25), lineWidth: selected ? 2.5 : 1)
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: style.name).font(.footnote.weight(.semibold))
-                Text(verbatim: style.subtitle).font(.caption2).foregroundStyle(.secondary).lineLimit(2)
+                Text(verbatim: skin.name).font(.footnote.weight(.semibold))
+                Text(verbatim: skin.subtitle).font(.caption2).foregroundStyle(.secondary).lineLimit(2)
             }
             .frame(width: 104, alignment: .leading)
+        }
+    }
+
+    private func grid(fg: Color, accent: Color) -> some View {
+        let cols = skin == .spotify || skin == .appleMusic ? 2 : 3
+        let r: CGFloat = skin == .vinyl ? 30 : skin.albumCorner > 6 ? 4 : 1.5
+        return VStack(spacing: 4) {
+            ForEach(0..<2, id: \.self) { _ in
+                HStack(spacing: 4) {
+                    ForEach(0..<cols, id: \.self) { i in
+                        RoundedRectangle(cornerRadius: r)
+                            .fill(i == 0 ? accent.opacity(0.6) : fg.opacity(0.18))
+                            .aspectRatio(1, contentMode: .fit)
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func mini(accent: Color, fg: Color) -> some View {
+        switch skin.mini {
+        case .pill:
+            Capsule().fill(fg.opacity(0.14)).frame(height: 12).padding(.horizontal, 6)
+        case .spotify:
+            RoundedRectangle(cornerRadius: 2).fill(accent.opacity(0.7)).frame(height: 13)
+        case .flat:
+            Rectangle().fill(fg.opacity(0.12)).frame(height: 13)
+                .overlay(alignment: .trailing) { Circle().fill(accent).frame(width: 9).padding(.trailing, 4) }
+        case .round:
+            Capsule().fill(fg.opacity(0.12)).frame(height: 14)
+                .overlay(alignment: .leading) { Circle().fill(fg.opacity(0.7)).frame(width: 10).padding(.leading, 3) }
+        case .card:
+            RoundedRectangle(cornerRadius: 4).fill(accent.opacity(0.25)).frame(height: 13)
+        }
+    }
+
+    @ViewBuilder
+    private func tabs(accent: Color, fg: Color) -> some View {
+        switch skin.tabBar {
+        case .floating:
+            Capsule().fill(fg.opacity(0.1)).frame(height: 12)
+                .overlay {
+                    HStack(spacing: 8) { ForEach(0..<4, id: \.self) { i in Circle().fill(i == 1 ? accent : fg.opacity(0.4)).frame(width: 5) } }
+                }
+        case .textUnderline:
+            HStack(spacing: 5) {
+                ForEach(0..<3, id: \.self) { i in
+                    VStack(spacing: 1) {
+                        RoundedRectangle(cornerRadius: 1).fill(i == 0 ? accent : fg.opacity(0.35)).frame(width: 18, height: 3)
+                        Rectangle().fill(i == 0 ? accent : .clear).frame(width: 18, height: 1.5)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+        case .dots:
+            HStack(spacing: 10) {
+                ForEach(0..<4, id: \.self) { i in
+                    VStack(spacing: 2) {
+                        Circle().fill(i == 1 ? accent : fg.opacity(0.4)).frame(width: 6)
+                        Circle().fill(i == 1 ? accent : .clear).frame(width: 2.5)
+                    }
+                }
+            }
+        case .bar, .spotify:
+            HStack(spacing: 10) {
+                ForEach(0..<4, id: \.self) { i in
+                    RoundedRectangle(cornerRadius: 1.5)
+                        .fill(i == 1 ? (skin.tabBar == .spotify ? fg : accent) : fg.opacity(0.35))
+                        .frame(width: 7, height: 7)
+                }
+            }
         }
     }
 }

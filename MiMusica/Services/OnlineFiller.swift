@@ -462,3 +462,83 @@ enum Match {
         return x == y || x.contains(y) || y.contains(x)
     }
 }
+
+// MARK: - Mejorar carátulas de poca resolución
+
+extension OnlineFiller {
+    /// Busca la MISMA carátula que ya tiene este grupo de canciones (un álbum), pero en
+    /// grande, y la cambia. Solo la cambia si la nueva se parece de verdad a la que hay
+    /// (así nunca te pone otra portada distinta). Devuelve cuántas canciones ha mejorado.
+    func upgradeArtwork(for songs: [Song], library: LibraryStore) async -> Int {
+        guard let first = songs.first,
+              let current = UIImage(contentsOfFile: Paths.artworkFile(for: first.id).path),
+              let reference = ArtworkFingerprint(current) else { return 0 }
+        var candidates: [String] = []
+        let isLoose = first.album == "Álbum desconocido" || library.isSingle(first)
+        if !isLoose {
+            await throttle()
+            let artist = library.splitArtists(first.albumArtist ?? first.artist).first ?? first.artist
+            let results = await ITunes.search(term: "\(artist) \(Match.cleanAlbum(first.album))", entity: "album")
+            candidates += results.filter { Match.album($0.collectionName ?? "", first.album) }.compactMap(\.artworkUrl100)
+        }
+        if candidates.isEmpty {
+            await throttle()
+            let artist = library.splitArtists(first.artist).first ?? first.artist
+            let results = await ITunes.search(term: "\(artist) \(first.title)", entity: "song")
+            candidates += results.filter { Match.title($0.trackName ?? "", first.title) }.compactMap(\.artworkUrl100)
+        }
+        var seen = Set<String>()
+        for small in candidates where seen.insert(small).inserted {
+            if seen.count > 4 { break }
+            guard let url = URL(string: small.replacingOccurrences(of: "100x100bb", with: "1000x1000bb")),
+                  let (data, response) = try? await URLSession.shared.data(from: url),
+                  (response as? HTTPURLResponse)?.statusCode == 200,
+                  let big = UIImage(data: data),
+                  let fp = ArtworkFingerprint(big),
+                  fp.distance(to: reference) < 0.11 else { continue }
+            guard let jpeg = big.jpegData(compressionQuality: 0.9) else { return 0 }
+            // A cada canción del grupo que tenga esa misma carátula
+            var changed: [String] = []
+            for s in songs {
+                if s.id != first.id {
+                    guard let img = UIImage(contentsOfFile: Paths.artworkFile(for: s.id).path),
+                          let p = ArtworkFingerprint(img), p.distance(to: reference) < 0.08 else { continue }
+                }
+                if (try? jpeg.write(to: Paths.customArtworkFile(for: s.id), options: .atomic)) != nil {
+                    try? FileManager.default.removeItem(at: Paths.deletedArtworkMarker(for: s.id))
+                    changed.append(s.id)
+                }
+            }
+            await library.reload(changed)
+            return changed.count
+        }
+        return 0
+    }
+}
+
+/// Huella de una imagen: la foto reducida a 8×8 en color, para saber si dos carátulas
+/// son la misma aunque tengan distinto tamaño o compresión
+struct ArtworkFingerprint {
+    let values: [Double]
+
+    init?(_ image: UIImage) {
+        guard let cg = image.cgImage else { return nil }
+        let side = 8
+        var pixels = [UInt8](repeating: 0, count: side * side * 4)
+        guard let ctx = CGContext(data: &pixels, width: side, height: side, bitsPerComponent: 8,
+                                  bytesPerRow: side * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                  bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
+        ctx.interpolationQuality = .medium
+        ctx.draw(cg, in: CGRect(x: 0, y: 0, width: side, height: side))
+        var v: [Double] = []
+        for i in stride(from: 0, to: pixels.count, by: 4) {
+            v += [Double(pixels[i]), Double(pixels[i + 1]), Double(pixels[i + 2])].map { $0 / 255 }
+        }
+        values = v
+    }
+
+    /// 0 = iguales, 1 = totalmente distintas
+    func distance(to other: ArtworkFingerprint) -> Double {
+        zip(values, other.values).reduce(0) { $0 + abs($1.0 - $1.1) } / Double(values.count)
+    }
+}
