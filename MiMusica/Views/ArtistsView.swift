@@ -115,31 +115,107 @@ struct ArtistDetailView: View {
         } label: { Label("Quitar foto", systemImage: "trash") }
     }
 
+    @Environment(\.skin) private var skin
+
+    private func counts(_ artist: ArtistEntry) -> String {
+        (artist.albums.count == 1 ? loc("1 álbum") : loc("%lld álbumes", artist.albums.count))
+            + " · " + (artist.songs.count == 1 ? loc("1 canción") : loc("%lld canciones", artist.songs.count))
+    }
+
+    @ViewBuilder
+    private func artistHeader(_ artist: ArtistEntry) -> some View {
+        switch skin {
+        case .spotify, .appleMusic:
+            // Foto grande de lado a lado con el nombre encima (Spotify / Apple Music)
+            let w = UIScreen.main.bounds.width
+            VStack(alignment: .leading, spacing: 12) {
+                ZStack(alignment: .bottomLeading) {
+                    ArtistPhotoView(name: artist.name, fallback: artist.coverSong, size: w)
+                        .clipShape(Rectangle())
+                        .contextMenu { photoMenu(artist.name) }
+                    LinearGradient(colors: [.clear, .black.opacity(0.65)], startPoint: .center, endPoint: .bottom)
+                        .allowsHitTesting(false)
+                    Text(artist.name)
+                        .font(.system(size: 44, weight: .black))
+                        .foregroundStyle(.white)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.5)
+                        .padding(16)
+                }
+                .frame(width: w, height: w * (skin == .spotify ? 0.85 : 0.95))
+                .clipped()
+                Text(verbatim: counts(artist)).font(.footnote).foregroundStyle(.secondary)
+                    .padding(.horizontal, 16)
+                PlayShuffleButtons(songs: artist.songs, name: artist.name)
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 12)
+            }
+        case .musicolet:
+            VStack(spacing: 12) {
+                HStack(spacing: 14) {
+                    ArtistPhotoView(name: artist.name, fallback: artist.coverSong, size: 90)
+                        .clipShape(Circle())
+                        .contextMenu { photoMenu(artist.name) }
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(artist.name).font(.title2.weight(.bold)).lineLimit(2)
+                        Text(verbatim: counts(artist)).font(.caption).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                }
+                PlayShuffleButtons(songs: artist.songs, name: artist.name)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+        case .vinyl:
+            VStack(spacing: 10) {
+                ZStack {
+                    Circle().fill(Color(white: 0.08)).frame(width: 220, height: 220)
+                    ForEach(0..<3, id: \.self) { i in
+                        Circle().strokeBorder(Color.white.opacity(0.08), lineWidth: 0.7)
+                            .frame(width: 220 - CGFloat(i) * 18, height: 220 - CGFloat(i) * 18)
+                    }
+                    ArtistPhotoView(name: artist.name, fallback: artist.coverSong, size: 150)
+                        .clipShape(Circle())
+                        .contextMenu { photoMenu(artist.name) }
+                }
+                .shadow(color: .black.opacity(0.35), radius: 18, y: 10)
+                .padding(.top, 20)
+                Text(artist.name).font(.system(.largeTitle, design: .rounded).weight(.heavy))
+                    .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.6)
+                Text(verbatim: counts(artist)).font(.footnote).foregroundStyle(.secondary)
+                PlayShuffleButtons(songs: artist.songs, name: artist.name)
+                    .padding(.top, 6).padding(.bottom, 12)
+            }
+            .padding(.horizontal, 20)
+        default:
+        VStack(spacing: 8) {
+            ArtistPhotoView(name: artist.name, fallback: artist.coverSong, size: 170)
+                .shadow(color: .black.opacity(0.35), radius: 20, y: 10)
+                .contextMenu { photoMenu(artist.name) }
+                .padding(.top, 24)
+                .padding(.bottom, 6)
+            Text(artist.name)
+                .font(.largeTitle.bold())
+                .multilineTextAlignment(.center)
+                .minimumScaleFactor(0.6)
+                .lineLimit(2)
+            Text(verbatim: (artist.albums.count == 1 ? loc("1 álbum") : loc("%lld álbumes", artist.albums.count))
+                 + " · " + (artist.songs.count == 1 ? loc("1 canción") : loc("%lld canciones", artist.songs.count)))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            PlayShuffleButtons(songs: artist.songs, name: artist.name)
+                .padding(.top, 10)
+                .padding(.bottom, 12)
+        }
+        .padding(.horizontal, 20)
+        }
+    }
+
     @ViewBuilder
     private var bodyContent: some View {
         if let artist = library.artists(albumArtists: albumArtists).first(where: { $0.id == artistID }) {
             ColorHeaderScroll(song: artist.coverSong, key: "artist:" + artist.name) {
-                // Cabecera
-                VStack(spacing: 8) {
-                    ArtistPhotoView(name: artist.name, fallback: artist.coverSong, size: 170)
-                        .shadow(color: .black.opacity(0.35), radius: 20, y: 10)
-                        .contextMenu { photoMenu(artist.name) }
-                        .padding(.top, 24)
-                        .padding(.bottom, 6)
-                    Text(artist.name)
-                        .font(.largeTitle.bold())
-                        .multilineTextAlignment(.center)
-                        .minimumScaleFactor(0.6)
-                        .lineLimit(2)
-                    Text(verbatim: (artist.albums.count == 1 ? loc("1 álbum") : loc("%lld álbumes", artist.albums.count))
-                         + " · " + (artist.songs.count == 1 ? loc("1 canción") : loc("%lld canciones", artist.songs.count)))
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                    PlayShuffleButtons(songs: artist.songs, name: artist.name)
-                        .padding(.top, 10)
-                        .padding(.bottom, 12)
-                }
-                .padding(.horizontal, 20)
+                artistHeader(artist)
             } content: {
                 if !artist.albums.isEmpty {
                     ScrollSectionHeader(title: loc("Álbumes"))

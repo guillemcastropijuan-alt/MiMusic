@@ -19,6 +19,7 @@
 "1 álbum" = "앨범 1개";
 "1000 px o más" = "1000px 이상";
 "256 kbps o más" = "256kbps 이상";
+"A continuación" = "다음 곡";
 "A → Z" = "ㄱ → ㅎ";
 "Abajo" = "아래";
 "Abre My Music" = "My Music 열기";
@@ -447,6 +448,7 @@
 "Singles" = "싱글";
 "Solo se cambian los campos que toques. Los que pongan «Varios» se quedan como están en cada canción si no escribes nada." = "건드린 항목만 바뀝니다. ‘여러 값’으로 표시된 항목은 아무것도 쓰지 않으면 각 곡 그대로 남습니다.";
 "Sonando" = "재생 중";
+"Sonando ahora" = "지금 재생 중";
 "Sonando · %lld canciones" = "재생 중 · %lld곡";
 "Sonido" = "사운드";
 "Subir o bajar el tono" = "음정 올리거나 내리기";

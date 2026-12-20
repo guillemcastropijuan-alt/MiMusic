@@ -19,6 +19,7 @@
 "1 álbum" = "1 àlbum";
 "1000 px o más" = "1000 px o més";
 "256 kbps o más" = "256 kbps o més";
+"A continuación" = "A continuació";
 "A → Z" = "A → Z";
 "Abajo" = "A baix";
 "Abre My Music" = "Obre My Music";
@@ -452,6 +453,7 @@
 "Singles" = "Senzills";
 "Solo se cambian los campos que toques. Los que pongan «Varios» se quedan como están en cada canción si no escribes nada." = "Només es canvien els camps que toquis. Els que diguin «Diversos» es queden com estan a cada cançó si no hi escrius res.";
 "Sonando" = "Sonant";
+"Sonando ahora" = "Sonant ara";
 "Sonando · %lld canciones" = "Sonant · %lld cançons";
 "Sonido" = "So";
 "Subir o bajar el tono" = "Puja o baixa el to";

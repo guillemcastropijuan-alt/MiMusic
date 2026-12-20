@@ -19,6 +19,7 @@
 "1 álbum" = "1 Album";
 "1000 px o más" = "1000 px oder mehr";
 "256 kbps o más" = "256 kbps oder mehr";
+"A continuación" = "Als Nächstes";
 "A → Z" = "A → Z";
 "Abajo" = "Unten";
 "Abre My Music" = "My Music öffnen";
@@ -447,6 +448,7 @@
 "Singles" = "Singles";
 "Solo se cambian los campos que toques. Los que pongan «Varios» se quedan como están en cada canción si no escribes nada." = "Nur die Felder, die du änderst, werden geändert. Felder mit „Verschiedene“ bleiben bei jedem Titel, wie sie sind, wenn du nichts eingibst.";
 "Sonando" = "Wiedergabe";
+"Sonando ahora" = "Läuft gerade";
 "Sonando · %lld canciones" = "Wiedergabe · %lld Titel";
 "Sonido" = "Klang";
 "Subir o bajar el tono" = "Tonhöhe erhöhen oder senken";

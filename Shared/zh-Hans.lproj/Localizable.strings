@@ -19,6 +19,7 @@
 "1 álbum" = "1 张专辑";
 "1000 px o más" = "1000 px 或以上";
 "256 kbps o más" = "256 kbps 或以上";
+"A continuación" = "接下来";
 "A → Z" = "A → Z";
 "Abajo" = "底部";
 "Abre My Music" = "打开 My Music";
@@ -447,6 +448,7 @@
 "Singles" = "单曲";
 "Solo se cambian los campos que toques. Los que pongan «Varios» se quedan como están en cada canción si no escribes nada." = "只会修改你改动的字段。显示“多个”的字段如果不填写，会保持每首歌原样。";
 "Sonando" = "正在播放";
+"Sonando ahora" = "正在播放";
 "Sonando · %lld canciones" = "正在播放 · %lld 首歌曲";
 "Sonido" = "声音";
 "Subir o bajar el tono" = "升高或降低音调";

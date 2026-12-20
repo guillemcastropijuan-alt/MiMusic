@@ -25,6 +25,8 @@ struct PlaylistDetailView: View {
         bodyContent.swipeBackEnabled()
     }
 
+    @Environment(\.skin) private var skin
+
     @ViewBuilder
     private var bodyContent: some View {
         if let playlist = library.playlists.first(where: { $0.id == playlistID }) {
@@ -32,12 +34,22 @@ struct PlaylistDetailView: View {
             List {
                 // Cabecera con la foto de la playlist (tócala para verla en grande;
                 // para cambiarla, en el menú ⋯)
-                VStack(spacing: 10) {
-                    PlaylistCoverView(playlist: playlist, size: 200)
-                        .shadow(color: .black.opacity(0.25), radius: 16, y: 8)
+                VStack(alignment: skin == .spotify ? .leading : .center, spacing: 10) {
+                    PlaylistCoverView(playlist: playlist, size: skin == .spotify ? 240 : skin == .musicolet ? 150 : 200)
+                        .clipShape(RoundedRectangle(cornerRadius: skin == .vinyl ? 200 : skin == .spotify ? 4 : 0, style: .continuous))
+                        .overlay {
+                            if skin == .vinyl {
+                                Circle().fill(Color(uiColor: .systemBackground)).frame(width: 18, height: 18)
+                            }
+                        }
+                        .shadow(color: .black.opacity(skin == .spotify ? 0.5 : 0.25), radius: 16, y: 8)
                         .onTapGesture { showBigCover = true }
+                        .frame(maxWidth: .infinity)
                         .padding(.top, 8)
-                    Text(playlist.name).font(.title2.bold()).multilineTextAlignment(.center)
+                    Text(playlist.name)
+                        .font(skin == .spotify ? .title.weight(.heavy)
+                              : skin == .vinyl ? .system(.title, design: .rounded).weight(.heavy) : .title2.bold())
+                        .multilineTextAlignment(skin == .spotify ? .leading : .center)
                     Text("\(songs.count) canciones · \(Int(songs.reduce(0) { $0 + $1.duration } / 60)) min")
                         .font(.footnote)
                         .foregroundStyle(.secondary)

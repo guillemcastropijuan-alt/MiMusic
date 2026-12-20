@@ -28,6 +28,8 @@ struct QueueView: View {
         return "\(player.activeQueueNumber ?? 1). \(player.activeQueueName)"
     }
 
+    @Environment(\.skin) private var skin
+
     var body: some View {
         let queue = player.queue
         let currentIndex = player.index
@@ -111,7 +113,46 @@ struct QueueView: View {
                     }
                 }
 
-                if viewedRecord == nil && !queue.isEmpty {
+                if viewedRecord == nil && !queue.isEmpty && skin != .original && skin != .musicolet,
+                   let song = player.current {
+                    // Sonando ahora, en grande (Spotify / Apple Music / Vinilo)
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Sonando ahora").font(.headline)
+                        HStack(spacing: 12) {
+                            if skin == .vinyl {
+                                SpinningDisc(song: song, size: 60, spinning: player.isPlaying)
+                            } else {
+                                ArtworkView(song: song, size: 60, cornerRadius: skin == .spotify ? 3 : 8)
+                            }
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(song.title).font(.body.weight(.semibold)).foregroundStyle(skin == .spotify ? Color.green : Color.primary).lineLimit(1)
+                                Text(song.artist).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                            }
+                            Spacer(minLength: 0)
+                            Button { player.togglePlayPause() } label: {
+                                Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                                    .font(.title3)
+                                    .foregroundStyle(skin == .spotify ? Color.black : Color.white)
+                                    .frame(width: 44, height: 44)
+                                    .background(Circle().fill(skin == .spotify ? AnyShapeStyle(Color.green) : AnyShapeStyle(.tint)))
+                            }
+                            Button {
+                                withAnimation { proxy.scrollTo(currentIndex, anchor: .center) }
+                            } label: {
+                                Image(systemName: "scope").font(.title3).foregroundStyle(.secondary).frame(width: 36, height: 44)
+                            }
+                        }
+                        HStack {
+                            Text("A continuación").font(.headline)
+                            Spacer()
+                            Text(verbatim: "\(currentIndex + 1) / \(queue.count) · " + player.remainingTime.mmss)
+                                .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                        }
+                        .padding(.top, 8)
+                    }
+                    .buttonStyle(.borderless)
+                    .listRowSeparator(.hidden)
+                } else if viewedRecord == nil && !queue.isEmpty {
                     HStack {
                         Button { player.togglePlayPause() } label: {
                             Image(systemName: player.isPlaying ? "pause.fill" : "play.fill").font(.title2)

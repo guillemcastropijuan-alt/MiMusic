@@ -19,6 +19,7 @@
 "1 álbum" = "1 album";
 "1000 px o más" = "1000 px or more";
 "256 kbps o más" = "256 kbps or more";
+"A continuación" = "Up Next";
 "A → Z" = "A → Z";
 "Abajo" = "Bottom";
 "Abre My Music" = "Open My Music";
@@ -452,6 +453,7 @@
 "Singles" = "Singles";
 "Solo se cambian los campos que toques. Los que pongan «Varios» se quedan como están en cada canción si no escribes nada." = "Only the fields you touch are changed. Fields showing “Various” stay as they are in each song if you don't type anything.";
 "Sonando" = "Now Playing";
+"Sonando ahora" = "Now Playing";
 "Sonando · %lld canciones" = "Now Playing · %lld songs";
 "Sonido" = "Sound";
 "Subir o bajar el tono" = "Raise or lower the pitch";
