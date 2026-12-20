@@ -6,6 +6,8 @@ struct ListsView: View {
     @Environment(LibraryStore.self) private var library
     @Environment(StatsStore.self) private var stats
     @State private var showNew = false
+    /// Arrastrar ☰ para cambiar el orden de las playlists
+    @State private var reordering = false
     @State private var newName = ""
     @State private var newSmartList: SmartList?
     @State private var searchText = ""
@@ -108,12 +110,24 @@ struct ListsView: View {
                         }
                     }
                 }
+                // Mantén pulsada una lista y arrástrala para cambiar el orden
+                .onMove { library.movePlaylists(from: $0, to: $1) }
 
                 Button { showNew = true } label: {
                     Label("Nueva lista", systemImage: "plus")
                 }
             } header: {
-                Text("Tus listas")
+                HStack {
+                    Text("Tus listas")
+                    Spacer()
+                    if library.playlists.count > 1 {
+                        Button(reordering ? "Hecho" : "Ordenar") {
+                            withAnimation { reordering.toggle() }
+                        }
+                        .font(.subheadline.weight(.semibold))
+                        .textCase(nil)
+                    }
+                }
             }
 
             Section {
@@ -149,15 +163,14 @@ struct ListsView: View {
         .sheet(item: $songForPlaylist) { song in
             AddToPlaylistSheet(songIDs: [song.id])
         }
+        .environment(\.editMode, .constant(reordering ? .active : .inactive))
         .navigationTitle("Biblioteca")
         .navigationBarTitleDisplayMode(design.prefs.largeTitles ? .large : .inline)
         .sheet(item: $newSmartList) { list in
             SmartListEditor(list: list)
         }
-        .alert("Nueva lista", isPresented: $showNew) {
-            TextField("Nombre", text: $newName)
-            Button("Crear") { library.createPlaylist(named: newName); newName = "" }
-            Button("Cancelar", role: .cancel) { newName = "" }
+        .sheet(isPresented: $showNew) {
+            NewPlaylistSheet(title: "Nueva lista") { library.createPlaylist(named: $0) }
         }
     }
 }

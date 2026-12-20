@@ -33,6 +33,8 @@ struct Playlist: Identifiable, Codable, Hashable {
     var id: UUID = UUID()
     var name: String
     var songIDs: [String] = []
+    /// Orden elegido ("title:asc"…). nil = manual. Las canciones nuevas se colocan en su sitio.
+    var sort: String?
 }
 
 struct Album: Identifiable {

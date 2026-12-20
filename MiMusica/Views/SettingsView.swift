@@ -90,6 +90,11 @@ struct SettingsView: View {
                 } label: {
                     SettingLabel(title: "Frecuencia de las canciones", icon: "waveform", color: .orange)
                 }
+                NavigationLink {
+                    QualityView()
+                } label: {
+                    SettingLabel(title: "Calidad de canciones y carátulas", icon: "star.circle.fill", color: .green)
+                }
             } header: {
                 Text("Música")
             } footer: {
@@ -238,6 +243,25 @@ struct LibrarySettingsView: View {
     @Environment(AppSettings.self) private var design
     @Environment(LibraryStore.self) private var library
     @AppStorage("artistsAlbumFirst") private var albumArtistsFirst = true
+    @AppStorage("embedLyrics") private var embedLyrics = true
+    @State private var embedProgress: (Int, Int)?
+    @State private var embedResult: String?
+
+    /// Escribe en sus archivos todas las letras guardadas en la app
+    private func embedAll() async {
+        let songs = library.songs.filter { LyricsStore.hasCustom(for: $0.id) }
+        var done = 0
+        embedResult = nil
+        for (i, song) in songs.enumerated() {
+            embedProgress = (i + 1, songs.count)
+            if let text = try? String(contentsOf: LyricsStore.customFile(for: song.id), encoding: .utf8),
+               await EmbeddedLyricsWriter.write(text, to: song.url) {
+                done += 1
+            }
+        }
+        embedProgress = nil
+        embedResult = loc("Guardadas %lld de %lld letras.", done, songs.count)
+    }
     @State private var singlesDraft = ""
 
     var body: some View {
@@ -292,6 +316,31 @@ struct LibrarySettingsView: View {
                 Text("Artistas")
             } footer: {
                 Text("Las colaboraciones («Bruno Mars, Anderson .Paak», «Ye feat. …») se separan en cada artista. Aquí pones los nombres que llevan coma o «&» y son un solo artista, como «Tyler, The Creator».")
+            }
+
+            Section {
+                Toggle("Guardar la letra dentro del archivo", isOn: $embedLyrics)
+                Button {
+                    Task { await embedAll() }
+                } label: {
+                    if let embedProgress {
+                        HStack {
+                            Text(verbatim: loc("Guardando… %lld de %lld", embedProgress.0, embedProgress.1))
+                            Spacer()
+                            ProgressView()
+                        }
+                    } else {
+                        Text("Guardar ahora todas las letras en sus archivos")
+                    }
+                }
+                .disabled(embedProgress != nil)
+                if let embedResult {
+                    Text(verbatim: embedResult).font(.footnote).foregroundStyle(.secondary)
+                }
+            } header: {
+                Text("Letras")
+            } footer: {
+                Text("Así la letra va con la canción si la pasas a otra app (como Musicolet) o a otro móvil. Funciona con MP3 y M4A.")
             }
         }
         .navigationTitle("Álbumes, singles y artistas")

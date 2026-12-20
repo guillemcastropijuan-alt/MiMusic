@@ -6,6 +6,8 @@ struct AlbumsView: View {
     @Environment(LibraryStore.self) private var library
     @State private var searchText = ""
     @State private var showImporter = false
+    @State private var scroller = ScrollController()
+    @AppStorage("scrollerOnLeft") private var scrollerOnLeft = false
 
     var body: some View {
         let albums = library.albums.filter {
@@ -25,6 +27,16 @@ struct AlbumsView: View {
                       singlesAtEnd: design.prefs.singlesAtEnd)
                 .padding(10)
                 .reportsScrollTop()
+                .background(ScrollControllerLink(controller: scroller).frame(width: 0, height: 0))
+        }
+        .overlay {
+            if albums.count > 12 {
+                FastScroller(controller: scroller, label: { f in
+                    let i = min(albums.count - 1, max(0, Int((f * CGFloat(albums.count - 1)).rounded())))
+                    let first = albums[i].name.trimmingCharacters(in: .whitespaces).prefix(1).uppercased()
+                    return first.isEmpty ? "#" : first
+                }, onLeft: scrollerOnLeft)
+            }
         }
         .navigationTitle("Álbumes")
         .navigationBarTitleDisplayMode(design.prefs.largeTitles ? .large : .inline)

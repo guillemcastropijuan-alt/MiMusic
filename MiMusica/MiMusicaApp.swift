@@ -16,6 +16,7 @@ struct MiMusicaApp: App {
         let player = PlayerManager(stats: stats)
         // Recupera las colas y la canción donde lo dejaste (también si la abre el widget)
         player.restore(songs: library.songs)
+        library.playStats = { [weak stats] in (stats?.playCounts() ?? [:], stats?.lastPlayedDates() ?? [:]) }
         Self.styleBackButtons()
         AppBackground.apply(AppSettings().prefs.backgroundTint.flatMap(AccentChoice.init(rawValue:)))
         _library = State(initialValue: library)
@@ -197,16 +198,22 @@ struct RootView: View {
         .ignoresSafeArea(.keyboard, edges: .bottom)
         // La franja de arriba (cámara, hora) del color de la pantalla que estás viendo
         .background {
-            // En Sonando, el mismo fondo de la carátula desde arriba del todo (sin franja
-            // que cambie de color al entrar); en el resto, el color de la pantalla
-            if router.tab == .nowPlaying, let song = player.current {
-                NowPlayingBackdrop(song: song)
-                    .ignoresSafeArea()
-                    .clipped()
-            } else {
-                (router.topFill(router.tab) ?? Color(uiColor: .systemBackground))
-                    .ignoresSafeArea()
+            // Mientras deslizas, la franja de arriba también se desliza: la mitad de una
+            // pantalla y la mitad de la otra (antes saltaba de color de golpe al soltar,
+            // que era el tirón al pasar de Buscar a Biblioteca)
+            let width = UIScreen.main.bounds.width
+            let index = tabs.firstIndex(of: router.tab) ?? 0
+            let neighbor: AppTab? = dragX < 0 ? tabs[safe: index + 1] : (dragX > 0 ? tabs[safe: index - 1] : nil)
+            ZStack {
+                topBackground(for: router.tab)
+                    .offset(x: dragX)
+                if let neighbor {
+                    topBackground(for: neighbor)
+                        .offset(x: dragX < 0 ? dragX + width : dragX - width)
+                }
             }
+            .ignoresSafeArea()
+            .clipped()
         }
         .onAppear {
             if !tabs.contains(router.tab) { router.select(tabs.first ?? .settings) }
@@ -225,6 +232,21 @@ struct RootView: View {
         }
         .sheet(item: $router.artworkEditor) { selection in
             ArtworkEditorSheet(songs: selection.songs)
+        }
+    }
+
+    /// Lo que se ve detrás de la hora y la cámara en cada apartado
+    @ViewBuilder
+    private func topBackground(for tab: AppTab) -> some View {
+        // En Sonando, el mismo fondo de la carátula desde arriba del todo (sin franja
+        // que cambie de color al entrar); en el resto, el color de la pantalla
+        if tab == .nowPlaying, let song = player.current {
+            NowPlayingBackdrop(song: song)
+                .ignoresSafeArea()
+                .clipped()
+        } else {
+            (router.topFill(tab) ?? Color(uiColor: .systemBackground))
+                .ignoresSafeArea()
         }
     }
 

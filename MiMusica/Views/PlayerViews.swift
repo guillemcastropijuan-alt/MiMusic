@@ -293,10 +293,24 @@ struct ScrubBar: View {
     @Environment(Router.self) private var router
     @State private var dragging = false
     @State private var dragValue: Double = 0
+    /// Al tocarlo: tiempo que queda ↔ duración total
+    @AppStorage("timeShowsTotal") private var showsTotal = false
+    /// Ajuste: el tiempo que queda (o la duración) a la izquierda
+    @AppStorage("timeRightOnLeft") private var swapSides = false
+
+    private var safeTotal: Double { max(total, 1) }
+    private var shown: Double { dragging ? dragValue : min(time, safeTotal) }
+
+    /// Lo que queda o la duración total; tócalo para cambiar
+    private var endLabel: some View {
+        Text(verbatim: showsTotal ? safeTotal.mmss : "-" + max(0, safeTotal - shown).mmss)
+            .contentTransition(.numericText())
+            .padding(.vertical, 6)
+            .contentShape(Rectangle())
+            .onTapGesture { withAnimation(.snappy) { showsTotal.toggle() } }
+    }
 
     var body: some View {
-        let safeTotal = max(total, 1)
-        let shown = dragging ? dragValue : min(time, safeTotal)
         let fraction = CGFloat(shown / safeTotal)
 
         VStack(spacing: 6) {
@@ -330,9 +344,9 @@ struct ScrubBar: View {
             .animation(.spring(duration: 0.25), value: dragging)
 
             HStack {
-                Text(shown.mmss)
+                if swapSides { endLabel } else { Text(shown.mmss) }
                 Spacer()
-                Text("-" + max(0, safeTotal - shown).mmss)
+                if swapSides { Text(shown.mmss) } else { endLabel }
             }
             .font(.caption.monospacedDigit().weight(.medium))
             .foregroundStyle(Color.white.opacity(dragging ? 0.95 : 0.6))

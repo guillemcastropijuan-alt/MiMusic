@@ -71,6 +71,11 @@ enum LyricsStore {
         } else {
             try? Data(text.utf8).write(to: url, options: .atomic)
             try? FileManager.default.removeItem(at: ignoreFile(for: songID))
+            // Y también dentro del archivo de la canción, para que viaje con ella
+            if EmbeddedLyricsWriter.isEnabled {
+                let file = Paths.documents.appendingPathComponent(songID)
+                Task.detached(priority: .utility) { await EmbeddedLyricsWriter.write(text, to: file) }
+            }
         }
     }
 

@@ -367,14 +367,11 @@ struct AddToPlaylistSheet: View {
                     Button("Hecho") { dismiss() }
                 }
             }
-            .alert("Nueva playlist", isPresented: $showNew) {
-                TextField("Nombre", text: $newName)
-                Button("Crear") {
-                    let playlist = library.createPlaylist(named: newName)
+            .sheet(isPresented: $showNew) {
+                NewPlaylistSheet { name in
+                    let playlist = library.createPlaylist(named: name)
                     library.add(songIDs, to: playlist.id)
-                    newName = ""
                 }
-                Button("Cancelar", role: .cancel) { newName = "" }
             }
         }
         .presentationDetents([.medium, .large])

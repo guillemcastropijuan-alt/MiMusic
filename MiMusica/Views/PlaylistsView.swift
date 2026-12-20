@@ -14,10 +14,9 @@ struct PlaylistDetailView: View {
     @Environment(StatsStore.self) private var stats
 
     /// Reordena la playlist de verdad (se guarda así)
+    /// Ordena y se queda recordado: lo que añadas después se coloca en su sitio
     private func apply(_ sort: SongSort, ascending: Bool, to songs: [Song]) {
-        let sorted = sort.sorted(songs, ascending: ascending,
-                                 playCounts: stats.playCounts(), lastPlayed: stats.lastPlayedDates())
-        withAnimation { library.setSongs(sorted, for: playlistID) }
+        withAnimation { library.sortPlaylist(playlistID, by: sort, ascending: ascending) }
     }
     @State private var showPhotoPicker = false
     @State private var searchText = ""
@@ -101,6 +100,7 @@ struct PlaylistDetailView: View {
                         } else {
                             Menu("Ordenar") {
                                 Button {
+                                    library.sortPlaylist(playlistID, by: nil, ascending: true)
                                     withAnimation { editMode = .active }
                                 } label: {
                                     Label("Manualmente", systemImage: "line.3.horizontal")
@@ -173,41 +173,151 @@ struct SongPickerSheet: View {
     @Environment(LibraryStore.self) private var library
     @Environment(\.dismiss) private var dismiss
     @State private var selected: Set<String> = []
+    /// Lo que había al abrir (para una playlist: sus canciones, ya marcadas)
+    @State private var initial: Set<String> = []
+    @State private var loaded = false
     @State private var searchText = ""
+    @State private var confirmDiscard = false
+
+    private var added: Set<String> { selected.subtracting(initial) }
+    private var removed: Set<String> { initial.subtracting(selected) }
+    private var hasChanges: Bool { !added.isEmpty || !removed.isEmpty }
+
+    /// Texto del botón grande de abajo
+    private var saveTitle: String {
+        if playlistID == nil { return selected.isEmpty ? loc(actionTitle) : "\(loc(actionTitle)) (\(selected.count))" }
+        switch (added.count, removed.count) {
+        case (0, 0): return loc("Sin cambios")
+        case (let a, 0): return a == 1 ? loc("Añadir 1 canción") : loc("Añadir %lld canciones", a)
+        case (0, let r): return r == 1 ? loc("Quitar 1 canción") : loc("Quitar %lld canciones", r)
+        case (let a, let r): return loc("Guardar (+%lld / −%lld)", a, r)
+        }
+    }
 
     var body: some View {
         NavigationStack {
             List(library.search(searchText)) { song in
+                let isOn = selected.contains(song.id)
                 Button {
-                    if selected.contains(song.id) { selected.remove(song.id) } else { selected.insert(song.id) }
+                    if isOn { selected.remove(song.id) } else { selected.insert(song.id) }
                 } label: {
                     HStack {
                         SongRow(song: song)
-                        Image(systemName: selected.contains(song.id) ? "checkmark.circle.fill" : "circle")
+                        if initial.contains(song.id) && isOn {
+                            Text("En la lista").font(.caption2).foregroundStyle(.secondary)
+                        }
+                        Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
                             .font(.title3)
-                            .foregroundStyle(selected.contains(song.id) ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                            .foregroundStyle(isOn ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
                     }
                 }
                 .buttonStyle(.plain)
             }
             .listStyle(.plain)
-            .searchable(text: $searchText, prompt: "Buscar")
+            // El buscador siempre visible arriba; no hace falta salir de él para añadir
+            .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Buscar")
+            .navigationTitle(loc(title))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button {
+                        if hasChanges { confirmDiscard = true } else { dismiss() }
+                    } label: {
+                        Image(systemName: "xmark")
+                    }
+                    .accessibilityLabel(Text("Cerrar"))
+                }
+            }
+            // Botón grande abajo: siempre a mano, también mientras buscas
+            .safeAreaInset(edge: .bottom) {
+                Button { save() } label: {
+                    Text(verbatim: saveTitle)
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(playlistID == nil ? selected.isEmpty : !hasChanges)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                .background(.bar)
+            }
+            .confirmationDialog("Tienes cambios sin guardar", isPresented: $confirmDiscard, titleVisibility: .visible) {
+                Button(saveTitle) { save() }
+                Button("Descartar los cambios", role: .destructive) { dismiss() }
+                Button("Seguir eligiendo", role: .cancel) {}
+            }
+        }
+        // Que no se cierre sin querer arrastrando hacia abajo si hay cambios
+        .interactiveDismissDisabled(hasChanges)
+        .onAppear {
+            guard !loaded else { return }
+            loaded = true
+            if let playlistID, let playlist = library.playlists.first(where: { $0.id == playlistID }) {
+                initial = Set(playlist.songIDs)
+                selected = initial
+            }
+        }
+    }
+
+    private func save() {
+        if let playlistID {
+            if !removed.isEmpty { library.remove(Array(removed), from: playlistID) }
+            let ordered = library.songs.filter { added.contains($0.id) }.map(\.id)
+            if !ordered.isEmpty { library.add(ordered, to: playlistID) }
+        } else {
+            let ordered = library.songs.filter { selected.contains($0.id) }.map(\.id)
+            onPick?(ordered)
+        }
+        dismiss()
+    }
+}
+
+/// Crear playlist con un campo de nombre grande y legible
+struct NewPlaylistSheet: View {
+    var title = "Nueva playlist"
+    let onCreate: (String) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var name = ""
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 24) {
+                Image(systemName: "music.note.list")
+                    .font(.system(size: 54, weight: .semibold))
+                    .foregroundStyle(.tint)
+                    .padding(.top, 24)
+                TextField("Nombre de la playlist", text: $name)
+                    .font(.title2.weight(.semibold))
+                    .multilineTextAlignment(.center)
+                    .padding(.vertical, 14)
+                    .padding(.horizontal, 12)
+                    .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14))
+                    .focused($focused)
+                    .submitLabel(.done)
+                    .onSubmit { create() }
+                Button { create() } label: {
+                    Text("Crear").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 12)
+                }
+                .buttonStyle(.borderedProminent)
+                Spacer()
+            }
+            .padding(.horizontal, 24)
             .navigationTitle(loc(title))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancelar") { dismiss() }
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(selected.isEmpty ? loc(actionTitle) : "\(loc(actionTitle)) (\(selected.count))") {
-                        let ordered = library.songs.filter { selected.contains($0.id) }.map(\.id)
-                        if let playlistID { library.add(ordered, to: playlistID) }
-                        onPick?(ordered)
-                        dismiss()
-                    }
-                    .disabled(selected.isEmpty)
-                }
             }
+            .onAppear { focused = true }
         }
+        .presentationDetents([.medium])
+    }
+
+    private func create() {
+        onCreate(name)
+        dismiss()
     }
 }

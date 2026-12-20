@@ -5,11 +5,23 @@ struct CustomizeView: View {
     @Environment(AppSettings.self) private var design
     /// Apartado que se ha quedado sin forma de entrar
     @State private var lockedItem: LibraryItem?
+    @AppStorage("timeRightOnLeft") private var timeLeft = false
+    @AppStorage("scrollerOnLeft") private var scrollerLeft = false
 
     var body: some View {
         let prefs = design.prefs
 
         List {
+            Section {
+                StylePicker()
+                    .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
+                    .reportsScrollTop()
+            } header: {
+                Text("Estilo")
+            } footer: {
+                Text("Cambia de golpe el color, el modo, la cuadrícula y la barra. Luego puedes retocar cada cosa abajo.")
+            }
+
             // Pestañas: mostrar/ocultar y ordenar arrastrando
             Section {
                 ForEach(prefs.tabOrder) { tab in
@@ -87,6 +99,7 @@ struct CustomizeView: View {
 
             Section("Reproductor") {
                 Toggle("Fondo del color de la carátula", isOn: design.binding(\.tintedPlayer))
+                Toggle("Tiempo que queda a la izquierda", isOn: $timeLeft)
                 Picker("Al tocar la carátula", selection: design.binding(\.artworkTap)) {
                     ForEach(ArtworkTapAction.allCases) { action in
                         Text(verbatim: action.name).tag(action)
@@ -208,6 +221,10 @@ struct CustomizeView: View {
                     Text("4").tag(4)
                 }
                 .id(design.accent) // el color se actualiza al momento
+                Picker("Barra para bajar rápido en Álbumes", selection: $scrollerLeft) {
+                    Text("Derecha").tag(false)
+                    Text("Izquierda").tag(true)
+                }
             }
 
             Section {

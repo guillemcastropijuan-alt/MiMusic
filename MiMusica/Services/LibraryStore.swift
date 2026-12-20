@@ -608,6 +608,37 @@ final class LibraryStore {
         for songID in songIDs where !playlists[i].songIDs.contains(songID) {
             playlists[i].songIDs.append(songID)
         }
+        applySort(at: i)
+        savePlaylists()
+    }
+
+    /// Para ordenar por escuchas o por última vez (lo da la app al arrancar)
+    @ObservationIgnored var playStats: () -> (counts: [String: Int], last: [String: Date]) = { ([:], [:]) }
+
+    /// Si la playlist tiene un orden elegido, lo vuelve a aplicar (p. ej. tras añadir canciones)
+    private func applySort(at i: Int) {
+        guard let key = playlists[i].sort else { return }
+        let parts = key.split(separator: ":")
+        guard parts.count == 2, let sort = SongSort(rawValue: String(parts[0])) else { return }
+        let byID = Dictionary(songs.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let current = playlists[i].songIDs.compactMap { byID[$0] }
+        let missing = playlists[i].songIDs.filter { byID[$0] == nil }   // ocultas: se quedan al final
+        let stats = playStats()
+        let sorted = sort.sorted(current, ascending: parts[1] == "asc", playCounts: stats.counts, lastPlayed: stats.last)
+        playlists[i].songIDs = sorted.map(\.id) + missing
+    }
+
+    /// Ordenar la playlist y recordar ese orden (nil = manual)
+    func sortPlaylist(_ id: UUID, by sort: SongSort?, ascending: Bool) {
+        guard let i = playlists.firstIndex(where: { $0.id == id }) else { return }
+        playlists[i].sort = sort.map { "\($0.rawValue):\(ascending ? "asc" : "desc")" }
+        applySort(at: i)
+        savePlaylists()
+    }
+
+    /// Cambiar el orden de las playlists en la Biblioteca
+    func movePlaylists(from source: IndexSet, to destination: Int) {
+        playlists.move(fromOffsets: source, toOffset: destination)
         savePlaylists()
     }
 
@@ -617,9 +648,11 @@ final class LibraryStore {
         savePlaylists()
     }
 
+    /// Orden a mano (al arrastrar): deja de seguir el orden automático
     func setSongs(_ newSongs: [Song], for id: UUID) {
         guard let i = playlists.firstIndex(where: { $0.id == id }) else { return }
         playlists[i].songIDs = newSongs.map(\.id)
+        playlists[i].sort = nil
         savePlaylists()
     }
 

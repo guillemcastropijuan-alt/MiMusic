@@ -196,17 +196,20 @@ struct SyncedLyricsView: View {
                             .id(line.id)
                     }
                 }
-                .padding(.vertical, 140)
+                // Los primeros versos empiezan arriba (sin hueco); abajo hay sitio para que
+                // los últimos también puedan subir
+                .padding(.top, 12)
+                .padding(.bottom, 260)
             }
             .scrollIndicators(.hidden)
             .onChange(of: currentID) { _, newID in
                 guard let newID else { return }
                 withAnimation(.easeInOut(duration: 0.4)) {
-                    proxy.scrollTo(newID, anchor: .center)
+                    proxy.scrollTo(newID, anchor: UnitPoint(x: 0.5, y: 0.3))
                 }
             }
             .onAppear {
-                if let currentID { proxy.scrollTo(currentID, anchor: .center) }
+                if let currentID { proxy.scrollTo(currentID, anchor: UnitPoint(x: 0.5, y: 0.3)) }
             }
         }
     }
