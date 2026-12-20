@@ -275,7 +275,8 @@ struct AppleLibraryView: View {
                                 NavigationLink { PlaylistDetailView(playlistID: playlist.id) } label: {
                                     VStack(alignment: .leading, spacing: 5) {
                                         PlaylistCoverView(playlist: playlist, size: 150)
-                                        Text(playlist.name).font(.subheadline).lineLimit(1)
+                                        Text(playlist.name).font(.subheadline).lineLimit(1).minimumScaleFactor(0.8)
+                                            .frame(maxWidth: .infinity, alignment: .leading)
                                         Text(verbatim: loc("%lld canciones", library.songs(in: playlist).count))
                                             .font(.caption).foregroundStyle(.secondary)
                                     }
@@ -289,7 +290,8 @@ struct AppleLibraryView: View {
                                             .fill(LinearGradient(colors: [.pink, .red], startPoint: .top, endPoint: .bottom))
                                             .overlay(Image(systemName: "gearshape.2.fill").font(.largeTitle).foregroundStyle(.white))
                                             .frame(width: 150, height: 150)
-                                        Text(list.name).font(.subheadline).lineLimit(1)
+                                        Text(list.name).font(.subheadline).lineLimit(1).minimumScaleFactor(0.8)
+                                            .frame(maxWidth: .infinity, alignment: .leading)
                                         Text("Lista inteligente").font(.caption).foregroundStyle(.secondary)
                                     }
                                     .frame(width: 150)
@@ -346,8 +348,12 @@ struct AppleLibraryView: View {
                     .font(.title3)
                     .foregroundStyle(.tint)
                     .frame(width: 30)
-                Text(ui: title).font(.title3)
-                Spacer()
+                Text(ui: title)
+                    .font(.title3)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .layoutPriority(1)
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
             }
             .padding(.vertical, 11)
