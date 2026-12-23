@@ -25,7 +25,7 @@ struct CustomizeView: View {
                         Text(tab.title(for: prefs.skin))
                         Spacer()
                         if tab == .settings {
-                            Text(prefs.skin.settingsInProfile ? "En tu perfil" : "Siempre").font(.footnote).foregroundStyle(.secondary)
+                            Text(prefs.skin.settingsInProfile ? LocalizedStringKey("En tu perfil") : LocalizedStringKey("Siempre")).font(.footnote).foregroundStyle(.secondary)
                         } else {
                             Toggle("", isOn: Binding(
                                 get: { !design.prefs.hiddenTabs.contains(tab) },

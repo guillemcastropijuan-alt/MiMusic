@@ -84,6 +84,14 @@ struct ProfileButton: View {
 
 // MARK: - Diseño 1
 
+/// Acceso rápido de Inicio (0 = favoritas, 1 = playlist, 2 = álbum)
+private struct QuickTile: Identifiable {
+    let id: String
+    let title: String
+    let kind: Int
+    let song: Song?
+}
+
 private struct SpotifyHome: View {
     @Environment(LibraryStore.self) private var library
     @Environment(StatsStore.self) private var stats
@@ -171,15 +179,18 @@ private struct SpotifyHome: View {
 
     private func quickTiles(_ data: HomeData) -> some View {
         // Canciones que te gustan, playlists y lo último que has escuchado
-        var tiles: [(id: String, title: String, kind: Int, song: Song?)] = []
-        tiles.append(("fav", loc("Canciones que te gustan"), 0, nil))
-        for p in library.playlists.prefix(3) { tiles.append((p.id, p.name, 1, library.songs(in: p).first)) }
-        for a in data.recentAlbums where tiles.count < 8 { tiles.append((a.id, a.name, 2, a.coverSong)) }
+        var tiles: [QuickTile] = [QuickTile(id: "fav", title: loc("Canciones que te gustan"), kind: 0, song: nil)]
+        for p in library.playlists.prefix(3) {
+            tiles.append(QuickTile(id: p.id, title: p.name, kind: 1, song: library.songs(in: p).first))
+        }
+        for a in data.recentAlbums where tiles.count < 8 {
+            tiles.append(QuickTile(id: a.id, title: a.name, kind: 2, song: a.coverSong))
+        }
         for a in library.albums where tiles.count < 8 && !tiles.contains(where: { $0.id == a.id }) {
-            tiles.append((a.id, a.name, 2, a.coverSong))
+            tiles.append(QuickTile(id: a.id, title: a.name, kind: 2, song: a.coverSong))
         }
         return LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-            ForEach(tiles, id: \.id) { t in
+            ForEach(tiles) { t in
                 NavigationLink {
                     switch t.kind {
                     case 0: LibraryDestinationView(destination: .favorites)
