@@ -18,7 +18,9 @@ struct MiMusicaApp: App {
         player.restore(songs: library.songs)
         library.playStats = { [weak stats] in (stats?.playCounts() ?? [:], stats?.lastPlayedDates() ?? [:]) }
         Self.styleBackButtons()
-        AppBackground.apply(AppSettings().prefs.backgroundTint.flatMap(AccentChoice.init(rawValue:)))
+        let startPrefs = AppSettings().prefs
+        AppBackground.setSkin(startPrefs.skin)
+        AppBackground.apply(startPrefs.backgroundTint.flatMap(AccentChoice.init(rawValue:)))
         _library = State(initialValue: library)
         _stats = State(initialValue: stats)
         _player = State(initialValue: player)
@@ -138,7 +140,7 @@ struct RootView: View {
                                 .environment(\.appTab, tab)
                                 // Al cambiar el color se rehace cada apartado menos Ajustes
                                 // (así no te saca de la pantalla donde lo estás cambiando)
-                                .id("\(router.resetTokens[tab, default: 0])-\(tab == .settings ? "" : settings.accent.rawValue + (settings.prefs.backgroundTint ?? ""))")
+                                .id("\(router.resetTokens[tab, default: 0])-\(tab == .settings ? "" : settings.accent.rawValue + (settings.prefs.backgroundTint ?? "") + settings.prefs.skin.rawValue)")
                                 // Hueco para el mini reproductor al final de las listas (no en Sonando).
                                 // Así el tamaño de cada apartado no cambia al entrar en Sonando
                                 // y no hay ese "estirón" de medio segundo.
@@ -224,24 +226,39 @@ struct RootView: View {
             .clipped()
         }
         .onAppear {
+            router.visibleTabs = tabs
             if !tabs.contains(router.tab) { router.select(tabs.first ?? .settings) }
             prepareNeighbors(of: router.tab, in: tabs)
         }
         .onChange(of: router.tab) { _, tab in prepareNeighbors(of: tab, in: tabs) }
         .onChange(of: tabs) { _, newTabs in
+            router.visibleTabs = newTabs
             // Si ocultas la pestaña en la que estás, pasa a otra
             if !newTabs.contains(router.tab) { router.select(newTabs.first ?? .settings) }
         }
-        .sheet(item: $router.tagEditor) { selection in
-            TagEditorSheet(songs: selection.songs)
+        .modifier(RouterSheets(inPlayer: false))
+        // Sonando por encima (diseños sin esa pestaña), como una tarjeta que se baja deslizando
+        .sheet(isPresented: $router.playerSheet) {
+            NowPlayingView()
+                .environment(\.isPlayerSheet, true)
+                .environment(\.appTab, .nowPlaying)
+                .modifier(RouterSheets(inPlayer: true))
+                .presentationDragIndicator(.hidden)
+                .presentationCornerRadius(skinCorner)
         }
-        .sheet(item: $router.songInfo) { song in
-            SongInfoSheet(song: song)
-        }
-        .sheet(item: $router.artworkEditor) { selection in
-            ArtworkEditorSheet(songs: selection.songs)
+        .sheet(isPresented: $router.settingsSheet) {
+            NavigationStack {
+                SettingsView()
+                    .toolbar {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button("Hecho") { router.settingsSheet = false }.fontWeight(.semibold)
+                        }
+                    }
+            }
         }
     }
+
+    private var skinCorner: CGFloat { settings.prefs.skin == .appleMusic ? 38 : 16 }
 
     /// Lo que se ve detrás de la hora y la cámara en cada apartado
     @ViewBuilder
@@ -388,6 +405,7 @@ struct RootView: View {
         case .lists: NavigationStack { ListsView() }
         case .search: NavigationStack { SearchView() }
         case .settings: NavigationStack { SettingsView() }
+        case .home: NavigationStack { HomeView() }
         }
     }
 }
@@ -404,6 +422,7 @@ struct TabBarView: View {
     @State private var bounce: [AppTab: Int] = [:]
 
     @Namespace private var indicator
+    private var skin: Skin { settings.prefs.skin }
 
     var body: some View {
         Group {
@@ -426,7 +445,7 @@ struct TabBarView: View {
 
     private var appBackground: some View {
         Color(uiColor: .systemBackground)
-            .id(settings.prefs.backgroundTint ?? "-")
+            .id((settings.prefs.backgroundTint ?? "-") + settings.prefs.skin.rawValue)
             .ignoresSafeArea(edges: atTop ? .top : .bottom)
     }
 
@@ -439,12 +458,12 @@ struct TabBarView: View {
                 let selected = router.tab == tab
                 Button { select(tab) } label: {
                     VStack(spacing: 3) {
-                        Image(systemName: tab.icon)
+                        Image(systemName: tab.icon(for: skin))
                             .font(.system(size: showLabels ? 23 : 25, weight: .medium))
                             .symbolEffect(.bounce, value: bounce[tab, default: 0])
                             .frame(height: 28)
                         if showLabels {
-                            Text(tab.title)
+                            Text(tab.title(for: skin))
                                 .font(.system(size: 10, weight: .medium))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
@@ -457,7 +476,7 @@ struct TabBarView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(tab.title)
+                .accessibilityLabel(tab.title(for: skin))
             }
         }
         .padding(.bottom, atTop ? 0 : 2)
@@ -476,13 +495,13 @@ struct TabBarView: View {
                 let selected = router.tab == tab
                 Button { select(tab) } label: {
                     VStack(spacing: 4) {
-                        Image(systemName: tab.icon)
+                        Image(systemName: tab.icon(for: skin))
                             .symbolVariant(selected ? .fill : .none)
                             .font(.system(size: 22, weight: selected ? .bold : .regular))
                             .scaleEffect(selected ? 1.08 : 1)
                             .frame(height: 26)
                         if showLabels {
-                            Text(tab.title)
+                            Text(tab.title(for: skin))
                                 .font(.system(size: 10, weight: selected ? .bold : .medium))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
@@ -495,13 +514,13 @@ struct TabBarView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(tab.title)
+                .accessibilityLabel(tab.title(for: skin))
             }
         }
         .background {
             LinearGradient(colors: [Color(uiColor: .systemBackground).opacity(0.85), Color(uiColor: .systemBackground)],
                            startPoint: atTop ? .bottom : .top, endPoint: atTop ? .top : .bottom)
-                .id(settings.prefs.backgroundTint ?? "-")
+                .id((settings.prefs.backgroundTint ?? "-") + settings.prefs.skin.rawValue)
                 .ignoresSafeArea(edges: atTop ? .top : .bottom)
         }
     }
@@ -510,17 +529,43 @@ struct TabBarView: View {
 
     private var floatingBar: some View {
         let showLabels = settings.prefs.showTabLabels
-        return HStack(spacing: 2) {
+        // Buscar va aparte, en su propio círculo a la derecha
+        let main = tabs.filter { $0 != .search }
+        return HStack(spacing: 10) {
+            capsuleTabs(main, showLabels: showLabels)
+            if tabs.contains(.search) {
+                let selected = router.tab == .search
+                Button { select(.search) } label: {
+                    Image(systemName: "magnifyingglass")
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(selected ? settings.accent.color : Color.primary.opacity(0.8))
+                        .frame(width: showLabels ? 58 : 50, height: showLabels ? 58 : 50)
+                        .background(.regularMaterial, in: Circle())
+                        .overlay(Circle().strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5))
+                        .shadow(color: .black.opacity(0.15), radius: 14, y: 4)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(AppTab.search.title)
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.top, atTop ? 4 : 6)
+        .padding(.bottom, atTop ? 6 : 0)
+        .background { appBackground }
+    }
+
+    private func capsuleTabs(_ tabs: [AppTab], showLabels: Bool) -> some View {
+        HStack(spacing: 2) {
             ForEach(tabs) { tab in
                 let selected = router.tab == tab
                 Button { select(tab) } label: {
                     VStack(spacing: 2) {
-                        Image(systemName: tab.icon)
+                        Image(systemName: tab.icon(for: skin))
                             .font(.system(size: 19, weight: .semibold))
                             .symbolEffect(.bounce, value: bounce[tab, default: 0])
                             .frame(height: 24)
                         if showLabels {
-                            Text(tab.title)
+                            Text(tab.title(for: skin))
                                 .font(.system(size: 9, weight: .semibold))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
@@ -538,17 +583,13 @@ struct TabBarView: View {
                     .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(tab.title)
+                .accessibilityLabel(tab.title(for: skin))
             }
         }
         .padding(5)
         .background(.regularMaterial, in: Capsule())
         .overlay(Capsule().strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5))
         .shadow(color: .black.opacity(0.15), radius: 14, y: 4)
-        .padding(.horizontal, 14)
-        .padding(.top, atTop ? 4 : 6)
-        .padding(.bottom, atTop ? 6 : 0)
-        .background { appBackground }
     }
 
     // MARK: Tipo Musicolet: solo texto, con una raya debajo de la elegida
@@ -561,7 +602,7 @@ struct TabBarView: View {
                         let selected = router.tab == tab
                         Button { select(tab) } label: {
                             VStack(spacing: 6) {
-                                Text(tab.title.uppercased())
+                                Text(tab.title(for: skin).uppercased())
                                     .font(.system(size: 13, weight: selected ? .bold : .semibold))
                                     .foregroundStyle(selected ? settings.accent.color : Color.secondary)
                                 ZStack {
@@ -597,7 +638,7 @@ struct TabBarView: View {
                 let selected = router.tab == tab
                 Button { select(tab) } label: {
                     VStack(spacing: 5) {
-                        Image(systemName: tab.icon)
+                        Image(systemName: tab.icon(for: skin))
                             .font(.system(size: 21, weight: .semibold, design: .rounded))
                             .symbolEffect(.bounce, value: bounce[tab, default: 0])
                             .frame(width: 44, height: 34)
@@ -616,7 +657,7 @@ struct TabBarView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(tab.title)
+                .accessibilityLabel(tab.title(for: skin))
             }
         }
         .background { appBackground }
@@ -640,5 +681,60 @@ private struct SideClip: View {
         Rectangle()
             .padding(.top, top ? -200 : 0)
             .padding(.bottom, bottom ? -200 : 0)
+    }
+}
+
+
+/// Hojas que se abren desde cualquier sitio (editar etiquetas, información, carátula,
+/// cola). Van dos veces: en la pantalla principal y dentro de Sonando cuando está por
+/// encima, porque una hoja solo se puede abrir desde lo que está delante.
+struct RouterSheets: ViewModifier {
+    let inPlayer: Bool
+    @Environment(Router.self) private var router
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(item: gated(\.tagEditor)) { selection in
+                TagEditorSheet(songs: selection.songs)
+            }
+            .sheet(item: gated(\.songInfo)) { song in
+                SongInfoSheet(song: song)
+            }
+            .sheet(item: gated(\.artworkEditor)) { selection in
+                ArtworkEditorSheet(songs: selection.songs)
+            }
+            .sheet(isPresented: Binding(
+                get: { router.queueSheet && router.playerSheet == inPlayer },
+                set: { if !$0 { router.queueSheet = false } })) {
+                NavigationStack {
+                    QueueView()
+                        .environment(\.appTab, .nowPlaying)
+                        .toolbar {
+                            ToolbarItem(placement: .topBarTrailing) {
+                                Button("Hecho") { router.queueSheet = false }.fontWeight(.semibold)
+                            }
+                        }
+                }
+                .presentationDetents([.medium, .large])
+            }
+    }
+
+    private func gated<T>(_ key: ReferenceWritableKeyPath<Router, T?>) -> Binding<T?> {
+        Binding(
+            get: { router.playerSheet == inPlayer ? router[keyPath: key] : nil },
+            set: { router[keyPath: key] = $0 }
+        )
+    }
+}
+
+private struct IsPlayerSheetKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// Sonando abierto por encima (y no como pestaña)
+    var isPlayerSheet: Bool {
+        get { self[IsPlayerSheetKey.self] }
+        set { self[IsPlayerSheetKey.self] = newValue }
     }
 }

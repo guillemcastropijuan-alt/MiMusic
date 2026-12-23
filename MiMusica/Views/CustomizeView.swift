@@ -18,14 +18,14 @@ struct CustomizeView: View {
             Section {
                 ForEach(prefs.tabOrder) { tab in
                     HStack(spacing: 12) {
-                        Image(systemName: tab.icon)
+                        Image(systemName: tab.icon(for: prefs.skin))
                             .font(.body.weight(.medium))
                             .foregroundStyle(design.accent.color)
                             .frame(width: 28)
-                        Text(tab.title)
+                        Text(tab.title(for: prefs.skin))
                         Spacer()
                         if tab == .settings {
-                            Text("Siempre").font(.footnote).foregroundStyle(.secondary)
+                            Text(prefs.skin.settingsInProfile ? "En tu perfil" : "Siempre").font(.footnote).foregroundStyle(.secondary)
                         } else {
                             Toggle("", isOn: Binding(
                                 get: { !design.prefs.hiddenTabs.contains(tab) },

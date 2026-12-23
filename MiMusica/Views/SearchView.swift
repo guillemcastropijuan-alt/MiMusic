@@ -170,6 +170,11 @@ struct SearchView: View {
         }
         .listStyle(.plain)
         .navigationTitle("Buscar")
+        .toolbar {
+            if skin.settingsInProfile {
+                ToolbarItem(placement: .topBarLeading) { ProfileButton(size: 30, color: skin == .spotify ? .orange : .pink) }
+            }
+        }
         .navigationDestination(item: $openAlbumID) { id in
             AlbumDetailView(albumID: id)
         }

@@ -28,6 +28,14 @@ extension Skin {
         let d = DesignPrefs()
         prefs.skin = self
         prefs.backgroundTint = nil
+        // Las pestañas de la app en la que se inspira (Original vuelve a las de siempre)
+        if let layout = tabLayout {
+            prefs.tabOrder = layout.order + AppTab.allCases.filter { !layout.order.contains($0) }
+            prefs.hiddenTabs = AppTab.allCases.filter { !layout.visible.contains($0) && $0 != .settings }
+        } else {
+            prefs.tabOrder = d.tabOrder
+            prefs.hiddenTabs = d.hiddenTabs
+        }
         switch self {
         case .original:
             prefs.colorMode = d.colorMode
@@ -203,6 +211,7 @@ struct StylePicker: View {
 
     private func applySkin(_ skin: Skin) {
         withAnimation(.snappy) {
+            AppBackground.setSkin(skin)
             AppBackground.apply(nil)
             design.update { skin.apply(to: &$0) }
             design.setAccent(skin.accent)
@@ -212,6 +221,7 @@ struct StylePicker: View {
 
     private func applySaved(_ item: SavedDesign) {
         withAnimation(.snappy) {
+            AppBackground.setSkin(item.prefs.skin)
             AppBackground.apply(item.prefs.backgroundTint.flatMap(AccentChoice.init(rawValue:)))
             design.update { $0 = item.prefs }
             design.setAccent(AccentChoice(rawValue: item.accent) ?? .rojo)

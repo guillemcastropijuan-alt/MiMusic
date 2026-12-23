@@ -93,6 +93,9 @@
 "Borrar lista" = "Apagar lista";
 "Borrar «%@»" = "Apagar «%@»";
 "Buena" = "Boa";
+"Buenas noches" = "Boa noite";
+"Buenas tardes" = "Boa tarde";
+"Buenos días" = "Bom dia";
 "Busca en internet la misma carátula que ya tienen, pero en grande (1000 px), y solo la cambia si es igual. Si no la encuentra, deja la que hay." = "Busca na internet a mesma capa que já têm, mas em tamanho grande (1000 px), e só troca se for igual. Se não encontrar, mantém a atual.";
 "Busca en tu música" = "Pesquise na sua música";
 "Busca la foto de cada artista en Deezer cuando lo ves en Artistas (si hay internet). Si sale una equivocada, en la página del artista puedes elegir otra o quitarla." = "Procura a foto de cada artista no Deezer quando você o vê em Artistas (se houver internet). Se aparecer uma errada, na página do artista você pode escolher outra ou removê-la.";
@@ -199,11 +202,13 @@
 "Elige en cada sitio si quieres buscador y si va arriba o abajo. Siempre se queda fijo, aunque bajes por la lista." = "Escolha em cada lugar se quer barra de pesquisa e se fica em cima ou embaixo. Ela fica sempre fixa, mesmo ao rolar a lista.";
 "Elige una canción en Álbumes, Artistas o Listas." = "Escolha uma música em Álbuns, Artistas ou Listas.";
 "En la lista" = "Na lista";
+"En tu perfil" = "No seu perfil";
 "Error importando %@: %@" = "Erro ao importar %@: %@";
 "Escribirla yo" = "Escrever eu mesmo";
 "Escríbelo tal cual aparece en las etiquetas. No importa si usas mayúsculas o minúsculas." = "Escreva exatamente como aparece nas tags. Não importa se usa maiúsculas ou minúsculas.";
 "Escuchada hace (días)" = "Ouvida há (dias)";
 "Escuchadas recientemente" = "Ouvidas recentemente";
+"Escuchado recientemente" = "Tocados recentemente";
 "Escuchas" = "Reproduções";
 "Escuchas registradas" = "Reproduções registradas";
 "Eso son %lld horas." = "Isso dá %lld horas.";
@@ -262,6 +267,7 @@
 "Incluir canciones que cumplan" = "Incluir músicas que cumpram";
 "Información" = "Informações";
 "Información de canción" = "Informações da música";
+"Inicio" = "Início";
 "Ir a Álbumes" = "Ir para Álbuns";
 "Ir al artista" = "Ir para o artista";
 "Ir al álbum" = "Ir para o álbum";
@@ -285,9 +291,12 @@
 "Listas" = "Listas";
 "Listas inteligentes" = "Listas inteligentes";
 "Listas y playlists" = "Listas e playlists";
+"Lo que más escuchas" = "O que você mais ouve";
+"Lo que más pones" = "O que você mais ouve";
 "Lo que más suena es" = "O que mais toca é";
 "Lo que más: %@" = "A mais tocada: %@";
 "Lo que ocultes no sale en ningún sitio de la app, pero no se borra. También puedes ocultar una canción desde su menú ⋯." = "O que você ocultar não aparece em nenhum lugar do app, mas não é apagado. Também pode ocultar uma música pelo menu ⋯.";
+"Lo último que pusiste" = "Última que você tocou";
 "Los últimos 15 segundos la música se va apagando en vez de cortarse de golpe." = "Nos últimos 15 segundos a música vai diminuindo em vez de cortar de repente.";
 "Manualmente" = "Manualmente";
 "Marcar" = "Marcar";
@@ -370,6 +379,7 @@
 "Oscuro, verde, botón blanco grande" = "Escuro, verde, botão branco grande";
 "Oscuro, verde, carátulas grandes" = "Escuro, verde, capas grandes";
 "Para descubrir" = "Para descobrir";
+"Para ti" = "Para você";
 "Parar dentro de…" = "Parar dentro de…";
 "Parar después de esta canción" = "Parar depois desta música";
 "Parar por canciones" = "Parar por músicas";
@@ -407,6 +417,7 @@
 "Qué buscar" = "O que procurar";
 "Qué mirar" = "O que ver";
 "REPRODUCIENDO DESDE" = "TOCANDO DE";
+"Recientes" = "Recentes";
 "Recién añadidos" = "Recém-adicionados";
 "Reglas" = "Regras";
 "Reintentar las no encontradas" = "Tentar de novo as não encontradas";
@@ -473,6 +484,7 @@
 "Tocar la carátula para ver la letra" = "Tocar na capa para ver a letra";
 "Todas las canciones" = "Todas as músicas";
 "Todas las reglas" = "Todas as regras";
+"Todo" = "Tudo";
 "Todo %@" = "Todo %@";
 "Todo en aleatorio" = "Tudo em aleatório";
 "Todos los álbumes" = "Todos os álbuns";
@@ -490,6 +502,8 @@
 "Tu álbum favorito" = "Seu álbum favorito";
 "Tu álbum nº %lld" = "Seu álbum nº %lld";
 "Turquesa" = "Turquesa";
+"Tus artistas favoritos" = "Seus artistas favoritos";
+"Tus canciones top" = "Suas músicas top";
 "Tus listas" = "Suas listas";
 "Tus álbumes más escuchados" = "Seus álbuns mais ouvidos";
 "Título" = "Título";
@@ -514,6 +528,7 @@
 "Volver a leer las etiquetas de todas las canciones" = "Ler de novo as tags de todas as músicas";
 "Volver a lo normal" = "Voltar ao normal";
 "Volver al diseño original" = "Voltar ao design original";
+"Vuelve a escuchar" = "Ouça de novo";
 "Y ahora, los álbumes" = "E agora, os álbuns";
 "Z → A" = "Z → A";
 "canciones" = "músicas";

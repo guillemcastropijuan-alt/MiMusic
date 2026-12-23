@@ -8,6 +8,29 @@ enum AppBackground {
     /// Color elegido (nil = fondo normal)
     nonisolated(unsafe) static var tint: UIColor?
 
+    /// Colores de fondo propios del diseño (en oscuro), p. ej. el casi negro de Spotify
+    nonisolated(unsafe) static var skinBase: (main: UIColor, secondary: UIColor)?
+
+    static func setSkin(_ skin: Skin) {
+        switch skin {
+        case .spotify:
+            skinBase = (UIColor(red: 0.07, green: 0.07, blue: 0.07, alpha: 1), UIColor(red: 0.16, green: 0.16, blue: 0.16, alpha: 1))
+        case .musicolet:
+            skinBase = (UIColor(red: 0.13, green: 0.13, blue: 0.14, alpha: 1), UIColor(red: 0.19, green: 0.19, blue: 0.21, alpha: 1))
+        default:
+            skinBase = nil
+        }
+        installIfNeeded()
+    }
+
+    /// El color de fondo del diseño, si lo tiene y estás en oscuro
+    static func base(_ system: UIColor, secondary: Bool) -> UIColor {
+        UIColor { traits in
+            if traits.userInterfaceStyle == .dark, let b = skinBase { return secondary ? b.secondary : b.main }
+            return system.resolvedColor(with: traits)
+        }
+    }
+
     static func apply(_ choice: AccentChoice?) {
         tint = choice.map { UIColor($0.color) }
         installIfNeeded()
@@ -49,15 +72,15 @@ enum AppBackground {
 extension UIColor {
     // Tras el intercambio, llamar a mm_… da el color original del sistema
     @objc class var mm_systemBackground: UIColor {
-        AppBackground.tinted(UIColor.mm_systemBackground, amount: 0.16, 0.08)
+        AppBackground.tinted(AppBackground.base(UIColor.mm_systemBackground, secondary: false), amount: 0.16, 0.08)
     }
     @objc class var mm_systemGroupedBackground: UIColor {
-        AppBackground.tinted(UIColor.mm_systemGroupedBackground, amount: 0.16, 0.10)
+        AppBackground.tinted(AppBackground.base(UIColor.mm_systemGroupedBackground, secondary: false), amount: 0.16, 0.10)
     }
     @objc class var mm_secondarySystemGroupedBackground: UIColor {
-        AppBackground.tinted(UIColor.mm_secondarySystemGroupedBackground, amount: 0.22, 0.05)
+        AppBackground.tinted(AppBackground.base(UIColor.mm_secondarySystemGroupedBackground, secondary: true), amount: 0.22, 0.05)
     }
     @objc class var mm_secondarySystemBackground: UIColor {
-        AppBackground.tinted(UIColor.mm_secondarySystemBackground, amount: 0.22, 0.10)
+        AppBackground.tinted(AppBackground.base(UIColor.mm_secondarySystemBackground, secondary: true), amount: 0.22, 0.10)
     }
 }

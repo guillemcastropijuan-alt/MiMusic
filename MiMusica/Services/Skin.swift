@@ -18,6 +18,23 @@ enum Skin: String, Codable, CaseIterable, Identifiable {
         }
     }
 
+    /// Ajustes va en el círculo de perfil de arriba (como en esas apps), no en la barra
+    var settingsInProfile: Bool { self == .spotify || self == .appleMusic }
+
+    /// Pestañas de cada diseño, como en la app en la que se inspira. Sonando y la cola,
+    /// si no están en la barra, se abren por encima al tocar el mini reproductor.
+    var tabLayout: (order: [AppTab], visible: [AppTab])? {
+        switch self {
+        case .original: return nil
+        case .spotify: return ([.home, .search, .lists], [.home, .search, .lists])
+        case .appleMusic: return ([.home, .lists, .search], [.home, .lists, .search])
+        case .musicolet: return ([.queue, .albums, .artists, .genres, .lists, .search, .settings],
+                                 [.queue, .albums, .artists, .genres, .lists, .search])
+        case .vinyl: return ([.home, .nowPlaying, .albums, .lists, .search, .settings],
+                             [.home, .nowPlaying, .albums, .lists, .search])
+        }
+    }
+
     // MARK: Barra de pestañas
 
     enum TabBarStyle { case bar, floating, textUnderline, dots, spotify }

@@ -128,9 +128,9 @@ enum LyricsAlign: String, Codable, CaseIterable, Identifiable {
 /// Preferencias de diseño y gestos (Ajustes › Personalización)
 struct DesignPrefs: Codable, Equatable {
     /// Todas las pestañas en el orden elegido
-    var tabOrder: [AppTab] = [.queue, .nowPlaying, .albums, .artists, .genres, .lists, .search, .settings]
+    var tabOrder: [AppTab] = [.queue, .nowPlaying, .albums, .artists, .genres, .lists, .search, .settings, .home]
     /// Pestañas ocultas
-    var hiddenTabs: [AppTab] = [.artists, .genres]
+    var hiddenTabs: [AppTab] = [.artists, .genres, .home]
     var tabBarAtTop = false
     var showTabLabels = true
     var swipeChangesTab = true
@@ -210,12 +210,20 @@ struct DesignPrefs: Codable, Equatable {
         libraryHidden = (try? c.decode([String].self, forKey: .libraryHidden)) ?? d.libraryHidden
         skin = (try? c.decode(Skin.self, forKey: .skin)) ?? d.skin
         // Si aparece una pestaña nueva en una versión futura, se añade al final
-        for tab in AppTab.allCases where !tabOrder.contains(tab) { tabOrder.append(tab) }
+        for tab in AppTab.allCases where !tabOrder.contains(tab) {
+            tabOrder.append(tab)
+            // Inicio llegó más tarde: a quien ya tenía la app no le aparece de golpe
+            if tab == .home && !hiddenTabs.contains(.home) { hiddenTabs.append(.home) }
+        }
     }
 
-    /// Pestañas que se ven, en orden (Ajustes siempre está)
+    /// Pestañas que se ven, en orden. Ajustes siempre está: en la barra o, en los
+    /// diseños que lo llevan en tu perfil (el círculo de arriba), ahí.
     var visibleTabs: [AppTab] {
-        tabOrder.filter { $0 == .settings || !hiddenTabs.contains($0) }
+        tabOrder.filter { tab in
+            if tab == .settings { return !skin.settingsInProfile }
+            return !hiddenTabs.contains(tab)
+        }
     }
 }
 

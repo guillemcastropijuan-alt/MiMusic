@@ -94,6 +94,9 @@
 "Borrar lista" = "Esborra la llista";
 "Borrar «%@»" = "Esborra «%@»";
 "Buena" = "Bona";
+"Buenas noches" = "Bona nit";
+"Buenas tardes" = "Bona tarda";
+"Buenos días" = "Bon dia";
 "Busca en internet la misma carátula que ya tienen, pero en grande (1000 px), y solo la cambia si es igual. Si no la encuentra, deja la que hay." = "Cerca a internet la mateixa caràtula que ja tenen, però en gran (1000 px), i només la canvia si és igual. Si no la troba, deixa la que hi ha.";
 "Busca en tu música" = "Cerca a la teva música";
 "Busca la foto de cada artista en Deezer cuando lo ves en Artistas (si hay internet). Si sale una equivocada, en la página del artista puedes elegir otra o quitarla." = "Cerca la foto de cada artista a Deezer quan el veus a Artistes (si hi ha internet). Si en surt una d'equivocada, a la pàgina de l'artista en pots triar una altra o treure-la.";
@@ -201,11 +204,13 @@
 "Elige en cada sitio si quieres buscador y si va arriba o abajo. Siempre se queda fijo, aunque bajes por la lista." = "Tria a cada lloc si vols cercador i si va a dalt o a baix. Sempre es queda fix, encara que baixis per la llista.";
 "Elige una canción en Álbumes, Artistas o Listas." = "Tria una cançó a Àlbums, Artistes o Llistes.";
 "En la lista" = "A la llista";
+"En tu perfil" = "Al teu perfil";
 "Error importando %@: %@" = "Error en importar %@: %@";
 "Escribirla yo" = "Escriure-la jo";
 "Escríbelo tal cual aparece en las etiquetas. No importa si usas mayúsculas o minúsculas." = "Escriu-lo tal com apareix a les etiquetes. No importa si fas servir majúscules o minúscules.";
 "Escuchada hace (días)" = "Escoltada fa (dies)";
 "Escuchadas recientemente" = "Escoltades recentment";
+"Escuchado recientemente" = "Escoltat recentment";
 "Escuchas" = "Escoltes";
 "Escuchas registradas" = "Escoltes registrades";
 "Eso son %lld horas." = "Això són %lld hores.";
@@ -265,6 +270,7 @@
 "Incluir canciones que cumplan" = "Inclou les cançons que compleixin";
 "Información" = "Informació";
 "Información de canción" = "Informació de la cançó";
+"Inicio" = "Inici";
 "Ir a Álbumes" = "Ves a Àlbums";
 "Ir al artista" = "Ves a l'artista";
 "Ir al álbum" = "Ves a l'àlbum";
@@ -289,9 +295,12 @@
 "Listas" = "Llistes";
 "Listas inteligentes" = "Llistes intel·ligents";
 "Listas y playlists" = "Llistes i playlists";
+"Lo que más escuchas" = "El que més escoltes";
+"Lo que más pones" = "El que més poses";
 "Lo que más suena es" = "El que més sona és";
 "Lo que más: %@" = "El que més: %@";
 "Lo que ocultes no sale en ningún sitio de la app, pero no se borra. También puedes ocultar una canción desde su menú ⋯." = "El que amaguis no surt enlloc de l'app, però no s'esborra. També pots amagar una cançó des del seu menú ⋯.";
+"Lo último que pusiste" = "L'últim que vas posar";
 "Los últimos 15 segundos la música se va apagando en vez de cortarse de golpe." = "Els darrers 15 segons la música es va apagant en lloc de tallar-se de cop.";
 "Manualmente" = "Manualment";
 "Marcar" = "Marca";
@@ -374,6 +383,7 @@
 "Oscuro, verde, botón blanco grande" = "Fosc, verd, botó blanc gran";
 "Oscuro, verde, carátulas grandes" = "Fosc, verd, caràtules grans";
 "Para descubrir" = "Per descobrir";
+"Para ti" = "Per a tu";
 "Parar dentro de…" = "Atura d'aquí a…";
 "Parar después de esta canción" = "Atura després d'aquesta cançó";
 "Parar por canciones" = "Atura per cançons";
@@ -412,6 +422,7 @@
 "Qué buscar" = "Què cercar";
 "Qué mirar" = "Què mirar";
 "REPRODUCIENDO DESDE" = "REPRODUINT DES DE";
+"Recientes" = "Recents";
 "Recién añadidos" = "Acabats d'afegir";
 "Reglas" = "Regles";
 "Reintentar las no encontradas" = "Torna a provar les no trobades";
@@ -478,6 +489,7 @@
 "Tocar la carátula para ver la letra" = "Toca la caràtula per veure la lletra";
 "Todas las canciones" = "Totes les cançons";
 "Todas las reglas" = "Totes les regles";
+"Todo" = "Tot";
 "Todo %@" = "Tot %@";
 "Todo en aleatorio" = "Tot en aleatori";
 "Todos los álbumes" = "Tots els àlbums";
@@ -495,6 +507,8 @@
 "Tu álbum favorito" = "El teu àlbum preferit";
 "Tu álbum nº %lld" = "El teu àlbum núm. %lld";
 "Turquesa" = "Turquesa";
+"Tus artistas favoritos" = "Els teus artistes preferits";
+"Tus canciones top" = "Les teves cançons top";
 "Tus listas" = "Les teves llistes";
 "Tus álbumes más escuchados" = "Els teus àlbums més escoltats";
 "Título" = "Títol";
@@ -519,6 +533,7 @@
 "Volver a leer las etiquetas de todas las canciones" = "Torna a llegir les etiquetes de totes les cançons";
 "Volver a lo normal" = "Torna al normal";
 "Volver al diseño original" = "Torna al disseny original";
+"Vuelve a escuchar" = "Torna a escoltar";
 "Y ahora, los álbumes" = "I ara, els àlbums";
 "Z → A" = "Z → A";
 "canciones" = "cançons";

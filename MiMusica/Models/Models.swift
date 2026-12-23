@@ -89,7 +89,7 @@ struct PlayEvent: Sendable {
 
 /// Pestañas posibles (cuáles se ven y en qué orden se elige en Ajustes › Personalización)
 enum AppTab: String, CaseIterable, Identifiable, Codable {
-    case queue, nowPlaying, albums, artists, genres, lists, search, settings
+    case queue, nowPlaying, albums, artists, genres, lists, search, settings, home
 
     var id: String { rawValue }
 
@@ -103,6 +103,28 @@ enum AppTab: String, CaseIterable, Identifiable, Codable {
         case .lists: return "music.note.list"
         case .search: return "magnifyingglass"
         case .settings: return "gearshape.fill"
+        case .home: return "house.fill"
+        }
+    }
+
+    /// Icono según el diseño (cada uno con los de la app en la que se inspira)
+    func icon(for skin: Skin) -> String {
+        switch (skin, self) {
+        case (.spotify, .home): return "house"
+        case (.spotify, .search): return "magnifyingglass"
+        case (.spotify, .lists): return "books.vertical"
+        case (.appleMusic, .home): return "house.fill"
+        case (.appleMusic, .lists): return "square.stack.fill"
+        case (.appleMusic, .nowPlaying): return "play.circle.fill"
+        default: return icon
+        }
+    }
+
+    /// Nombre según el diseño
+    func title(for skin: Skin) -> String {
+        switch (skin, self) {
+        case (.spotify, .lists): return loc("Tu biblioteca")
+        default: return title
         }
     }
 
@@ -116,6 +138,7 @@ enum AppTab: String, CaseIterable, Identifiable, Codable {
         case .lists: return loc("Biblioteca")
         case .search: return loc("Buscar")
         case .settings: return loc("Ajustes")
+        case .home: return loc("Inicio")
         }
     }
 }
@@ -125,6 +148,27 @@ enum AppTab: String, CaseIterable, Identifiable, Codable {
 @Observable
 final class Router {
     var tab: AppTab = .albums
+    /// Pestañas que hay ahora en la barra (las pone la pantalla principal)
+    var visibleTabs: [AppTab] = []
+    /// Sonando, la cola y Ajustes abiertos por encima (en los diseños que no los
+    /// tienen en la barra, como en Spotify o Apple Music)
+    var playerSheet = false
+    var queueSheet = false
+    var settingsSheet = false
+
+    /// Abre Sonando: su pestaña si está en la barra; si no, por encima de todo
+    func openNowPlaying() {
+        if visibleTabs.contains(.nowPlaying) { tab = .nowPlaying } else { playerSheet = true }
+    }
+
+    /// Abre la cola: su pestaña si está en la barra (y no estás en Sonando por encima)
+    func openQueue() {
+        if visibleTabs.contains(.queue) && !playerSheet { tab = .queue } else { queueSheet = true }
+    }
+
+    func openSettings() {
+        if visibleTabs.contains(.settings) { tab = .settings } else { settingsSheet = true }
+    }
     /// Al cambiar, la pestaña vuelve a su pantalla principal
     var resetTokens: [AppTab: Int] = [:]
     /// Canciones abiertas en el editor de etiquetas

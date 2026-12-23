@@ -1,4 +1,5 @@
 import SwiftUI
+import MediaPlayer
 
 /// Barra pequeña del reproductor (abajo, en todas las pestañas menos Reproduciendo)
 struct MiniPlayerView: View {
@@ -6,6 +7,7 @@ struct MiniPlayerView: View {
     @Environment(Router.self) private var router
     @Environment(LibraryStore.self) private var library
     @Environment(\.skin) private var skin
+    @Environment(\.isPlayerSheet) private var isSheet
 
     var body: some View {
         if let song = player.current {
@@ -20,7 +22,7 @@ struct MiniPlayerView: View {
                 }
             }
             .contentShape(Rectangle())
-            .onTapGesture { router.tab = .nowPlaying }
+            .onTapGesture { router.openNowPlaying() }
         }
     }
 
@@ -358,7 +360,7 @@ struct NowPlayingView: View {
                     .lineLimit(1)
             }
             .padding(.top, 10)
-            .onTapGesture { router.tab = .queue }
+            .onTapGesture { router.openQueue() }
             }
 
             // Carátula o letra
@@ -434,6 +436,32 @@ struct NowPlayingView: View {
             .buttonStyle(PressableStyle())
             .padding(.top, 6)
 
+            if skin == .appleMusic {
+                // Volumen del sistema, como en Apple Music
+                HStack(spacing: 10) {
+                    Image(systemName: "speaker.fill").font(.caption)
+                    SystemVolumeSlider().frame(height: 34)
+                    Image(systemName: "speaker.wave.3.fill").font(.caption)
+                }
+                .foregroundStyle(.white.opacity(0.7))
+                .blocksTabSwipe()
+                .padding(.top, 4)
+                HStack {
+                    actionButton(player.isShuffled ? "shuffle.circle.fill" : "shuffle", active: player.isShuffled) { player.toggleShuffle() }
+                    Spacer()
+                    actionButton(showLyrics ? "quote.bubble.fill" : "quote.bubble", active: showLyrics) { toggleLyrics() }
+                    Spacer()
+                    RoutePicker().frame(width: 34, height: 34)
+                    Spacer()
+                    actionButton("list.bullet", active: false) { router.openQueue() }
+                    Spacer()
+                    actionButton(player.repeatMode == .one ? "repeat.1.circle.fill"
+                                 : player.repeatMode == .all ? "repeat.circle.fill" : "repeat",
+                                 active: player.repeatMode != .off) { player.cycleRepeat() }
+                }
+                .padding(.top, 6)
+                .padding(.bottom, 8)
+            } else {
             // Acciones secundarias (el temporizador y lo demás, dentro de ⋯)
             HStack {
                 actionButton(player.isShuffled ? "shuffle.circle.fill" : "shuffle", active: player.isShuffled) {
@@ -456,6 +484,7 @@ struct NowPlayingView: View {
             }
             .padding(.top, 14)
             .padding(.bottom, 8)
+            }
         }
     }
 
@@ -545,7 +574,7 @@ struct NowPlayingView: View {
     private func spotifyLayout(_ song: Song, isFavorite: Bool) -> some View {
         VStack(spacing: 0) {
             HStack {
-                Button { router.tab = .queue } label: {
+                Button { if isSheet { router.playerSheet = false } else { router.openQueue() } } label: {
                     Image(systemName: "chevron.down").font(.title3.weight(.semibold)).frame(width: 34, height: 34)
                 }
                 .buttonStyle(.plain)
@@ -606,7 +635,7 @@ struct NowPlayingView: View {
                 RoutePicker().frame(width: 34, height: 34)
                 Spacer()
                 actionButton(showLyrics ? "quote.bubble.fill" : "quote.bubble", active: showLyrics) { toggleLyrics() }
-                actionButton("list.bullet", active: false) { router.tab = .queue }
+                actionButton("list.bullet", active: false) { router.openQueue() }
             }
             .padding(.top, 10)
             .padding(.bottom, 6)
@@ -628,7 +657,7 @@ struct NowPlayingView: View {
                 moreMenu(song)
             }
             .padding(.top, 8)
-            .onTapGesture { router.tab = .queue }
+            .onTapGesture { router.openQueue() }
 
             artOrLyrics(song) {
                 GeometryReader { geo in
@@ -686,7 +715,7 @@ struct NowPlayingView: View {
             .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 6))
             .padding(.top, 8)
             .padding(.bottom, 6)
-            .onTapGesture { router.tab = .queue }
+            .onTapGesture { router.openQueue() }
         }
     }
 
@@ -695,7 +724,7 @@ struct NowPlayingView: View {
     private func vinylLayout(_ song: Song, isFavorite: Bool) -> some View {
         VStack(spacing: 0) {
             HStack {
-                actionButton("list.bullet", active: false) { router.tab = .queue }
+                actionButton("list.bullet", active: false) { router.openQueue() }
                 Spacer()
                 Text(player.activeQueueName).font(.footnote.weight(.bold)).lineLimit(1)
                     .padding(.horizontal, 12).padding(.vertical, 5)
@@ -942,4 +971,21 @@ struct NowPlayingBackdrop: View {
             Color.black.opacity(0.15)
         }
     }
+}
+
+
+/// Barra de volumen del iPhone (la de verdad, la que mueven los botones laterales)
+struct SystemVolumeSlider: UIViewRepresentable {
+    func makeUIView(context: Context) -> MPVolumeView {
+        let v = MPVolumeView(frame: .zero)
+        v.showsVolumeSlider = true
+        v.tintColor = .white
+        v.setRouteButtonImage(nil, for: .normal)
+        if let slider = v.subviews.compactMap({ $0 as? UISlider }).first {
+            slider.minimumTrackTintColor = .white
+            slider.maximumTrackTintColor = UIColor.white.withAlphaComponent(0.25)
+        }
+        return v
+    }
+    func updateUIView(_ uiView: MPVolumeView, context: Context) {}
 }

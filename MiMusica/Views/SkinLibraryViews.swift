@@ -27,7 +27,7 @@ struct DiscArt: View {
 
 /// Álbumes con alguna canción añadida hace poco (los más nuevos primero)
 @MainActor
-func recentAlbums(_ library: LibraryStore, limit: Int) -> [Album] {
+func recentlyAddedAlbums(_ library: LibraryStore, limit: Int) -> [Album] {
     var seen = Set<String>()
     var keys: [String] = []
     for s in library.recentlyAdded {
@@ -83,6 +83,7 @@ struct SpotifyLibraryView: View {
     @State private var filter: Filter?
     @State private var showNew = false
     @State private var newSmartList: SmartList?
+    @Environment(Router.self) private var router
 
     enum Filter: String, CaseIterable, Identifiable {
         case playlists, albums, artists
@@ -100,6 +101,24 @@ struct SpotifyLibraryView: View {
         let p = design.prefs
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                // Cabecera: perfil, título, buscar y añadir
+                HStack(spacing: 12) {
+                    ProfileButton(size: 32, color: .orange)
+                    Text("Tu biblioteca").font(.title2.weight(.bold))
+                    Spacer()
+                    Button { router.select(.search) } label: {
+                        Image(systemName: "magnifyingglass").font(.title3.weight(.semibold))
+                    }
+                    Menu {
+                        Button { showNew = true } label: { Label("Nueva lista", systemImage: "music.note.list") }
+                        Button { newSmartList = SmartList() } label: { Label("Nueva lista inteligente", systemImage: "wand.and.stars") }
+                    } label: {
+                        Image(systemName: "plus").font(.title2.weight(.regular))
+                    }
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
                 // Chips
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
@@ -125,6 +144,16 @@ struct SpotifyLibraryView: View {
                 }
                 .padding(.vertical, 8)
                 .reportsScrollTop()
+
+                HStack(spacing: 6) {
+                    Image(systemName: "arrow.up.arrow.down").font(.caption.weight(.bold))
+                    Text("Recientes").font(.footnote.weight(.semibold))
+                    Spacer()
+                    Image(systemName: "square.grid.2x2").font(.footnote)
+                }
+                .foregroundStyle(.primary)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 6)
 
                 LazyVStack(alignment: .leading, spacing: 4) {
                     if filter == nil || filter == .playlists {
@@ -165,7 +194,7 @@ struct SpotifyLibraryView: View {
                         }
                     }
                     if filter == nil || filter == .albums, p.showsInLibrary(.albums) {
-                        let albums = filter == nil ? recentAlbums(library, limit: 12) : library.albums
+                        let albums = filter == nil ? recentlyAddedAlbums(library, limit: 12) : library.albums
                         ForEach(albums) { album in
                             NavigationLink { AlbumDetailView(albumID: album.id) } label: {
                                 row(title: album.name, subtitle: loc("Álbum") + " · " + album.artist) {
@@ -190,18 +219,7 @@ struct SpotifyLibraryView: View {
                 .padding(.horizontal, 16)
             }
         }
-        .navigationTitle("Tu biblioteca")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Button { showNew = true } label: { Label("Nueva lista", systemImage: "music.note.list") }
-                    Button { newSmartList = SmartList() } label: { Label("Nueva lista inteligente", systemImage: "wand.and.stars") }
-                } label: {
-                    Image(systemName: "plus").font(.title3)
-                }
-            }
-        }
+        .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showNew) {
             NewPlaylistSheet(title: "Nueva lista") { _ = library.createPlaylist(named: $0) }
         }
@@ -251,7 +269,7 @@ struct AppleLibraryView: View {
 
     var body: some View {
         let p = design.prefs
-        let recent = recentAlbums(library, limit: 12)
+        let recent = recentlyAddedAlbums(library, limit: 12)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(spacing: 0) {
@@ -330,6 +348,7 @@ struct AppleLibraryView: View {
                     Image(systemName: "plus")
                 }
             }
+            ToolbarItem(placement: .topBarTrailing) { ProfileButton(size: 30, color: .pink) }
         }
         .sheet(isPresented: $showNew) {
             NewPlaylistSheet(title: "Nueva lista") { _ = library.createPlaylist(named: $0) }
@@ -396,7 +415,7 @@ struct VinylLibraryView: View {
                 .blocksTabSwipe()
                 .reportsScrollTop()
 
-                let recent = recentAlbums(library, limit: 12)
+                let recent = recentlyAddedAlbums(library, limit: 12)
                 if !recent.isEmpty {
                     shelf("Recién añadidos") {
                         ForEach(recent) { album in
