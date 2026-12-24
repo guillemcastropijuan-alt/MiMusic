@@ -7,7 +7,6 @@ struct MiniPlayerView: View {
     @Environment(Router.self) private var router
     @Environment(LibraryStore.self) private var library
     @Environment(\.skin) private var skin
-    @Environment(\.isPlayerSheet) private var isSheet
 
     var body: some View {
         if let song = player.current {
@@ -266,6 +265,7 @@ struct NowPlayingView: View {
     @AppStorage("showLyrics") private var showLyrics = false
     @State private var showBigArtwork = false
     @State private var showSpeed = false
+    @Environment(\.isPlayerSheet) private var isSheet
     @Environment(\.skin) private var skin
 
     var body: some View {

@@ -90,6 +90,7 @@ private struct QuickTile: Identifiable {
     let title: String
     let kind: Int
     let song: Song?
+    var playlist: Playlist? = nil
 }
 
 private struct SpotifyHome: View {
@@ -181,7 +182,7 @@ private struct SpotifyHome: View {
         // Canciones que te gustan, playlists y lo último que has escuchado
         var tiles: [QuickTile] = [QuickTile(id: "fav", title: loc("Canciones que te gustan"), kind: 0, song: nil)]
         for p in library.playlists.prefix(3) {
-            tiles.append(QuickTile(id: p.id, title: p.name, kind: 1, song: library.songs(in: p).first))
+            tiles.append(QuickTile(id: p.id.uuidString, title: p.name, kind: 1, song: nil, playlist: p))
         }
         for a in data.recentAlbums where tiles.count < 8 {
             tiles.append(QuickTile(id: a.id, title: a.name, kind: 2, song: a.coverSong))
@@ -189,45 +190,58 @@ private struct SpotifyHome: View {
         for a in library.albums where tiles.count < 8 && !tiles.contains(where: { $0.id == a.id }) {
             tiles.append(QuickTile(id: a.id, title: a.name, kind: 2, song: a.coverSong))
         }
-        return LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+        let columns = [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)]
+        return LazyVGrid(columns: columns, spacing: 8) {
             ForEach(tiles) { t in
-                NavigationLink {
-                    switch t.kind {
-                    case 0: LibraryDestinationView(destination: .favorites)
-                    case 1: PlaylistDetailView(playlistID: t.id)
-                    default: AlbumDetailView(albumID: t.id)
-                    }
-                } label: {
-                    HStack(spacing: 8) {
-                        Group {
-                            if t.kind == 0 {
-                                LinearGradient(colors: [Color(red: 0.27, green: 0.17, blue: 0.85), Color(red: 0.55, green: 0.8, blue: 0.78)],
-                                               startPoint: .topLeading, endPoint: .bottomTrailing)
-                                    .overlay(Image(systemName: "heart.fill").foregroundStyle(.white))
-                            } else if t.kind == 1, let p = library.playlists.first(where: { $0.id == t.id }) {
-                                PlaylistCoverView(playlist: p, size: 56)
-                            } else {
-                                ArtworkView(song: t.song, size: 56, cornerRadius: 0)
-                            }
-                        }
-                        .frame(width: 56, height: 56)
-                        .clipped()
-                        Text(verbatim: t.title)
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(.white)
-                            .lineLimit(2)
-                            .multilineTextAlignment(.leading)
-                        Spacer(minLength: 0)
-                        if let s = t.song, player.current.map({ c in t.kind == 2 && c.album == s.album }) == true {
-                            PlayingIndicator(isPlaying: player.isPlaying).foregroundStyle(.green).padding(.trailing, 8)
-                        }
-                    }
-                    .background(Color.white.opacity(0.1))
-                    .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
-                }
-                .buttonStyle(.plain)
+                NavigationLink { tileDestination(t) } label: { tileLabel(t) }
+                    .buttonStyle(.plain)
             }
         }
+    }
+
+    @ViewBuilder
+    private func tileDestination(_ t: QuickTile) -> some View {
+        if t.kind == 0 {
+            LibraryDestinationView(destination: .favorites)
+        } else if let p = t.playlist {
+            PlaylistDetailView(playlistID: p.id)
+        } else {
+            AlbumDetailView(albumID: t.id)
+        }
+    }
+
+    @ViewBuilder
+    private func tileArt(_ t: QuickTile) -> some View {
+        if t.kind == 0 {
+            LinearGradient(colors: [Color(red: 0.27, green: 0.17, blue: 0.85), Color(red: 0.55, green: 0.8, blue: 0.78)],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
+                .overlay(Image(systemName: "heart.fill").foregroundStyle(.white))
+        } else if let p = t.playlist {
+            PlaylistCoverView(playlist: p, size: 56)
+        } else {
+            ArtworkView(song: t.song, size: 56, cornerRadius: 0)
+        }
+    }
+
+    private func tileLabel(_ t: QuickTile) -> some View {
+        // El álbum que está sonando lleva las ondas
+        let playing = t.kind == 2 && player.current != nil && player.current?.album == t.song?.album
+        return HStack(spacing: 8) {
+            tileArt(t)
+                .frame(width: 56, height: 56)
+                .clipped()
+            Text(verbatim: t.title)
+                .font(.caption.weight(.bold))
+                .foregroundStyle(.white)
+                .lineLimit(2)
+                .multilineTextAlignment(.leading)
+            Spacer(minLength: 0)
+            if playing {
+                PlayingIndicator(isPlaying: player.isPlaying).foregroundStyle(.green).padding(.trailing, 8)
+            }
+        }
+        .background(Color.white.opacity(0.1))
+        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
     }
 
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
