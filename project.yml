@@ -29,6 +29,8 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
         MMCreatorBuild: true
+        # Con Xcode 26, que las barras sigan como están diseñadas
+        UIDesignRequiresCompatibility: true
         NSPhotoLibraryAddUsageDescription: Para guardar tus tarjetas de las más escuchadas en Fotos.
     entitlements:
       path: MiMusica/MiMusica.entitlements

@@ -7,11 +7,11 @@ on:
 
 jobs:
   build:
-    # Se pide a la vez en varios tipos de Mac gratis: sirve el primero que quede libre
+    # Es el Mac gratis que GitHub sí nos da (los macos-15 y macos-26 se quedan en cola)
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-15-intel, macos-26]
+        os: [macos-26-intel]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -51,5 +51,5 @@ jobs:
       - name: Subir .ipa
         uses: actions/upload-artifact@v4
         with:
-          name: MiMusica-ipa-${{ matrix.os }}
+          name: MiMusica-ipa
           path: MiMusica.ipa
