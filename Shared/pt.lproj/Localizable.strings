@@ -1,6 +1,7 @@
 /* Mi Música — traducción (pt). Clave = texto en español. */
 
 "%+.1f dB" = "%+.1f dB";
+"%@ al mes" = "%@ por mês";
 "%lld años" = "%lld anos";
 "%lld canciones" = "%lld músicas";
 "%lld canciones distintas" = "%lld músicas diferentes";
@@ -24,6 +25,7 @@
 "Abajo" = "Embaixo";
 "Abre My Music" = "Abrir My Music";
 "Activa las que quieras ver y arrastra ☰ para cambiar el orden. Con menos pestañas, los iconos son más grandes." = "Ative as que quiser ver e arraste ☰ para mudar a ordem. Com menos abas, os ícones ficam maiores.";
+"Activado" = "Ativado";
 "Activar ecualizador" = "Ativar equalizador";
 "Acústica" = "Acústica";
 "Agregadas recientemente" = "Adicionadas recentemente";
@@ -130,6 +132,7 @@
 "Cambiar la velocidad no cambia el tono, y al revés. Útil para practicar o sacar una canción de oído." = "Mudar a velocidade não muda o tom, e vice-versa. Útil para praticar ou tirar uma música de ouvido.";
 "Cambiar nombre" = "Renomear";
 "Campo" = "Campo";
+"Cancela cuando quieras" = "Cancele quando quiser";
 "Cancelar" = "Cancelar";
 "Cancelar temporizador" = "Cancelar temporizador";
 "Canciones" = "Músicas";
@@ -139,6 +142,7 @@
 "Canciones, álbumes o artistas" = "Músicas, álbuns ou artistas";
 "Canción" = "Música";
 "Canción anterior" = "Música anterior";
+"Canjear código" = "Resgatar código";
 "Carátula" = "Capa";
 "Carátula de la canción" = "Capa da música";
 "Carátula del álbum" = "Capa do álbum";
@@ -158,8 +162,12 @@
 "Compartir" = "Compartilhar";
 "Completar con internet" = "Completar com a internet";
 "Completo" = "Completo";
+"Con Plus puedes volver a cualquier semana, mes o año y escuchar sus canciones." = "Com o Plus, você pode voltar a qualquer semana, mês ou ano e ouvir suas músicas.";
+"Con prueba gratis" = "Com teste grátis";
+"Condiciones de uso" = "Termos de uso";
 "Condición" = "Condição";
 "Coral" = "Coral";
+"Correo" = "E-mail";
 "Crear" = "Criar";
 "Crear tarjetas para compartir" = "Criar cartões para compartilhar";
 "Cristal, barra flotante, rojo" = "Vidro, barra flutuante, vermelho";
@@ -183,6 +191,7 @@
 "Discos que giran, todo redondo" = "Discos girando, tudo redondo";
 "Diseño" = "Design";
 "Diseño %lld" = "Design %lld";
+"Diseños 1 a 4, fondos de color y tus propios diseños sin límite." = "Designs 1 a 4, fundos coloridos e seus próprios designs sem limite.";
 "Duración" = "Duração";
 "Duración (min)" = "Duração (min)";
 "Ecualizador" = "Equalizador";
@@ -209,11 +218,13 @@
 "Escuchada hace (días)" = "Ouvida há (dias)";
 "Escuchadas recientemente" = "Ouvidas recentemente";
 "Escuchado recientemente" = "Tocados recentemente";
+"Escuchar tu música es gratis. Plus cuesta %@ al mes o %@ para siempre, y añade más diseños, tus resúmenes pasados, ecualizador, fundido y organización avanzada." = "Ouvir sua música é grátis. O Plus custa %@ por mês ou %@ para sempre e adiciona mais designs, seus resumos anteriores, equalizador, transição e organização avançada.";
 "Escuchas" = "Reproduções";
 "Escuchas registradas" = "Reproduções registradas";
 "Eso son %lld horas." = "Isso dá %lld horas.";
 "Esta canción no tiene letra" = "Esta música não tem letra";
 "Esta semana" = "Esta semana";
+"Este periodo está guardado" = "Este período está salvo";
 "Estilo" = "Estilo";
 "Está en: %@" = "Está em: %@";
 "Etiquetas" = "Tags";
@@ -233,8 +244,10 @@
 "Fucsia" = "Fúcsia";
 "Fuente" = "Fonte";
 "Fundido entre canciones" = "Transição entre músicas";
+"Fundido entre canciones, ecualizador, volumen igualado, velocidad y tono." = "Transição entre músicas, equalizador, volume nivelado, velocidade e tom.";
 "Fundido, sin cortes, ecualizador e igualar volumen." = "Transição, sem cortes, equalizador e igualar volume.";
 "Fundido: cuando una canción está acabando, baja de volumen mientras empieza la siguiente. «Sin cortes» enlaza las canciones sin silencio (álbumes en directo, mezclas); solo funciona con el fundido desactivado." = "Transição: quando uma música está acabando, o volume baixa enquanto a próxima começa. «Sem cortes» une as músicas sem silêncio (álbuns ao vivo, mixes); só funciona com a transição desativada.";
+"Gestionar suscripción" = "Gerenciar assinatura";
 "Gestos" = "Gestos";
 "Grafito" = "Grafite";
 "Graves" = "Graves";
@@ -274,10 +287,13 @@
 "Izquierda" = "Esquerda";
 "La canción que suena, con sus controles." = "A música que está tocando, com seus controles.";
 "La cola está vacía" = "A fila está vazia";
+"La compra está pendiente de aprobación." = "A compra está aguardando aprovação.";
 "La mayoría de la música está a 44,1 kHz. Las de otra frecuencia (sobre todo 48 kHz, típica de vídeos de YouTube) ahora deberían sonar bien, pero si alguna se salta, son las primeras que conviene volver a descargar." = "A maioria das músicas está em 44,1 kHz. As de outra frequência (sobretudo 48 kHz, típica de vídeos do YouTube) agora devem tocar bem, mas se alguma for pulada, são as primeiras que vale baixar de novo.";
+"La opción mensual se renueva sola hasta que la canceles en los ajustes de tu cuenta de Apple. La de por vida se paga una sola vez." = "A opção mensal é renovada automaticamente até você cancelar nos ajustes da sua Conta Apple. A vitalícia é paga uma única vez.";
 "La que más: %@" = "A mais tocada: %@";
 "Las canciones cuyo álbum se llama así no salen como un álbum más: tienen su propia casilla en Álbumes (si la activas) y su apartado en Biblioteca." = "As músicas cujo álbum tem este nome não aparecem como mais um álbum: têm seu próprio quadro em Álbuns (se ativar) e sua seção na Biblioteca.";
 "Las colaboraciones («Bruno Mars, Anderson .Paak», «Ye feat. …») se separan en cada artista. Aquí pones los nombres que llevan coma o «&» y son un solo artista, como «Tyler, The Creator»." = "As colaborações («Bruno Mars, Anderson .Paak», «Ye feat. …») são separadas em cada artista. Aqui você põe os nomes que levam vírgula ou «&» e são um só artista, como «Tyler, The Creator».";
+"Las compras funcionarán cuando la app esté en la App Store." = "As compras vão funcionar quando o app estiver na App Store.";
 "Lavanda" = "Lavanda";
 "Le has dado al play" = "Você deu play";
 "Letra encontrada. Revísala y pulsa Guardar." = "Letra encontrada. Revise e toque em Salvar.";
@@ -290,13 +306,16 @@
 "Lista inteligente" = "Lista inteligente";
 "Listas" = "Listas";
 "Listas inteligentes" = "Listas inteligentes";
+"Listas inteligentes, varias colas, playlists que se ordenan solas y editar muchas etiquetas a la vez." = "Listas inteligentes, várias filas, playlists que se ordenam sozinhas e edição de várias etiquetas de uma vez.";
 "Listas y playlists" = "Listas e playlists";
+"Lo de ver la app sin Plus solo te sale a ti, para probarla como la verá la gente." = "Só você vê a opção de ver o app sem Plus, para testá-lo como as pessoas verão.";
 "Lo que más escuchas" = "O que você mais ouve";
 "Lo que más pones" = "O que você mais ouve";
 "Lo que más suena es" = "O que mais toca é";
 "Lo que más: %@" = "A mais tocada: %@";
 "Lo que ocultes no sale en ningún sitio de la app, pero no se borra. También puedes ocultar una canción desde su menú ⋯." = "O que você ocultar não aparece em nenhum lugar do app, mas não é apagado. Também pode ocultar uma música pelo menu ⋯.";
 "Lo último que pusiste" = "Última que você tocou";
+"Los códigos funcionarán cuando la app esté en la App Store." = "Os códigos vão funcionar quando o app estiver na App Store.";
 "Los últimos 15 segundos la música se va apagando en vez de cortarse de golpe." = "Nos últimos 15 segundos a música vai diminuindo em vez de cortar de repente.";
 "Manualmente" = "Manualmente";
 "Marcar" = "Marcar";
@@ -308,6 +327,7 @@
 "Menos de 128 kbps" = "Menos de 128 kbps";
 "Menos de 300 px" = "Menos de 300 px";
 "Menos reproducidas primero" = "Menos tocadas primeiro";
+"Mensual" = "Mensal";
 "Menta" = "Menta";
 "Mes" = "Mês";
 "Meses" = "Meses";
@@ -329,6 +349,7 @@
 "Mostrar la letra" = "Mostrar a letra";
 "Mostrar los nombres" = "Mostrar os nomes";
 "Mostrar primero" = "Mostrar primeiro";
+"My Music Plus, redes sociales y contacto." = "My Music Plus, redes sociais e contato.";
 "Más" = "Mais";
 "Más antiguas primero" = "Mais antigas primeiro";
 "Más cortas primero" = "Mais curtas primeiro";
@@ -352,6 +373,8 @@
 "No la he encontrado en internet." = "Não encontrei na internet.";
 "No podrás entrar en %@" = "Não vai conseguir entrar em %@";
 "No reproducidas" = "Não tocadas";
+"No se ha encontrado ninguna compra con tu cuenta de Apple." = "Nenhuma compra encontrada na sua Conta Apple.";
+"No se ha podido completar la compra. Inténtalo otra vez." = "Não foi possível concluir a compra. Tente de novo.";
 "No separar" = "Não separar";
 "No suena nada" = "Nada tocando";
 "No tienen imagen" = "Sem imagem";
@@ -374,11 +397,13 @@
 "Ocultas (%lld)" = "Ocultas (%lld)";
 "Ordenar" = "Ordenar";
 "Ordenar por" = "Ordenar por";
+"Organización avanzada" = "Organização avançada";
 "Original" = "Original";
 "Oscuro" = "Escuro";
 "Oscuro, verde, botón blanco grande" = "Escuro, verde, botão branco grande";
 "Oscuro, verde, carátulas grandes" = "Escuro, verde, capas grandes";
 "Para descubrir" = "Para descobrir";
+"Para siempre" = "Para sempre";
 "Para ti" = "Para você";
 "Parar dentro de…" = "Parar dentro de…";
 "Parar después de esta canción" = "Parar depois desta música";
@@ -419,6 +444,7 @@
 "REPRODUCIENDO DESDE" = "TOCANDO DE";
 "Recientes" = "Recentes";
 "Recién añadidos" = "Recém-adicionados";
+"Redes y contacto" = "Redes e contato";
 "Reglas" = "Regras";
 "Reintentar las no encontradas" = "Tentar de novo as não encontradas";
 "Reproducciones" = "Reproduções";
@@ -431,6 +457,7 @@
 "Reproducir o pausar" = "Tocar ou pausar";
 "Reproductor" = "Player";
 "Resolución de la carátula. Por debajo de 300 px se ve borrosa en la pantalla de Sonando; a partir de 600 px se ve bien." = "Resolução da capa. Abaixo de 300 px fica borrada em Tocando; a partir de 600 px fica boa.";
+"Restaurar compras" = "Restaurar compras";
 "Restaurar la lista original" = "Restaurar a lista original";
 "Rojo" = "Vermelho";
 "Rosa" = "Rosa";
@@ -448,6 +475,7 @@
 "Si subes mucho las bandas y se oye distorsionado, baja un poco el preamplificador." = "Se aumentar muito as bandas e soar distorcido, baixe um pouco o pré-amplificador.";
 "Siempre" = "Sempre";
 "Siguiente canción" = "Próxima música";
+"Sin Plus puedes guardar hasta 3." = "Sem o Plus, você pode salvar até 3.";
 "Sin año" = "Sem ano";
 "Sin cambios" = "Sem alterações";
 "Sin carátula" = "Sem capa";
@@ -463,6 +491,7 @@
 "Sonando ahora" = "Tocando agora";
 "Sonando · %lld canciones" = "Tocando · %lld músicas";
 "Sonido" = "Som";
+"Sonido a tu gusto" = "Som do seu jeito";
 "Subir o bajar el tono" = "Subir ou baixar o tom";
 "Tamaño" = "Tamanho";
 "Tarjetas" = "Cartões";
@@ -487,7 +516,9 @@
 "Todo" = "Tudo";
 "Todo %@" = "Todo %@";
 "Todo en aleatorio" = "Tudo em aleatório";
+"Todos los diseños" = "Todos os designs";
 "Todos los álbumes" = "Todos os álbuns";
+"Todos tus resúmenes" = "Todos os seus resumos";
 "Tono" = "Tom";
 "Tras %lld canciones" = "Após %lld músicas";
 "Tu artista favorito" = "Seu artista favorito";
@@ -495,6 +526,7 @@
 "Tu biblioteca" = "Sua biblioteca";
 "Tu canción del momento" = "Sua música do momento";
 "Tu canción nº 1" = "Sua música nº 1";
+"Tu música, del todo a tu manera." = "Sua música, totalmente do seu jeito.";
 "Tu música, en resumen" = "Sua música, em resumo";
 "Tu playlist más escuchada" = "Sua playlist mais ouvida";
 "Tu resumen" = "Seu resumo";
@@ -508,6 +540,7 @@
 "Tus álbumes más escuchados" = "Seus álbuns mais ouvidos";
 "Título" = "Título";
 "Títulos grandes" = "Títulos grandes";
+"Un solo pago" = "Pagamento único";
 "Una canción cuenta como escuchada cuando oyes al menos la mitad (o 4 minutos si es muy larga)." = "Uma música conta como ouvida quando você ouve pelo menos metade (ou 4 minutos se for muito longa).";
 "Una canción cuenta cuando escuchas al menos la mitad." = "Uma música conta quando você ouve pelo menos metade.";
 "Vaciar" = "Esvaziar";
@@ -516,10 +549,14 @@
 "Veces escuchada" = "Vezes ouvida";
 "Velocidad" = "Velocidade";
 "Velocidad y tono" = "Velocidade e tom";
+"Ver Plus" = "Ver o Plus";
+"Ver la app como sin Plus" = "Ver o app como sem Plus";
 "Ver la carátula en grande" = "Ver a capa em tamanho grande";
 "Ver mi resumen" = "Ver meu resumo";
 "Ver otra vez" = "Ver de novo";
+"Ver qué incluye" = "Ver o que inclui";
 "Verde" = "Verde";
+"Versión %@" = "Versão %@";
 "Vinilo" = "Vinil";
 "Voces" = "Vozes";
 "Volumen" = "Volume";
@@ -528,8 +565,10 @@
 "Volver a leer las etiquetas de todas las canciones" = "Ler de novo as tags de todas as músicas";
 "Volver a lo normal" = "Voltar ao normal";
 "Volver al diseño original" = "Voltar ao design original";
+"Vuelve a cualquier semana, mes o año pasado, con sus canciones." = "Volte a qualquer semana, mês ou ano passado, com suas músicas.";
 "Vuelve a escuchar" = "Ouça de novo";
 "Y ahora, los álbumes" = "E agora, os álbuns";
+"Ya tienes Plus. ¡Gracias!" = "Você já tem o Plus. Obrigado!";
 "Z → A" = "Z → A";
 "canciones" = "músicas";
 "contiene" = "contém";
@@ -546,6 +585,7 @@
 "semitonos" = "semitons";
 "sí" = "sim";
 "veces" = "vezes";
+"¡Listo! Ya tienes Plus." = "Pronto! Você já tem o Plus.";
 "¿Borrar esta canción del iPhone?" = "Apagar esta música do iPhone?";
 "¿Borrar «%@»?" = "Apagar “%@”?";
 "Álbum" = "Álbum";

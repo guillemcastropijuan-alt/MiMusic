@@ -281,6 +281,33 @@ final class AppSettings {
         update { $0.tabOrder.move(fromOffsets: source, toOffset: destination) }
     }
 
+    /// Al perder o recuperar Plus: el diseño de pago se guarda y vuelve tal cual
+    func plusChanged(_ on: Bool) {
+        struct Backup: Codable { var prefs: DesignPrefs; var accent: String }
+        let d = UserDefaults.standard, key = "plusDesignBackup"
+        if on {
+            guard let data = d.data(forKey: key),
+                  let b = try? JSONDecoder().decode(Backup.self, from: data) else { return }
+            d.removeObject(forKey: key)
+            AppBackground.setSkin(b.prefs.skin)
+            AppBackground.apply(b.prefs.backgroundTint.flatMap(AccentChoice.init(rawValue:)))
+            update { $0 = b.prefs }
+            setAccent(AccentChoice(rawValue: b.accent) ?? .rojo)
+        } else if prefs.skin != .original || prefs.backgroundTint != nil {
+            if let data = try? JSONEncoder().encode(Backup(prefs: prefs, accent: accent.rawValue)) {
+                d.set(data, forKey: key)
+            }
+            let changesSkin = prefs.skin != .original
+            AppBackground.setSkin(.original)
+            AppBackground.apply(nil)
+            update { p in
+                if changesSkin { Skin.original.apply(to: &p) }
+                p.backgroundTint = nil
+            }
+            if changesSkin { setAccent(Skin.original.accent) }
+        }
+    }
+
     func reset() {
         update { $0 = DesignPrefs() }
         setAccent(.rojo)

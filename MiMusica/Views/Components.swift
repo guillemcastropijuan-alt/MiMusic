@@ -157,10 +157,10 @@ struct PlayShuffleButtons: View {
 
     private var newQueueMenu: some View {
         Menu {
-            Button { player.playInNewQueue(songs, from: name) } label: {
+            Button { if PlusStore.shared.require() { player.playInNewQueue(songs, from: name) } } label: {
                 Label("Reproducir en una cola nueva", systemImage: "plus.square.on.square")
             }
-            Button { player.playInNewQueue(songs, from: name, shuffle: true) } label: {
+            Button { if PlusStore.shared.require() { player.playInNewQueue(songs, from: name, shuffle: true) } } label: {
                 Label("Aleatorio en una cola nueva", systemImage: "shuffle")
             }
         } label: {
@@ -242,10 +242,10 @@ struct PlayShuffleButtons: View {
             }
             .buttonStyle(PillButtonStyle(filled: false))
             Menu {
-                Button { player.playInNewQueue(songs, from: name) } label: {
+                Button { if PlusStore.shared.require() { player.playInNewQueue(songs, from: name) } } label: {
                     Label("Reproducir en una cola nueva", systemImage: "plus.square.on.square")
                 }
-                Button { player.playInNewQueue(songs, from: name, shuffle: true) } label: {
+                Button { if PlusStore.shared.require() { player.playInNewQueue(songs, from: name, shuffle: true) } } label: {
                     Label("Aleatorio en una cola nueva", systemImage: "shuffle")
                 }
             } label: {

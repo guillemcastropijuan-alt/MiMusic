@@ -111,7 +111,7 @@ struct SpotifyLibraryView: View {
                     }
                     Menu {
                         Button { showNew = true } label: { Label("Nueva lista", systemImage: "music.note.list") }
-                        Button { newSmartList = SmartList() } label: { Label("Nueva lista inteligente", systemImage: "wand.and.stars") }
+                        Button { if PlusStore.shared.require() { newSmartList = SmartList() } } label: { Label("Nueva lista inteligente", systemImage: "wand.and.stars") }
                     } label: {
                         Image(systemName: "plus").font(.title2.weight(.regular))
                     }
@@ -343,7 +343,7 @@ struct AppleLibraryView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Button { showNew = true } label: { Label("Nueva lista", systemImage: "music.note.list") }
-                    Button { newSmartList = SmartList() } label: { Label("Nueva lista inteligente", systemImage: "gearshape.2") }
+                    Button { if PlusStore.shared.require() { newSmartList = SmartList() } } label: { Label("Nueva lista inteligente", systemImage: "gearshape.2") }
                 } label: {
                     Image(systemName: "plus")
                 }
@@ -475,7 +475,7 @@ struct VinylLibraryView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Button { showNew = true } label: { Label("Nueva lista", systemImage: "music.note.list") }
-                    Button { newSmartList = SmartList() } label: { Label("Nueva lista inteligente", systemImage: "wand.and.stars") }
+                    Button { if PlusStore.shared.require() { newSmartList = SmartList() } } label: { Label("Nueva lista inteligente", systemImage: "wand.and.stars") }
                 } label: { Image(systemName: "plus.circle.fill").font(.title3) }
             }
         }

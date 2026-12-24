@@ -28,6 +28,7 @@ targets:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
+        MMCreatorBuild: true
         NSPhotoLibraryAddUsageDescription: Para guardar tus tarjetas de las más escuchadas en Fotos.
     entitlements:
       path: MiMusica/MiMusica.entitlements

@@ -608,7 +608,8 @@ final class LibraryStore {
         for songID in songIDs where !playlists[i].songIDs.contains(songID) {
             playlists[i].songIDs.append(songID)
         }
-        applySort(at: i)
+        // Que se ordene sola al añadir es de Plus; ordenarla cuando quieras, gratis
+        if PlusStore.shared.isPlus { applySort(at: i) }
         savePlaylists()
     }
 

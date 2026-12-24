@@ -117,6 +117,9 @@ struct StylePicker: View {
                     ForEach(Skin.allCases) { skin in
                         Button { applySkin(skin) } label: {
                             SkinCard(skin: skin, selected: design.prefs.skin == skin)
+                                .overlay(alignment: .topTrailing) {
+                                    if skin != .original { PlusBadge().padding(6) }
+                                }
                         }
                         .buttonStyle(.plain)
                     }
@@ -167,7 +170,7 @@ struct StylePicker: View {
                 }
             }
             Button {
-                naming = true
+                if saved.count < PlusStore.freeDesigns || PlusStore.shared.require() { naming = true }
             } label: {
                 Label("Guardar el diseño actual", systemImage: "plus.circle.fill")
             }
@@ -202,6 +205,9 @@ struct StylePicker: View {
             Text("Mis diseños")
         } footer: {
             Text("Guarda cómo lo tienes todo (diseño, colores, pestañas, letra…) para volver a ponerlo de un toque. Mantén pulsado uno para cambiarle el nombre, actualizarlo o borrarlo.")
+            if !PlusStore.shared.isPlus {
+                Text("Sin Plus puedes guardar hasta 3.")
+            }
         }
     }
 
@@ -210,6 +216,7 @@ struct StylePicker: View {
     }
 
     private func applySkin(_ skin: Skin) {
+        guard skin == .original || PlusStore.shared.require() else { return }
         withAnimation(.snappy) {
             AppBackground.setSkin(skin)
             AppBackground.apply(nil)
@@ -220,6 +227,8 @@ struct StylePicker: View {
     }
 
     private func applySaved(_ item: SavedDesign) {
+        let free = item.prefs.skin == .original && item.prefs.backgroundTint == nil
+        guard free || PlusStore.shared.require() else { return }
         withAnimation(.snappy) {
             AppBackground.setSkin(item.prefs.skin)
             AppBackground.apply(item.prefs.backgroundTint.flatMap(AccentChoice.init(rawValue:)))

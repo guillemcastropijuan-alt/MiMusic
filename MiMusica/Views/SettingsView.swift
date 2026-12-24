@@ -52,7 +52,7 @@ struct SettingsView: View {
                     HStack {
                         SettingLabel(title: "Reproducción", icon: "play.circle.fill", color: .pink)
                         Spacer()
-                        Text(player.eqSettings.enabled ? player.eqSettings.preset : "")
+                        Text(PlusStore.shared.isPlus && player.eqSettings.enabled ? player.eqSettings.preset : "")
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -132,6 +132,17 @@ struct SettingsView: View {
             } footer: {
                 Text("Una canción cuenta como escuchada cuando oyes al menos la mitad (o 4 minutos si es muy larga).")
             }
+
+            // Lo último: Plus, redes y contacto
+            Section {
+                NavigationLink {
+                    AboutView()
+                } label: {
+                    SettingLabel(title: "Información", icon: "info.circle.fill", color: .purple)
+                }
+            } footer: {
+                Text("My Music Plus, redes sociales y contacto.")
+            }
         }
         .navigationTitle("Ajustes")
         .navigationBarTitleDisplayMode(design.prefs.largeTitles ? .large : .inline)
@@ -154,12 +165,12 @@ struct PlaybackSettingsView: View {
     @State private var analyzedNow = 0
 
     var body: some View {
-        let fade = player.crossfadeSeconds
+        let fade = player.fadeNow
         Form {
             Section {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        SettingLabel(title: "Fundido entre canciones", icon: "arrow.triangle.merge", color: .pink)
+                        SettingLabel(title: "Fundido entre canciones", icon: "arrow.triangle.merge", color: .pink, plus: true)
                         Spacer()
                         Text(verbatim: fade == 0 ? loc("Desactivado") : "\(Int(fade)) s")
                             .foregroundStyle(.secondary)
@@ -170,6 +181,7 @@ struct PlaybackSettingsView: View {
                            in: 0...12, step: 1,
                            onEditingChanged: { router.isDraggingControl = $0 })
                 }
+                .plusLocked()
                 Toggle(isOn: Binding(
                     get: { player.gapless },
                     set: { player.setGapless($0) }
@@ -180,12 +192,13 @@ struct PlaybackSettingsView: View {
                     EqualizerView()
                 } label: {
                     HStack {
-                        SettingLabel(title: "Ecualizador", icon: "slider.vertical.3", color: .purple)
+                        SettingLabel(title: "Ecualizador", icon: "slider.vertical.3", color: .purple, plus: true)
                         Spacer()
-                        Text(player.eqSettings.enabled ? player.eqSettings.preset : "Desactivado")
+                        Text(PlusStore.shared.isPlus && player.eqSettings.enabled ? player.eqSettings.preset : loc("Desactivado"))
                             .foregroundStyle(.secondary)
                     }
                 }
+                .plusLocked()
             } header: {
                 Text("Reproducción")
             } footer: {
@@ -194,12 +207,13 @@ struct PlaybackSettingsView: View {
 
             Section {
                 Toggle(isOn: Binding(
-                    get: { player.normalizeVolume },
+                    get: { player.normalizeNow },
                     set: { player.setNormalizeVolume($0) }
                 )) {
-                    SettingLabel(title: "Igualar volumen", icon: "speaker.wave.2.fill", color: .orange)
+                    SettingLabel(title: "Igualar volumen", icon: "speaker.wave.2.fill", color: .orange, plus: true)
                 }
-                if player.normalizeVolume {
+                .plusLocked()
+                if player.normalizeNow {
                     Button {
                         Task { await analyzeLibrary() }
                     } label: {
@@ -409,11 +423,14 @@ struct SettingLabel: View {
     let title: String
     let icon: String
     let color: Color
+    /// Es de Plus: lleva la etiqueta mientras no lo tengas
+    var plus = false
 
     var body: some View {
         HStack(spacing: 12) {
             IconTile(systemName: icon, color: color, size: 29)
             Text(ui: title)
+            if plus { PlusBadge() }
         }
     }
 }

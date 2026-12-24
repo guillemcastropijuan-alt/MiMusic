@@ -23,6 +23,7 @@ struct CustomizeView: View {
                             .foregroundStyle(design.accent.color)
                             .frame(width: 28)
                         Text(tab.title(for: prefs.skin))
+                        if tab == .home { PlusBadge() }
                         Spacer()
                         if tab == .settings {
                             Text(prefs.skin.settingsInProfile ? LocalizedStringKey("En tu perfil") : LocalizedStringKey("Siempre")).font(.footnote).foregroundStyle(.secondary)
@@ -30,6 +31,7 @@ struct CustomizeView: View {
                             Toggle("", isOn: Binding(
                                 get: { !design.prefs.hiddenTabs.contains(tab) },
                                 set: { visible in
+                                    guard tab != .home || !visible || PlusStore.shared.require() else { return }
                                     design.setTab(tab, visible: visible)
                                     checkLocked(LibraryItem.allCases.first { $0.tab == tab })
                                 }
@@ -142,7 +144,7 @@ struct CustomizeView: View {
 
                 // Color del fondo de toda la app
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("Fondo")
+                    HStack { Text("Fondo"); PlusBadge() }
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 6), spacing: 12) {
                         Button { setBackground(nil) } label: {
                             Circle()
@@ -235,6 +237,7 @@ struct CustomizeView: View {
     }
 
     private func setBackground(_ choice: AccentChoice?) {
+        guard choice == nil || PlusStore.shared.require() else { return }
         AppBackground.apply(choice)
         design.update { $0.backgroundTint = choice?.rawValue }
     }

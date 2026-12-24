@@ -493,7 +493,7 @@ struct NowPlayingView: View {
                     Button { showAddToPlaylist = true } label: {
                         Label("Añadir o quitar de playlist", systemImage: "text.badge.plus")
                     }
-                    Button { showSpeed = true } label: {
+                    Button { if PlusStore.shared.require() { showSpeed = true } } label: {
                         Label("Velocidad y tono", systemImage: "gauge.with.dots.needle.67percent")
                     }
                     Button { router.editTags([song]) } label: {

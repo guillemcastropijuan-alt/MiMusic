@@ -1,6 +1,7 @@
 /* Mi Música — traducción (ca). Clave = texto en español. */
 
 "%+.1f dB" = "%+.1f dB";
+"%@ al mes" = "%@ al mes";
 "%lld años" = "%lld anys";
 "%lld canciones" = "%lld cançons";
 "%lld canciones distintas" = "%lld cançons diferents";
@@ -25,6 +26,7 @@
 "Abre My Music" = "Obre My Music";
 "Activa las que quieras ver y arrastra ☰ para cambiar el orden. Con menos pestañas, los iconos son más grandes." = "Activa les que vulguis veure i arrossega ☰ per canviar l'ordre. Amb menys pestanyes, les icones són més grans.";
 "Activa las que quieras ver y arrastra ☰ para cambiar el orden. Con menos pestañas, los iconos son más grandes. Artistas y Géneros también están siempre dentro de Biblioteca." = "Activa les que vulguis veure i arrossega ☰ per canviar-ne l'ordre. Amb menys pestanyes, les icones són més grans. Artistes i Gèneres també són sempre dins de Biblioteca.";
+"Activado" = "Activat";
 "Activar ecualizador" = "Activa l'equalitzador";
 "Acústica" = "Acústica";
 "Agregadas recientemente" = "Afegides recentment";
@@ -131,6 +133,7 @@
 "Cambiar la velocidad no cambia el tono, y al revés. Útil para practicar o sacar una canción de oído." = "Canviar la velocitat no canvia el to, i a l'inrevés. Útil per practicar o treure una cançó d'oïda.";
 "Cambiar nombre" = "Canvia el nom";
 "Campo" = "Camp";
+"Cancela cuando quieras" = "Cancel·la quan vulguis";
 "Cancelar" = "Cancel·la";
 "Cancelar temporizador" = "Cancel·la el temporitzador";
 "Canciones" = "Cançons";
@@ -140,6 +143,7 @@
 "Canciones, álbumes o artistas" = "Cançons, àlbums o artistes";
 "Canción" = "Cançó";
 "Canción anterior" = "Cançó anterior";
+"Canjear código" = "Bescanvia un codi";
 "Carátula" = "Caràtula";
 "Carátula de la canción" = "Caràtula de la cançó";
 "Carátula del álbum" = "Caràtula de l'àlbum";
@@ -159,8 +163,12 @@
 "Compartir" = "Comparteix";
 "Completar con internet" = "Completa amb internet";
 "Completo" = "Complet";
+"Con Plus puedes volver a cualquier semana, mes o año y escuchar sus canciones." = "Amb Plus pots tornar a qualsevol setmana, mes o any i escoltar-ne les cançons.";
+"Con prueba gratis" = "Amb prova gratuïta";
+"Condiciones de uso" = "Condicions d'ús";
 "Condición" = "Condició";
 "Coral" = "Corall";
+"Correo" = "Correu";
 "Crear" = "Crea";
 "Crear tarjetas para compartir" = "Crea targetes per compartir";
 "Cristal, barra flotante, rojo" = "Vidre, barra flotant, vermell";
@@ -184,6 +192,7 @@
 "Discos que giran, todo redondo" = "Discos que giren, tot rodó";
 "Diseño" = "Disseny";
 "Diseño %lld" = "Disseny %lld";
+"Diseños 1 a 4, fondos de color y tus propios diseños sin límite." = "Dissenys 1 a 4, fons de color i els teus propis dissenys sense límit.";
 "Duración" = "Durada";
 "Duración (min)" = "Durada (min)";
 "Ecualizador" = "Equalitzador";
@@ -211,12 +220,14 @@
 "Escuchada hace (días)" = "Escoltada fa (dies)";
 "Escuchadas recientemente" = "Escoltades recentment";
 "Escuchado recientemente" = "Escoltat recentment";
+"Escuchar tu música es gratis. Plus cuesta %@ al mes o %@ para siempre, y añade más diseños, tus resúmenes pasados, ecualizador, fundido y organización avanzada." = "Escoltar la teva música és gratis. Plus costa %@ al mes o %@ per sempre, i afegeix més dissenys, els teus resums passats, equalitzador, fosa i organització avançada.";
 "Escuchas" = "Escoltes";
 "Escuchas registradas" = "Escoltes registrades";
 "Eso son %lld horas." = "Això són %lld hores.";
 "Español, catalán o inglés." = "Castellà, català o anglès.";
 "Esta canción no tiene letra" = "Aquesta cançó no té lletra";
 "Esta semana" = "Aquesta setmana";
+"Este periodo está guardado" = "Aquest període està desat";
 "Estilo" = "Estil";
 "Está en: %@" = "És a: %@";
 "Etiquetas" = "Etiquetes";
@@ -236,8 +247,10 @@
 "Fucsia" = "Fúcsia";
 "Fuente" = "Font";
 "Fundido entre canciones" = "Fosa entre cançons";
+"Fundido entre canciones, ecualizador, volumen igualado, velocidad y tono." = "Fosa entre cançons, equalitzador, volum igualat, velocitat i to.";
 "Fundido, sin cortes, ecualizador e igualar volumen." = "Fos, sense talls, equalitzador i igualar el volum.";
 "Fundido: cuando una canción está acabando, baja de volumen mientras empieza la siguiente. «Sin cortes» enlaza las canciones sin silencio (álbumes en directo, mezclas); solo funciona con el fundido desactivado." = "Fosa: quan una cançó s'acaba, baixa de volum mentre comença la següent. «Sense talls» enllaça les cançons sense silenci (àlbums en directe, mescles); només funciona amb la fosa desactivada.";
+"Gestionar suscripción" = "Gestiona la subscripció";
 "Gestos" = "Gestos";
 "Grafito" = "Grafit";
 "Graves" = "Greus";
@@ -277,11 +290,14 @@
 "Izquierda" = "Esquerra";
 "La canción que suena, con sus controles." = "La cançó que sona, amb els seus controls.";
 "La cola está vacía" = "La cua és buida";
+"La compra está pendiente de aprobación." = "La compra està pendent d'aprovació.";
 "La mayoría de la música está a 44,1 kHz. Las de otra frecuencia (sobre todo 48 kHz, típica de vídeos de YouTube) ahora deberían sonar bien, pero si alguna se salta, son las primeras que conviene volver a descargar." = "La majoria de la música és a 44,1 kHz. Les d'una altra freqüència (sobretot 48 kHz, típica dels vídeos de YouTube) ara haurien de sonar bé, però si alguna se salta, són les primeres que convé tornar a descarregar.";
+"La opción mensual se renueva sola hasta que la canceles en los ajustes de tu cuenta de Apple. La de por vida se paga una sola vez." = "L'opció mensual es renova sola fins que la cancel·lis a la configuració del teu compte d'Apple. La de per vida es paga una sola vegada.";
 "La que más: %@" = "La que més: %@";
 "Las canciones cuyo álbum se llama así no salen como un álbum más: tienen su propia casilla en Álbumes (si la activas) y su apartado en Biblioteca." = "Les cançons amb un àlbum que es diu així no surten com un àlbum més: tenen la seva casella a Àlbums (si l'actives) i el seu apartat a Biblioteca.";
 "Las canciones cuyo álbum se llama así no salen en Álbumes: tienen su propio apartado (primera casilla de Álbumes y en Listas)." = "Les cançons amb un àlbum que es diu així no surten a Àlbums: tenen el seu propi apartat (primera casella d'Àlbums i a Llistes).";
 "Las colaboraciones («Bruno Mars, Anderson .Paak», «Ye feat. …») se separan en cada artista. Aquí pones los nombres que llevan coma o «&» y son un solo artista, como «Tyler, The Creator»." = "Les col·laboracions («Bruno Mars, Anderson .Paak», «Ye feat. …») se separen en cada artista. Aquí hi poses els noms que porten coma o «&» i són un sol artista, com «Tyler, The Creator».";
+"Las compras funcionarán cuando la app esté en la App Store." = "Les compres funcionaran quan l'app sigui a l'App Store.";
 "Lavanda" = "Lavanda";
 "Le has dado al play" = "Has premut el play";
 "Letra encontrada. Revísala y pulsa Guardar." = "S'ha trobat la lletra. Revisa-la i prem Desa.";
@@ -294,13 +310,16 @@
 "Lista inteligente" = "Llista intel·ligent";
 "Listas" = "Llistes";
 "Listas inteligentes" = "Llistes intel·ligents";
+"Listas inteligentes, varias colas, playlists que se ordenan solas y editar muchas etiquetas a la vez." = "Llistes intel·ligents, diverses cues, playlists que s'ordenen soles i editar moltes etiquetes alhora.";
 "Listas y playlists" = "Llistes i playlists";
+"Lo de ver la app sin Plus solo te sale a ti, para probarla como la verá la gente." = "L'opció de veure l'app sense Plus només et surt a tu, per provar-la com la veurà la gent.";
 "Lo que más escuchas" = "El que més escoltes";
 "Lo que más pones" = "El que més poses";
 "Lo que más suena es" = "El que més sona és";
 "Lo que más: %@" = "El que més: %@";
 "Lo que ocultes no sale en ningún sitio de la app, pero no se borra. También puedes ocultar una canción desde su menú ⋯." = "El que amaguis no surt enlloc de l'app, però no s'esborra. També pots amagar una cançó des del seu menú ⋯.";
 "Lo último que pusiste" = "L'últim que vas posar";
+"Los códigos funcionarán cuando la app esté en la App Store." = "Els codis funcionaran quan l'app sigui a l'App Store.";
 "Los últimos 15 segundos la música se va apagando en vez de cortarse de golpe." = "Els darrers 15 segons la música es va apagant en lloc de tallar-se de cop.";
 "Manualmente" = "Manualment";
 "Marcar" = "Marca";
@@ -312,6 +331,7 @@
 "Menos de 128 kbps" = "Menys de 128 kbps";
 "Menos de 300 px" = "Menys de 300 px";
 "Menos reproducidas primero" = "Menys reproduïdes primer";
+"Mensual" = "Mensual";
 "Menta" = "Menta";
 "Mes" = "Mes";
 "Meses" = "Mesos";
@@ -333,6 +353,7 @@
 "Mostrar la letra" = "Mostra la lletra";
 "Mostrar los nombres" = "Mostra els noms";
 "Mostrar primero" = "Mostra primer";
+"My Music Plus, redes sociales y contacto." = "My Music Plus, xarxes socials i contacte.";
 "Más" = "Més";
 "Más antiguas primero" = "Més antigues primer";
 "Más cortas primero" = "Més curtes primer";
@@ -356,6 +377,8 @@
 "No la he encontrado en internet." = "No l'he trobada a internet.";
 "No podrás entrar en %@" = "No podràs entrar a %@";
 "No reproducidas" = "No reproduïdes";
+"No se ha encontrado ninguna compra con tu cuenta de Apple." = "No s'ha trobat cap compra amb el teu compte d'Apple.";
+"No se ha podido completar la compra. Inténtalo otra vez." = "No s'ha pogut completar la compra. Torna-ho a provar.";
 "No separar" = "No separar";
 "No suena nada" = "No sona res";
 "No tienen imagen" = "No tenen imatge";
@@ -378,11 +401,13 @@
 "Ocultas (%lld)" = "Amagades (%lld)";
 "Ordenar" = "Ordena";
 "Ordenar por" = "Ordena per";
+"Organización avanzada" = "Organització avançada";
 "Original" = "Original";
 "Oscuro" = "Fosc";
 "Oscuro, verde, botón blanco grande" = "Fosc, verd, botó blanc gran";
 "Oscuro, verde, carátulas grandes" = "Fosc, verd, caràtules grans";
 "Para descubrir" = "Per descobrir";
+"Para siempre" = "Per sempre";
 "Para ti" = "Per a tu";
 "Parar dentro de…" = "Atura d'aquí a…";
 "Parar después de esta canción" = "Atura després d'aquesta cançó";
@@ -424,6 +449,7 @@
 "REPRODUCIENDO DESDE" = "REPRODUINT DES DE";
 "Recientes" = "Recents";
 "Recién añadidos" = "Acabats d'afegir";
+"Redes y contacto" = "Xarxes i contacte";
 "Reglas" = "Regles";
 "Reintentar las no encontradas" = "Torna a provar les no trobades";
 "Reproducciones" = "Reproduccions";
@@ -436,6 +462,7 @@
 "Reproducir o pausar" = "Reprodueix o pausa";
 "Reproductor" = "Reproductor";
 "Resolución de la carátula. Por debajo de 300 px se ve borrosa en la pantalla de Sonando; a partir de 600 px se ve bien." = "Resolució de la caràtula. Per sota de 300 px es veu borrosa a Sonant; a partir de 600 px es veu bé.";
+"Restaurar compras" = "Restaura les compres";
 "Restaurar la lista original" = "Restaura la llista original";
 "Rojo" = "Vermell";
 "Rosa" = "Rosa";
@@ -453,6 +480,7 @@
 "Si subes mucho las bandas y se oye distorsionado, baja un poco el preamplificador." = "Si puges molt les bandes i se sent distorsionat, abaixa una mica el preamplificador.";
 "Siempre" = "Sempre";
 "Siguiente canción" = "Cançó següent";
+"Sin Plus puedes guardar hasta 3." = "Sense Plus en pots desar fins a 3.";
 "Sin año" = "Sense any";
 "Sin cambios" = "Sense canvis";
 "Sin carátula" = "Sense caràtula";
@@ -468,6 +496,7 @@
 "Sonando ahora" = "Sonant ara";
 "Sonando · %lld canciones" = "Sonant · %lld cançons";
 "Sonido" = "So";
+"Sonido a tu gusto" = "So al teu gust";
 "Subir o bajar el tono" = "Puja o baixa el to";
 "Tamaño" = "Mida";
 "Tarjetas" = "Targetes";
@@ -492,7 +521,9 @@
 "Todo" = "Tot";
 "Todo %@" = "Tot %@";
 "Todo en aleatorio" = "Tot en aleatori";
+"Todos los diseños" = "Tots els dissenys";
 "Todos los álbumes" = "Tots els àlbums";
+"Todos tus resúmenes" = "Tots els teus resums";
 "Tono" = "To";
 "Tras %lld canciones" = "Després de %lld cançons";
 "Tu artista favorito" = "El teu artista preferit";
@@ -500,6 +531,7 @@
 "Tu biblioteca" = "La teva biblioteca";
 "Tu canción del momento" = "La teva cançó del moment";
 "Tu canción nº 1" = "La teva cançó núm. 1";
+"Tu música, del todo a tu manera." = "La teva música, del tot a la teva manera.";
 "Tu música, en resumen" = "La teva música, en resum";
 "Tu playlist más escuchada" = "La teva playlist més escoltada";
 "Tu resumen" = "El teu resum";
@@ -513,6 +545,7 @@
 "Tus álbumes más escuchados" = "Els teus àlbums més escoltats";
 "Título" = "Títol";
 "Títulos grandes" = "Títols grans";
+"Un solo pago" = "Un sol pagament";
 "Una canción cuenta como escuchada cuando oyes al menos la mitad (o 4 minutos si es muy larga)." = "Una cançó compta com a escoltada quan en sents com a mínim la meitat (o 4 minuts si és molt llarga).";
 "Una canción cuenta cuando escuchas al menos la mitad." = "Una cançó compta quan n'escoltes com a mínim la meitat.";
 "Vaciar" = "Buida";
@@ -521,10 +554,14 @@
 "Veces escuchada" = "Vegades escoltada";
 "Velocidad" = "Velocitat";
 "Velocidad y tono" = "Velocitat i to";
+"Ver Plus" = "Veure Plus";
+"Ver la app como sin Plus" = "Veure l'app com sense Plus";
 "Ver la carátula en grande" = "Mostra la caràtula en gran";
 "Ver mi resumen" = "Veure el meu resum";
 "Ver otra vez" = "Torna-ho a veure";
+"Ver qué incluye" = "Veure què inclou";
 "Verde" = "Verd";
+"Versión %@" = "Versió %@";
 "Vinilo" = "Vinil";
 "Voces" = "Veus";
 "Volumen" = "Volum";
@@ -533,8 +570,10 @@
 "Volver a leer las etiquetas de todas las canciones" = "Torna a llegir les etiquetes de totes les cançons";
 "Volver a lo normal" = "Torna al normal";
 "Volver al diseño original" = "Torna al disseny original";
+"Vuelve a cualquier semana, mes o año pasado, con sus canciones." = "Torna a qualsevol setmana, mes o any passat, amb les seves cançons.";
 "Vuelve a escuchar" = "Torna a escoltar";
 "Y ahora, los álbumes" = "I ara, els àlbums";
+"Ya tienes Plus. ¡Gracias!" = "Ja tens Plus. Gràcies!";
 "Z → A" = "Z → A";
 "canciones" = "cançons";
 "contiene" = "conté";
@@ -551,6 +590,7 @@
 "semitonos" = "semitons";
 "sí" = "sí";
 "veces" = "vegades";
+"¡Listo! Ya tienes Plus." = "Fet! Ja tens Plus.";
 "¿Borrar esta canción del iPhone?" = "Vols esborrar aquesta cançó de l'iPhone?";
 "¿Borrar «%@»?" = "Vols esborrar «%@»?";
 "Álbum" = "Àlbum";

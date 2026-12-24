@@ -1,6 +1,7 @@
 /* Mi Música — traducción (ko). Clave = texto en español. */
 
 "%+.1f dB" = "%+.1f dB";
+"%@ al mes" = "월 %@";
 "%lld años" = "%lld개 연도";
 "%lld canciones" = "%lld곡";
 "%lld canciones distintas" = "서로 다른 곡 %lld곡";
@@ -24,6 +25,7 @@
 "Abajo" = "아래";
 "Abre My Music" = "My Music 열기";
 "Activa las que quieras ver y arrastra ☰ para cambiar el orden. Con menos pestañas, los iconos son más grandes." = "보고 싶은 탭을 켜고 ☰를 끌어 순서를 바꾸세요. 탭이 적을수록 아이콘이 커집니다.";
+"Activado" = "켜짐";
 "Activar ecualizador" = "이퀄라이저 켜기";
 "Acústica" = "어쿠스틱";
 "Agregadas recientemente" = "최근 추가됨";
@@ -130,6 +132,7 @@
 "Cambiar la velocidad no cambia el tono, y al revés. Útil para practicar o sacar una canción de oído." = "속도를 바꿔도 음정은 그대로이고, 그 반대도 마찬가지입니다. 연습하거나 귀로 곡을 따기에 좋습니다.";
 "Cambiar nombre" = "이름 변경";
 "Campo" = "항목";
+"Cancela cuando quieras" = "언제든지 취소 가능";
 "Cancelar" = "취소";
 "Cancelar temporizador" = "타이머 취소";
 "Canciones" = "곡";
@@ -139,6 +142,7 @@
 "Canciones, álbumes o artistas" = "곡, 앨범 또는 아티스트";
 "Canción" = "곡";
 "Canción anterior" = "이전 곡";
+"Canjear código" = "코드 사용";
 "Carátula" = "앨범 아트";
 "Carátula de la canción" = "곡 아트";
 "Carátula del álbum" = "앨범 아트";
@@ -158,8 +162,12 @@
 "Compartir" = "공유";
 "Completar con internet" = "인터넷으로 채우기";
 "Completo" = "완료";
+"Con Plus puedes volver a cualquier semana, mes o año y escuchar sus canciones." = "Plus가 있으면 어느 주, 달, 해든 돌아가 그때의 노래를 들을 수 있습니다.";
+"Con prueba gratis" = "무료 체험 포함";
+"Condiciones de uso" = "이용 약관";
 "Condición" = "조건";
 "Coral" = "코랄";
+"Correo" = "이메일";
 "Crear" = "만들기";
 "Crear tarjetas para compartir" = "공유 카드 만들기";
 "Cristal, barra flotante, rojo" = "유리, 떠 있는 막대, 빨강";
@@ -183,6 +191,7 @@
 "Discos que giran, todo redondo" = "돌아가는 레코드, 모두 둥글게";
 "Diseño" = "디자인";
 "Diseño %lld" = "디자인 %lld";
+"Diseños 1 a 4, fondos de color y tus propios diseños sin límite." = "디자인 1~4, 컬러 배경, 나만의 디자인 무제한 저장.";
 "Duración" = "재생 시간";
 "Duración (min)" = "재생 시간 (분)";
 "Ecualizador" = "이퀄라이저";
@@ -209,11 +218,13 @@
 "Escuchada hace (días)" = "들은 지 (일)";
 "Escuchadas recientemente" = "최근 들은 곡";
 "Escuchado recientemente" = "최근 재생";
+"Escuchar tu música es gratis. Plus cuesta %@ al mes o %@ para siempre, y añade más diseños, tus resúmenes pasados, ecualizador, fundido y organización avanzada." = "내 음악 듣기는 무료입니다. Plus는 월 %@ 또는 평생 %@이며 더 많은 디자인, 지난 요약, 이퀄라이저, 크로스페이드, 고급 정리 기능을 제공합니다.";
 "Escuchas" = "재생 횟수";
 "Escuchas registradas" = "기록된 재생";
 "Eso son %lld horas." = "%lld시간이에요.";
 "Esta canción no tiene letra" = "이 곡에는 가사가 없습니다";
 "Esta semana" = "이번 주";
+"Este periodo está guardado" = "이 기간은 저장되어 있습니다";
 "Estilo" = "스타일";
 "Está en: %@" = "포함된 곳: %@";
 "Etiquetas" = "태그";
@@ -233,8 +244,10 @@
 "Fucsia" = "자홍";
 "Fuente" = "글꼴";
 "Fundido entre canciones" = "곡 간 크로스페이드";
+"Fundido entre canciones, ecualizador, volumen igualado, velocidad y tono." = "크로스페이드, 이퀄라이저, 음량 평준화, 속도와 음정.";
 "Fundido, sin cortes, ecualizador e igualar volumen." = "크로스페이드, 끊김 없이, 이퀄라이저, 볼륨 평준화.";
 "Fundido: cuando una canción está acabando, baja de volumen mientras empieza la siguiente. «Sin cortes» enlaza las canciones sin silencio (álbumes en directo, mezclas); solo funciona con el fundido desactivado." = "크로스페이드: 곡이 끝날 때 볼륨이 줄면서 다음 곡이 시작됩니다. ‘끊김 없이’는 곡 사이에 무음 없이 이어 줍니다(라이브 앨범, 믹스). 크로스페이드를 끈 경우에만 작동합니다.";
+"Gestionar suscripción" = "구독 관리";
 "Gestos" = "제스처";
 "Grafito" = "그래파이트";
 "Graves" = "저음";
@@ -274,10 +287,13 @@
 "Izquierda" = "왼쪽";
 "La canción que suena, con sus controles." = "재생 중인 곡과 컨트롤.";
 "La cola está vacía" = "대기열이 비어 있습니다";
+"La compra está pendiente de aprobación." = "구매 승인을 기다리고 있습니다.";
 "La mayoría de la música está a 44,1 kHz. Las de otra frecuencia (sobre todo 48 kHz, típica de vídeos de YouTube) ahora deberían sonar bien, pero si alguna se salta, son las primeras que conviene volver a descargar." = "대부분의 음악은 44.1 kHz입니다. 다른 레이트(특히 YouTube 영상에 흔한 48 kHz)의 곡도 이제 잘 재생되지만, 건너뛰는 곡이 있다면 먼저 다시 받아 보세요.";
+"La opción mensual se renueva sola hasta que la canceles en los ajustes de tu cuenta de Apple. La de por vida se paga una sola vez." = "월간 옵션은 Apple 계정 설정에서 취소할 때까지 자동으로 갱신됩니다. 평생 이용권은 한 번만 결제합니다.";
 "La que más: %@" = "가장 많이 들은 곡: %@";
 "Las canciones cuyo álbum se llama así no salen como un álbum más: tienen su propia casilla en Álbumes (si la activas) y su apartado en Biblioteca." = "앨범 이름이 이것인 곡은 일반 앨범으로 나오지 않고, 앨범에 별도 칸(켠 경우)과 보관함에 별도 항목이 생깁니다.";
 "Las colaboraciones («Bruno Mars, Anderson .Paak», «Ye feat. …») se separan en cada artista. Aquí pones los nombres que llevan coma o «&» y son un solo artista, como «Tyler, The Creator»." = "콜라보(‘Bruno Mars, Anderson .Paak’, ‘Ye feat. …’)는 각 아티스트로 나뉩니다. 쉼표나 ‘&’가 있지만 한 아티스트인 이름(예: ‘Tyler, The Creator’)을 여기에 넣으세요.";
+"Las compras funcionarán cuando la app esté en la App Store." = "앱이 App Store에 출시되면 구매할 수 있습니다.";
 "Lavanda" = "라벤더";
 "Le has dado al play" = "재생 버튼을 누른 횟수";
 "Letra encontrada. Revísala y pulsa Guardar." = "가사를 찾았습니다. 확인하고 저장을 누르세요.";
@@ -290,13 +306,16 @@
 "Lista inteligente" = "스마트 목록";
 "Listas" = "목록";
 "Listas inteligentes" = "스마트 목록";
+"Listas inteligentes, varias colas, playlists que se ordenan solas y editar muchas etiquetas a la vez." = "스마트 목록, 여러 대기열, 자동 정렬 플레이리스트, 태그 일괄 편집.";
 "Listas y playlists" = "목록과 플레이리스트";
+"Lo de ver la app sin Plus solo te sale a ti, para probarla como la verá la gente." = "Plus 없이 보기 옵션은 나에게만 표시되며, 다른 사람이 보는 그대로 시험해 볼 수 있습니다.";
 "Lo que más escuchas" = "가장 많이 듣는 음악";
 "Lo que más pones" = "가장 많이 들은 앨범";
 "Lo que más suena es" = "가장 많이 들은 장르";
 "Lo que más: %@" = "가장 많이: %@";
 "Lo que ocultes no sale en ningún sitio de la app, pero no se borra. También puedes ocultar una canción desde su menú ⋯." = "숨긴 항목은 앱 어디에도 나오지 않지만 삭제되지는 않습니다. 곡의 ⋯ 메뉴에서도 숨길 수 있습니다.";
 "Lo último que pusiste" = "마지막으로 재생한 곡";
+"Los códigos funcionarán cuando la app esté en la App Store." = "앱이 App Store에 출시되면 코드를 사용할 수 있습니다.";
 "Los últimos 15 segundos la música se va apagando en vez de cortarse de golpe." = "마지막 15초 동안 음악이 갑자기 끊기지 않고 서서히 줄어듭니다.";
 "Manualmente" = "직접";
 "Marcar" = "표시";
@@ -308,6 +327,7 @@
 "Menos de 128 kbps" = "128kbps 미만";
 "Menos de 300 px" = "300px 미만";
 "Menos reproducidas primero" = "적게 재생한 곡 먼저";
+"Mensual" = "월간";
 "Menta" = "민트";
 "Mes" = "월";
 "Meses" = "월";
@@ -329,6 +349,7 @@
 "Mostrar la letra" = "가사 보기";
 "Mostrar los nombres" = "이름 표시";
 "Mostrar primero" = "먼저 보기";
+"My Music Plus, redes sociales y contacto." = "My Music Plus, 소셜 미디어 및 문의.";
 "Más" = "더 보기";
 "Más antiguas primero" = "오래된 순";
 "Más cortas primero" = "짧은 곡 먼저";
@@ -352,6 +373,8 @@
 "No la he encontrado en internet." = "인터넷에서 찾지 못했습니다.";
 "No podrás entrar en %@" = "%@에 들어갈 수 없습니다";
 "No reproducidas" = "재생 안 함";
+"No se ha encontrado ninguna compra con tu cuenta de Apple." = "Apple 계정에서 구매 내역을 찾을 수 없습니다.";
+"No se ha podido completar la compra. Inténtalo otra vez." = "구매를 완료하지 못했습니다. 다시 시도하세요.";
 "No separar" = "나누지 않기";
 "No suena nada" = "재생 중인 곡 없음";
 "No tienen imagen" = "이미지 없음";
@@ -374,11 +397,13 @@
 "Ocultas (%lld)" = "숨김 (%lld)";
 "Ordenar" = "순서 변경";
 "Ordenar por" = "정렬 기준";
+"Organización avanzada" = "고급 정리 기능";
 "Original" = "원래대로";
 "Oscuro" = "다크";
 "Oscuro, verde, botón blanco grande" = "어둡게, 초록, 큰 흰색 버튼";
 "Oscuro, verde, carátulas grandes" = "어둡게, 초록, 큰 앨범 아트";
 "Para descubrir" = "둘러볼 앨범";
+"Para siempre" = "평생";
 "Para ti" = "나를 위한 추천";
 "Parar dentro de…" = "…후 정지";
 "Parar después de esta canción" = "이 곡 다음에 정지";
@@ -419,6 +444,7 @@
 "REPRODUCIENDO DESDE" = "재생 위치";
 "Recientes" = "최근 항목";
 "Recién añadidos" = "방금 추가됨";
+"Redes y contacto" = "소셜 미디어 및 문의";
 "Reglas" = "규칙";
 "Reintentar las no encontradas" = "못 찾은 곡 다시 시도";
 "Reproducciones" = "재생 횟수";
@@ -431,6 +457,7 @@
 "Reproducir o pausar" = "재생 또는 일시정지";
 "Reproductor" = "플레이어";
 "Resolución de la carátula. Por debajo de 300 px se ve borrosa en la pantalla de Sonando; a partir de 600 px se ve bien." = "앨범 아트 해상도입니다. 300px 미만은 재생 중 화면에서 흐리게 보이고, 600px 이상이면 선명합니다.";
+"Restaurar compras" = "구매 복원";
 "Restaurar la lista original" = "원래 목록 복원";
 "Rojo" = "빨강";
 "Rosa" = "분홍";
@@ -448,6 +475,7 @@
 "Si subes mucho las bandas y se oye distorsionado, baja un poco el preamplificador." = "밴드를 많이 올려 소리가 찌그러지면 프리앰프를 조금 낮추세요.";
 "Siempre" = "전체";
 "Siguiente canción" = "다음 곡";
+"Sin Plus puedes guardar hasta 3." = "Plus가 없으면 최대 3개까지 저장할 수 있습니다.";
 "Sin año" = "연도 없음";
 "Sin cambios" = "변경 사항 없음";
 "Sin carátula" = "앨범 아트 없음";
@@ -463,6 +491,7 @@
 "Sonando ahora" = "지금 재생 중";
 "Sonando · %lld canciones" = "재생 중 · %lld곡";
 "Sonido" = "사운드";
+"Sonido a tu gusto" = "내 취향대로 듣는 사운드";
 "Subir o bajar el tono" = "음정 올리거나 내리기";
 "Tamaño" = "크기";
 "Tarjetas" = "카드";
@@ -487,7 +516,9 @@
 "Todo" = "전체";
 "Todo %@" = "%@ 전체";
 "Todo en aleatorio" = "전체 셔플";
+"Todos los diseños" = "모든 디자인";
 "Todos los álbumes" = "모든 앨범";
+"Todos tus resúmenes" = "모든 요약";
 "Tono" = "음정";
 "Tras %lld canciones" = "%lld곡 후";
 "Tu artista favorito" = "가장 좋아하는 아티스트";
@@ -495,6 +526,7 @@
 "Tu biblioteca" = "내 라이브러리";
 "Tu canción del momento" = "지금 나의 노래";
 "Tu canción nº 1" = "나의 1위 곡";
+"Tu música, del todo a tu manera." = "내 음악을 온전히 내 방식대로.";
 "Tu música, en resumen" = "나의 음악 요약";
 "Tu playlist más escuchada" = "가장 많이 들은 플레이리스트";
 "Tu resumen" = "나의 요약";
@@ -508,6 +540,7 @@
 "Tus álbumes más escuchados" = "가장 많이 들은 앨범";
 "Título" = "제목";
 "Títulos grandes" = "큰 제목";
+"Un solo pago" = "한 번만 결제";
 "Una canción cuenta como escuchada cuando oyes al menos la mitad (o 4 minutos si es muy larga)." = "곡의 절반 이상(아주 긴 곡은 4분)을 들으면 들은 것으로 셉니다.";
 "Una canción cuenta cuando escuchas al menos la mitad." = "절반 이상 들으면 셉니다.";
 "Vaciar" = "비우기";
@@ -516,10 +549,14 @@
 "Veces escuchada" = "재생 횟수";
 "Velocidad" = "속도";
 "Velocidad y tono" = "속도와 음정";
+"Ver Plus" = "Plus 보기";
+"Ver la app como sin Plus" = "Plus 없는 상태로 보기";
 "Ver la carátula en grande" = "앨범 아트 크게 보기";
 "Ver mi resumen" = "내 요약 보기";
 "Ver otra vez" = "다시 보기";
+"Ver qué incluye" = "포함된 기능 보기";
 "Verde" = "초록";
+"Versión %@" = "버전 %@";
 "Vinilo" = "바이닐";
 "Voces" = "보컬";
 "Volumen" = "볼륨";
@@ -528,8 +565,10 @@
 "Volver a leer las etiquetas de todas las canciones" = "모든 곡의 태그 다시 읽기";
 "Volver a lo normal" = "원래대로";
 "Volver al diseño original" = "원래 디자인으로 되돌리기";
+"Vuelve a cualquier semana, mes o año pasado, con sus canciones." = "지난 어느 주, 달, 해든 그때의 노래와 함께 다시 볼 수 있어요.";
 "Vuelve a escuchar" = "다시 듣기";
 "Y ahora, los álbumes" = "이제 앨범";
+"Ya tienes Plus. ¡Gracias!" = "Plus를 사용 중입니다. 감사합니다!";
 "Z → A" = "ㅎ → ㄱ";
 "canciones" = "곡";
 "contiene" = "포함";
@@ -546,6 +585,7 @@
 "semitonos" = "반음";
 "sí" = "예";
 "veces" = "번";
+"¡Listo! Ya tienes Plus." = "완료! 이제 Plus를 사용할 수 있습니다.";
 "¿Borrar esta canción del iPhone?" = "이 곡을 iPhone에서 삭제할까요?";
 "¿Borrar «%@»?" = "‘%@’을(를) 삭제할까요?";
 "Álbum" = "앨범";

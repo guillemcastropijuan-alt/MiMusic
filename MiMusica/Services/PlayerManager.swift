@@ -85,8 +85,7 @@ final class PlayerManager {
     init(stats: StatsStore) {
         self.stats = stats
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
-        audio.applyEQ(eqSettings)
-        audio.setSpeed(playbackRate, pitch: pitchSemitones)
+        applyPlus()
         audio.onFinished = { [weak self] in self?.trackDidFinish() }
         audio.onGaplessAdvance = { [weak self] token in self?.gaplessAdvanced(to: token) }
         audio.onEngineReset = { [weak self] in self?.engineWasReset() }
@@ -540,7 +539,7 @@ final class PlayerManager {
     // MARK: - Carga de canciones
 
     private func track(for song: Song) -> AudioEngine.Track {
-        let gain = normalizeVolume ? (LoudnessStore.shared.gain(for: song.id) ?? 0) : 0
+        let gain = normalizeNow ? (LoudnessStore.shared.gain(for: song.id) ?? 0) : 0
         return AudioEngine.Track(url: song.url, gainDB: gain, token: song.id)
     }
 
@@ -633,6 +632,19 @@ final class PlayerManager {
         if value { prepareLoudness() }
     }
 
+    // MARK: - Plus: lo que has elegido se guarda siempre, pero solo suena si tienes Plus
+
+    var fadeNow: Double { PlusStore.shared.isPlus ? crossfadeSeconds : 0 }
+    var normalizeNow: Bool { PlusStore.shared.isPlus && normalizeVolume }
+
+    func applyPlus() {
+        let on = PlusStore.shared.isPlus
+        var eq = eqSettings
+        if !on { eq.enabled = false }
+        audio.applyEQ(eq)
+        audio.setSpeed(on ? playbackRate : 1, pitch: on ? pitchSemitones : 0)
+    }
+
     // MARK: - Velocidad y tono
 
     private(set) var playbackRate: Float = UserDefaults.standard.object(forKey: "playbackRate") as? Float ?? 1
@@ -641,7 +653,7 @@ final class PlayerManager {
     func setSpeed(rate: Float? = nil, pitch: Float? = nil) {
         if let rate { playbackRate = min(max(rate, 0.5), 2) }
         if let pitch { pitchSemitones = min(max(pitch, -12), 12) }
-        audio.setSpeed(playbackRate, pitch: pitchSemitones)
+        applyPlus()
         UserDefaults.standard.set(playbackRate, forKey: "playbackRate")
         UserDefaults.standard.set(pitchSemitones, forKey: "pitchSemitones")
         updateNowPlaying()
@@ -649,7 +661,7 @@ final class PlayerManager {
 
     func setEQ(_ settings: EQSettings) {
         eqSettings = settings
-        audio.applyEQ(settings)
+        applyPlus()
         if let data = try? JSONEncoder().encode(settings) {
             UserDefaults.standard.set(data, forKey: "eqSettings")
         }
@@ -657,7 +669,7 @@ final class PlayerManager {
 
     /// Mide el volumen de la canción actual y de las dos siguientes (si no lo estaba)
     private func prepareLoudness() {
-        guard normalizeVolume, !queue.isEmpty else { return }
+        guard normalizeNow, !queue.isEmpty else { return }
         let songs = (0..<3).compactMap { offset -> Song? in
             let i = index + offset
             return queue.indices.contains(i) ? queue[i] : nil
@@ -671,7 +683,7 @@ final class PlayerManager {
 
     /// Prepara la siguiente canción en los últimos segundos para que entre sin corte
     private func maybePreloadNext() {
-        guard gapless, preloadedIndex == nil, crossfadeSeconds == 0, repeatMode != .one,
+        guard gapless, preloadedIndex == nil, fadeNow == 0, repeatMode != .one,
               sleepSongsLeft != 1, duration > 0, duration - currentTime < 10,
               let n = nextIndexForAutoAdvance() else { return }
         if audio.preloadNext(track(for: queue[n])) {
@@ -689,7 +701,7 @@ final class PlayerManager {
     }
 
     private func maybeStartCrossfade() {
-        let fade = crossfadeSeconds
+        let fade = fadeNow
         guard fade > 0, !audio.isCrossfading, isPlaying, repeatMode != .one, sleepSongsLeft != 1,
               duration > fade * 2, currentTime >= duration - fade,
               let nextIndex = nextIndexForAutoAdvance() else { return }
@@ -837,7 +849,7 @@ final class PlayerManager {
             MPMediaItemPropertyAlbumTitle: song.album,
             MPMediaItemPropertyPlaybackDuration: duration,
             MPNowPlayingInfoPropertyElapsedPlaybackTime: currentTime,
-            MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? Double(playbackRate) : 0.0
+            MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? Double(PlusStore.shared.isPlus ? playbackRate : 1) : 0.0
         ]
         if let image = ArtworkCache.shared.image(for: song) {
             info[MPMediaItemPropertyArtwork] = Self.makeArtwork(image)

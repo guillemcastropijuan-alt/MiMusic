@@ -46,7 +46,11 @@ struct SearchView: View {
             if q.isEmpty && !library.songs.isEmpty {
                 Section {
                     Button {
-                        player.playInNewQueue(library.songs, from: loc("Aleatorio"), shuffle: true)
+                        if PlusStore.shared.isPlus {
+                            player.playInNewQueue(library.songs, from: loc("Aleatorio"), shuffle: true)
+                        } else {
+                            player.shufflePlay(library.songs, from: loc("Aleatorio"))
+                        }
                     } label: {
                         Label("Todo en aleatorio", systemImage: "shuffle")
                             .font(.headline)

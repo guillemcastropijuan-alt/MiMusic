@@ -162,7 +162,7 @@ struct ListsView: View {
                     }
                 }
 
-                Button { newSmartList = SmartList() } label: {
+                Button { if PlusStore.shared.require() { newSmartList = SmartList() } } label: {
                     Label("Nueva lista inteligente", systemImage: "plus")
                 }
             } header: {

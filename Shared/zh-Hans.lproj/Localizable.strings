@@ -1,6 +1,7 @@
 /* Mi Música — traducción (zh-Hans). Clave = texto en español. */
 
 "%+.1f dB" = "%+.1f dB";
+"%@ al mes" = "每月 %@";
 "%lld años" = "%lld 个年份";
 "%lld canciones" = "%lld 首歌曲";
 "%lld canciones distintas" = "%lld 首不同的歌曲";
@@ -24,6 +25,7 @@
 "Abajo" = "底部";
 "Abre My Music" = "打开 My Music";
 "Activa las que quieras ver y arrastra ☰ para cambiar el orden. Con menos pestañas, los iconos son más grandes." = "打开你想看的标签，拖动 ☰ 调整顺序。标签越少，图标越大。";
+"Activado" = "已启用";
 "Activar ecualizador" = "开启均衡器";
 "Acústica" = "原声";
 "Agregadas recientemente" = "最近添加";
@@ -130,6 +132,7 @@
 "Cambiar la velocidad no cambia el tono, y al revés. Útil para practicar o sacar una canción de oído." = "改变速度不会改变音调，反之亦然。适合练习或扒歌。";
 "Cambiar nombre" = "重命名";
 "Campo" = "字段";
+"Cancela cuando quieras" = "随时取消";
 "Cancelar" = "取消";
 "Cancelar temporizador" = "取消定时";
 "Canciones" = "歌曲";
@@ -139,6 +142,7 @@
 "Canciones, álbumes o artistas" = "歌曲、专辑或艺人";
 "Canción" = "歌曲";
 "Canción anterior" = "上一首";
+"Canjear código" = "兑换代码";
 "Carátula" = "封面";
 "Carátula de la canción" = "歌曲封面";
 "Carátula del álbum" = "专辑封面";
@@ -158,8 +162,12 @@
 "Compartir" = "分享";
 "Completar con internet" = "从网络补全";
 "Completo" = "完整";
+"Con Plus puedes volver a cualquier semana, mes o año y escuchar sus canciones." = "使用 Plus，你可以重温任意一周、一月或一年并播放其中的歌曲。";
+"Con prueba gratis" = "含免费试用";
+"Condiciones de uso" = "使用条款";
 "Condición" = "条件";
 "Coral" = "珊瑚色";
+"Correo" = "邮箱";
 "Crear" = "创建";
 "Crear tarjetas para compartir" = "创建分享卡片";
 "Cristal, barra flotante, rojo" = "玻璃、悬浮栏、红色";
@@ -183,6 +191,7 @@
 "Discos que giran, todo redondo" = "旋转唱片，全部圆形";
 "Diseño" = "设计";
 "Diseño %lld" = "设计 %lld";
+"Diseños 1 a 4, fondos de color y tus propios diseños sin límite." = "设计 1 至 4、彩色背景，以及无限个自己的设计。";
 "Duración" = "时长";
 "Duración (min)" = "时长（分钟）";
 "Ecualizador" = "均衡器";
@@ -209,11 +218,13 @@
 "Escuchada hace (días)" = "播放于（天前）";
 "Escuchadas recientemente" = "最近播放";
 "Escuchado recientemente" = "最近播放";
+"Escuchar tu música es gratis. Plus cuesta %@ al mes o %@ para siempre, y añade más diseños, tus resúmenes pasados, ecualizador, fundido y organización avanzada." = "听你自己的音乐是免费的。Plus 每月 %@，或终身 %@，可获得更多设计、过往回顾、均衡器、交叉淡化和高级整理功能。";
 "Escuchas" = "播放次数";
 "Escuchas registradas" = "已记录的播放";
 "Eso son %lld horas." = "相当于 %lld 小时。";
 "Esta canción no tiene letra" = "这首歌没有歌词";
 "Esta semana" = "本周";
+"Este periodo está guardado" = "此时段已保存";
 "Estilo" = "风格";
 "Está en: %@" = "所在歌单：%@";
 "Etiquetas" = "标签";
@@ -233,8 +244,10 @@
 "Fucsia" = "品红";
 "Fuente" = "字体";
 "Fundido entre canciones" = "歌曲淡入淡出";
+"Fundido entre canciones, ecualizador, volumen igualado, velocidad y tono." = "交叉淡化、均衡器、音量均衡、速度和音调。";
 "Fundido, sin cortes, ecualizador e igualar volumen." = "淡入淡出、无缝、均衡器和音量均衡。";
 "Fundido: cuando una canción está acabando, baja de volumen mientras empieza la siguiente. «Sin cortes» enlaza las canciones sin silencio (álbumes en directo, mezclas); solo funciona con el fundido desactivado." = "淡入淡出：歌曲快结束时音量降低，同时下一首开始。“无缝”让歌曲之间没有静音（现场专辑、混音）；仅在关闭淡入淡出时有效。";
+"Gestionar suscripción" = "管理订阅";
 "Gestos" = "手势";
 "Grafito" = "石墨色";
 "Graves" = "低音";
@@ -274,10 +287,13 @@
 "Izquierda" = "左侧";
 "La canción que suena, con sus controles." = "正在播放的歌曲及其控制。";
 "La cola está vacía" = "队列为空";
+"La compra está pendiente de aprobación." = "购买正在等待批准。";
 "La mayoría de la música está a 44,1 kHz. Las de otra frecuencia (sobre todo 48 kHz, típica de vídeos de YouTube) ahora deberían sonar bien, pero si alguna se salta, son las primeras que conviene volver a descargar." = "大部分音乐为 44.1 kHz。其他采样率的歌曲（尤其是 YouTube 视频常见的 48 kHz）现在应能正常播放；如果有歌被跳过，最好先重新下载这些。";
+"La opción mensual se renueva sola hasta que la canceles en los ajustes de tu cuenta de Apple. La de por vida se paga una sola vez." = "月度订阅会自动续订，直到你在 Apple 账户设置中取消。终身版只需付款一次。";
 "La que más: %@" = "最常听：%@";
 "Las canciones cuyo álbum se llama así no salen como un álbum más: tienen su propia casilla en Álbumes (si la activas) y su apartado en Biblioteca." = "专辑名为此名称的歌曲不会作为普通专辑显示：它们在专辑中有自己的格子（如已开启），并在资料库中有单独分类。";
 "Las colaboraciones («Bruno Mars, Anderson .Paak», «Ye feat. …») se separan en cada artista. Aquí pones los nombres que llevan coma o «&» y son un solo artista, como «Tyler, The Creator»." = "合作歌曲（“Bruno Mars, Anderson .Paak”“Ye feat. …”）会拆分到每位艺人。在这里填写带逗号或“&”但其实是同一位艺人的名字，比如“Tyler, The Creator”。";
+"Las compras funcionarán cuando la app esté en la App Store." = "应用上架 App Store 后即可购买。";
 "Lavanda" = "薰衣草色";
 "Le has dado al play" = "你按下播放";
 "Letra encontrada. Revísala y pulsa Guardar." = "已找到歌词。检查后点“保存”。";
@@ -290,13 +306,16 @@
 "Lista inteligente" = "智能歌单";
 "Listas" = "歌单";
 "Listas inteligentes" = "智能歌单";
+"Listas inteligentes, varias colas, playlists que se ordenan solas y editar muchas etiquetas a la vez." = "智能列表、多个队列、自动排序的播放列表，以及批量编辑标签。";
 "Listas y playlists" = "列表和歌单";
+"Lo de ver la app sin Plus solo te sale a ti, para probarla como la verá la gente." = "只有你能看到\"无 Plus 查看\"选项，用于以他人的视角测试应用。";
 "Lo que más escuchas" = "你最常听";
 "Lo que más pones" = "你最常听的";
 "Lo que más suena es" = "你最常听的是";
 "Lo que más: %@" = "最常听：%@";
 "Lo que ocultes no sale en ningún sitio de la app, pero no se borra. También puedes ocultar una canción desde su menú ⋯." = "隐藏的内容不会出现在 App 任何地方，但不会被删除。也可以在歌曲的 ⋯ 菜单中隐藏。";
 "Lo último que pusiste" = "上次播放";
+"Los códigos funcionarán cuando la app esté en la App Store." = "应用上架 App Store 后即可使用兑换码。";
 "Los últimos 15 segundos la música se va apagando en vez de cortarse de golpe." = "最后 15 秒音乐会逐渐变弱，而不是突然停止。";
 "Manualmente" = "手动";
 "Marcar" = "标记";
@@ -308,6 +327,7 @@
 "Menos de 128 kbps" = "低于 128 kbps";
 "Menos de 300 px" = "小于 300 px";
 "Menos reproducidas primero" = "最少播放优先";
+"Mensual" = "按月";
 "Menta" = "薄荷色";
 "Mes" = "月";
 "Meses" = "月份";
@@ -329,6 +349,7 @@
 "Mostrar la letra" = "显示歌词";
 "Mostrar los nombres" = "显示名称";
 "Mostrar primero" = "优先显示";
+"My Music Plus, redes sociales y contacto." = "My Music Plus、社交媒体和联系方式。";
 "Más" = "更多";
 "Más antiguas primero" = "最早优先";
 "Más cortas primero" = "最短优先";
@@ -352,6 +373,8 @@
 "No la he encontrado en internet." = "网上没有找到。";
 "No podrás entrar en %@" = "你将无法进入%@";
 "No reproducidas" = "从未播放";
+"No se ha encontrado ninguna compra con tu cuenta de Apple." = "未找到你的 Apple 账户的购买记录。";
+"No se ha podido completar la compra. Inténtalo otra vez." = "购买未完成，请重试。";
 "No separar" = "不拆分";
 "No suena nada" = "没有在播放";
 "No tienen imagen" = "没有图片";
@@ -374,11 +397,13 @@
 "Ocultas (%lld)" = "已隐藏（%lld）";
 "Ordenar" = "排序";
 "Ordenar por" = "排序方式";
+"Organización avanzada" = "高级整理";
 "Original" = "原始";
 "Oscuro" = "深色";
 "Oscuro, verde, botón blanco grande" = "深色、绿色、白色大按钮";
 "Oscuro, verde, carátulas grandes" = "深色、绿色、大封面";
 "Para descubrir" = "发现";
+"Para siempre" = "终身";
 "Para ti" = "为你推荐";
 "Parar dentro de…" = "在…后停止";
 "Parar después de esta canción" = "播完这首后停止";
@@ -419,6 +444,7 @@
 "REPRODUCIENDO DESDE" = "播放来源";
 "Recientes" = "最近";
 "Recién añadidos" = "刚刚添加";
+"Redes y contacto" = "社交媒体与联系方式";
 "Reglas" = "规则";
 "Reintentar las no encontradas" = "重试未找到的";
 "Reproducciones" = "播放次数";
@@ -431,6 +457,7 @@
 "Reproducir o pausar" = "播放或暂停";
 "Reproductor" = "播放器";
 "Resolución de la carátula. Por debajo de 300 px se ve borrosa en la pantalla de Sonando; a partir de 600 px se ve bien." = "封面分辨率。低于 300 px 在正在播放中会模糊；600 px 以上效果良好。";
+"Restaurar compras" = "恢复购买";
 "Restaurar la lista original" = "恢复原始列表";
 "Rojo" = "红色";
 "Rosa" = "粉色";
@@ -448,6 +475,7 @@
 "Si subes mucho las bandas y se oye distorsionado, baja un poco el preamplificador." = "如果频段调得太高出现失真，请稍微降低前级放大。";
 "Siempre" = "全部";
 "Siguiente canción" = "下一首";
+"Sin Plus puedes guardar hasta 3." = "没有 Plus 时最多可保存 3 个。";
 "Sin año" = "无年份";
 "Sin cambios" = "没有更改";
 "Sin carátula" = "无封面";
@@ -463,6 +491,7 @@
 "Sonando ahora" = "正在播放";
 "Sonando · %lld canciones" = "正在播放 · %lld 首歌曲";
 "Sonido" = "声音";
+"Sonido a tu gusto" = "随心调音";
 "Subir o bajar el tono" = "升高或降低音调";
 "Tamaño" = "大小";
 "Tarjetas" = "卡片";
@@ -487,7 +516,9 @@
 "Todo" = "全部";
 "Todo %@" = "%@ 全部";
 "Todo en aleatorio" = "全部随机播放";
+"Todos los diseños" = "所有设计";
 "Todos los álbumes" = "所有专辑";
+"Todos tus resúmenes" = "所有回顾";
 "Tono" = "音调";
 "Tras %lld canciones" = "%lld 首歌后";
 "Tu artista favorito" = "你最爱的艺人";
@@ -495,6 +526,7 @@
 "Tu biblioteca" = "你的音乐库";
 "Tu canción del momento" = "你的当下之歌";
 "Tu canción nº 1" = "你的第 1 名歌曲";
+"Tu música, del todo a tu manera." = "你的音乐，完全由你做主。";
 "Tu música, en resumen" = "你的音乐回顾";
 "Tu playlist más escuchada" = "你最常听的歌单";
 "Tu resumen" = "你的回顾";
@@ -508,6 +540,7 @@
 "Tus álbumes más escuchados" = "你最常听的专辑";
 "Título" = "标题";
 "Títulos grandes" = "大标题";
+"Un solo pago" = "一次性付款";
 "Una canción cuenta como escuchada cuando oyes al menos la mitad (o 4 minutos si es muy larga)." = "至少听完一半（很长的歌听满 4 分钟）才算播放一次。";
 "Una canción cuenta cuando escuchas al menos la mitad." = "至少听完一半才算一次。";
 "Vaciar" = "清空";
@@ -516,10 +549,14 @@
 "Veces escuchada" = "播放次数";
 "Velocidad" = "速度";
 "Velocidad y tono" = "速度和音调";
+"Ver Plus" = "查看 Plus";
+"Ver la app como sin Plus" = "以无 Plus 的方式查看";
 "Ver la carátula en grande" = "放大查看封面";
 "Ver mi resumen" = "查看我的回顾";
 "Ver otra vez" = "再看一遍";
+"Ver qué incluye" = "查看包含内容";
 "Verde" = "绿色";
+"Versión %@" = "版本 %@";
 "Vinilo" = "黑胶";
 "Voces" = "人声";
 "Volumen" = "音量";
@@ -528,8 +565,10 @@
 "Volver a leer las etiquetas de todas las canciones" = "重新读取所有歌曲的标签";
 "Volver a lo normal" = "恢复正常";
 "Volver al diseño original" = "恢复原始设计";
+"Vuelve a cualquier semana, mes o año pasado, con sus canciones." = "重温过去任意一周、一月或一年及其歌曲。";
 "Vuelve a escuchar" = "再听一次";
 "Y ahora, los álbumes" = "接下来是专辑";
+"Ya tienes Plus. ¡Gracias!" = "你已拥有 Plus，谢谢！";
 "Z → A" = "Z → A";
 "canciones" = "首歌曲";
 "contiene" = "包含";
@@ -546,6 +585,7 @@
 "semitonos" = "半音";
 "sí" = "是";
 "veces" = "次";
+"¡Listo! Ya tienes Plus." = "完成！你已拥有 Plus。";
 "¿Borrar esta canción del iPhone?" = "要从 iPhone 删除这首歌吗？";
 "¿Borrar «%@»?" = "删除“%@”？";
 "Álbum" = "专辑";

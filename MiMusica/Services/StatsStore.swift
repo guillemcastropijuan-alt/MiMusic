@@ -110,6 +110,20 @@ final class StatsStore {
         return i.end > Date()
     }
 
+    /// Sin Plus se ve el periodo de ahora y unos días más al acabar (2 la semana,
+    /// 7 el mes y todo enero el año). Las escuchas se guardan siempre.
+    func isLocked(_ r: StatsRange) -> Bool {
+        guard !PlusStore.shared.isPlus, let end = interval(r)?.end else { return false }
+        let until: Date?
+        switch r.kind {
+        case .week: until = calendar.date(byAdding: .day, value: 2, to: end)
+        case .month: until = calendar.date(byAdding: .day, value: 7, to: end)
+        case .year: until = calendar.date(byAdding: .month, value: 1, to: end)
+        case .all: until = nil
+        }
+        return until.map { Date() >= $0 } ?? false
+    }
+
     func title(_ r: StatsRange) -> String {
         let now = Date()
         let formatter = DateFormatter()

@@ -19,7 +19,8 @@ struct StatsView: View {
     @ViewBuilder
     private var bodyContent: some View {
         let range = selected ?? stats.range(kind: .month)
-        let summary = stats.summary(range: range, songs: library.songs,
+        let locked = stats.isLocked(range)
+        let summary = stats.summary(range: range, songs: locked ? [] : library.songs,
                                     splitArtists: library.splitArtists)
         let topSongs = summary.topSongs.map(\.song)
 
@@ -61,6 +62,11 @@ struct StatsView: View {
                 }
                 .buttonStyle(.borderless)
 
+                if locked {
+                    lockedCard
+                        .listRowSeparator(.hidden)
+                        .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12))
+                } else {
                 // Tarjeta resumen (estilo "wrapped")
                 VStack(alignment: .leading, spacing: 14) {
                     Text(stats.title(range).uppercased())
@@ -118,9 +124,12 @@ struct StatsView: View {
                     .listRowSeparator(.hidden)
                     .listRowInsets(EdgeInsets(top: 2, leading: 12, bottom: 8, trailing: 12))
                 }
+                }
             }
 
-            if summary.plays == 0 {
+            if locked {
+                EmptyView()
+            } else if summary.plays == 0 {
                 Section {
                     ContentUnavailableView("Sin escuchas en este periodo",
                                            systemImage: "chart.bar",
@@ -187,6 +196,31 @@ struct StatsView: View {
             AddToPlaylistSheet(songIDs: [song.id])
         }
     }
+
+    /// Periodo pasado sin Plus: está guardado, pero no se ve
+    private var lockedCard: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "lock.fill").font(.title.weight(.bold))
+            Text("Este periodo está guardado").font(.headline)
+            Text("Con Plus puedes volver a cualquier semana, mes o año y escuchar sus canciones.")
+                .font(.subheadline)
+                .foregroundStyle(.white.opacity(0.85))
+                .multilineTextAlignment(.center)
+            Button { PlusStore.shared.presentPaywall() } label: {
+                Text("Ver Plus")
+                    .font(.headline)
+                    .foregroundStyle(.purple)
+                    .padding(.horizontal, 26)
+                    .padding(.vertical, 10)
+                    .background(Capsule().fill(.white))
+            }
+            .buttonStyle(.borderless)
+        }
+        .foregroundStyle(.white)
+        .frame(maxWidth: .infinity)
+        .padding(22)
+        .background(PlusBadge.gradient, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
 }
 
 /// Selector rápido: años → meses → semanas, con las escuchas de cada periodo
@@ -239,7 +273,7 @@ private struct MonthsList: View {
             Section {
                 PeriodRow(title: loc("Todo %@", stats.title(year)),
                           count: stats.months(in: year).reduce(0) { $0 + $1.count },
-                          bold: true) {
+                          bold: true, locked: stats.isLocked(year)) {
                     onChoose(year)
                 }
             }
@@ -269,13 +303,13 @@ private struct WeeksList: View {
 
         List {
             Section {
-                PeriodRow(title: loc("Todo %@", stats.shortTitle(month).lowercased()), count: monthCount, bold: true) {
+                PeriodRow(title: loc("Todo %@", stats.shortTitle(month).lowercased()), count: monthCount, bold: true, locked: stats.isLocked(month)) {
                     onChoose(month)
                 }
             }
             Section("Semanas") {
                 ForEach(stats.weeks(in: month)) { week in
-                    PeriodRow(title: stats.shortTitle(week.range), count: week.count) {
+                    PeriodRow(title: stats.shortTitle(week.range), count: week.count, locked: stats.isLocked(week.range)) {
                         onChoose(week.range)
                     }
                 }
@@ -305,12 +339,14 @@ private struct PeriodRow: View {
     let title: String
     let count: Int
     var bold = false
+    var locked = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack {
                 Text(ui: title).fontWeight(bold ? .semibold : .regular)
+                if locked { Image(systemName: "lock.fill").font(.caption).foregroundStyle(.secondary) }
                 Spacer()
                 Text("\(count) escuchas")
                     .font(.subheadline.monospacedDigit())

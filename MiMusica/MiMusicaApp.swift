@@ -63,6 +63,11 @@ struct MiMusicaApp: App {
                 .preferredColorScheme(settings.prefs.colorMode == "dark" ? .dark
                                       : settings.prefs.colorMode == "light" ? .light : nil)
                 .task { await library.rescan() }
+                .task { await PlusStore.shared.start() }
+                .onChange(of: PlusStore.shared.isPlus, initial: true) { _, on in
+                    settings.plusChanged(on)
+                    player.applyPlus()
+                }
                 .onChange(of: library.isScanning) { _, scanning in
                     if !scanning { player.updateLibrary(library.songs) }
                 }

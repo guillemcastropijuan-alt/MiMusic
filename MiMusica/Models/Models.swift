@@ -324,6 +324,8 @@ final class Router {
 
     func editTags(_ songs: [Song]) {
         guard !songs.isEmpty else { return }
+        // Una canción, gratis; varias a la vez, Plus
+        guard songs.count == 1 || PlusStore.shared.require() else { return }
         tagEditor = SongSelection(songs: songs)
     }
 }

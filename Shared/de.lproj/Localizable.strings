@@ -1,6 +1,7 @@
 /* Mi Música — traducción (de). Clave = texto en español. */
 
 "%+.1f dB" = "%+.1f dB";
+"%@ al mes" = "%@ pro Monat";
 "%lld años" = "%lld Jahre";
 "%lld canciones" = "%lld Titel";
 "%lld canciones distintas" = "%lld verschiedene Titel";
@@ -24,6 +25,7 @@
 "Abajo" = "Unten";
 "Abre My Music" = "My Music öffnen";
 "Activa las que quieras ver y arrastra ☰ para cambiar el orden. Con menos pestañas, los iconos son más grandes." = "Aktiviere die gewünschten und ziehe ☰ zum Sortieren. Mit weniger Tabs werden die Symbole größer.";
+"Activado" = "Aktiviert";
 "Activar ecualizador" = "Equalizer aktivieren";
 "Acústica" = "Akustik";
 "Agregadas recientemente" = "Kürzlich hinzugefügt";
@@ -130,6 +132,7 @@
 "Cambiar la velocidad no cambia el tono, y al revés. Útil para practicar o sacar una canción de oído." = "Das Tempo zu ändern ändert die Tonhöhe nicht und umgekehrt. Praktisch zum Üben oder um einen Song nach Gehör zu lernen.";
 "Cambiar nombre" = "Umbenennen";
 "Campo" = "Feld";
+"Cancela cuando quieras" = "Jederzeit kündbar";
 "Cancelar" = "Abbrechen";
 "Cancelar temporizador" = "Timer abbrechen";
 "Canciones" = "Titel";
@@ -139,6 +142,7 @@
 "Canciones, álbumes o artistas" = "Titel, Alben oder Künstler";
 "Canción" = "Titel";
 "Canción anterior" = "Vorheriger Titel";
+"Canjear código" = "Code einlösen";
 "Carátula" = "Cover";
 "Carátula de la canción" = "Titelcover";
 "Carátula del álbum" = "Albumcover";
@@ -158,8 +162,12 @@
 "Compartir" = "Teilen";
 "Completar con internet" = "Aus dem Internet ergänzen";
 "Completo" = "Vollständig";
+"Con Plus puedes volver a cualquier semana, mes o año y escuchar sus canciones." = "Mit Plus kannst du zu jeder Woche, jedem Monat oder Jahr zurückkehren und die Titel hören.";
+"Con prueba gratis" = "Mit kostenloser Testphase";
+"Condiciones de uso" = "Nutzungsbedingungen";
 "Condición" = "Bedingung";
 "Coral" = "Koralle";
+"Correo" = "E-Mail";
 "Crear" = "Erstellen";
 "Crear tarjetas para compartir" = "Karten zum Teilen erstellen";
 "Cristal, barra flotante, rojo" = "Glas, schwebende Leiste, rot";
@@ -183,6 +191,7 @@
 "Discos que giran, todo redondo" = "Drehende Platten, alles rund";
 "Diseño" = "Design";
 "Diseño %lld" = "Design %lld";
+"Diseños 1 a 4, fondos de color y tus propios diseños sin límite." = "Designs 1 bis 4, farbige Hintergründe und unbegrenzt eigene Designs.";
 "Duración" = "Dauer";
 "Duración (min)" = "Dauer (Min.)";
 "Ecualizador" = "Equalizer";
@@ -209,11 +218,13 @@
 "Escuchada hace (días)" = "Gehört vor (Tagen)";
 "Escuchadas recientemente" = "Kürzlich gehört";
 "Escuchado recientemente" = "Zuletzt gehört";
+"Escuchar tu música es gratis. Plus cuesta %@ al mes o %@ para siempre, y añade más diseños, tus resúmenes pasados, ecualizador, fundido y organización avanzada." = "Deine Musik zu hören ist kostenlos. Plus kostet %@ pro Monat oder %@ einmalig und bietet mehr Designs, frühere Rückblicke, Equalizer, Überblendung und erweiterte Organisation.";
 "Escuchas" = "Wiedergaben";
 "Escuchas registradas" = "Erfasste Wiedergaben";
 "Eso son %lld horas." = "Das sind %lld Stunden.";
 "Esta canción no tiene letra" = "Dieser Titel hat keinen Songtext";
 "Esta semana" = "Diese Woche";
+"Este periodo está guardado" = "Dieser Zeitraum ist gespeichert";
 "Estilo" = "Stil";
 "Está en: %@" = "Ist in: %@";
 "Etiquetas" = "Tags";
@@ -233,8 +244,10 @@
 "Fucsia" = "Fuchsia";
 "Fuente" = "Schrift";
 "Fundido entre canciones" = "Überblenden";
+"Fundido entre canciones, ecualizador, volumen igualado, velocidad y tono." = "Überblendung, Equalizer, Lautstärkeangleichung, Tempo und Tonhöhe.";
 "Fundido, sin cortes, ecualizador e igualar volumen." = "Überblenden, lückenlos, Equalizer und Lautstärke angleichen.";
 "Fundido: cuando una canción está acabando, baja de volumen mientras empieza la siguiente. «Sin cortes» enlaza las canciones sin silencio (álbumes en directo, mezclas); solo funciona con el fundido desactivado." = "Überblenden: Wenn ein Titel endet, wird er leiser, während der nächste beginnt. „Lückenlos“ verbindet Titel ohne Stille (Live-Alben, Mixe); funktioniert nur ohne Überblenden.";
+"Gestionar suscripción" = "Abo verwalten";
 "Gestos" = "Gesten";
 "Grafito" = "Graphit";
 "Graves" = "Bässe";
@@ -274,10 +287,13 @@
 "Izquierda" = "Links";
 "La canción que suena, con sus controles." = "Der laufende Titel mit seinen Steuerelementen.";
 "La cola está vacía" = "Die Warteschlange ist leer";
+"La compra está pendiente de aprobación." = "Der Kauf wartet auf Genehmigung.";
 "La mayoría de la música está a 44,1 kHz. Las de otra frecuencia (sobre todo 48 kHz, típica de vídeos de YouTube) ahora deberían sonar bien, pero si alguna se salta, son las primeras que conviene volver a descargar." = "Die meiste Musik hat 44,1 kHz. Titel mit anderen Raten (vor allem 48 kHz, typisch für YouTube-Videos) sollten jetzt gut laufen; wird einer übersprungen, lohnt es sich, diese zuerst neu herunterzuladen.";
+"La opción mensual se renueva sola hasta que la canceles en los ajustes de tu cuenta de Apple. La de por vida se paga una sola vez." = "Die monatliche Option verlängert sich automatisch, bis du sie in den Einstellungen deines Apple Accounts kündigst. Die lebenslange Option zahlst du nur einmal.";
 "La que más: %@" = "Top-Titel: %@";
 "Las canciones cuyo álbum se llama así no salen como un álbum más: tienen su propia casilla en Álbumes (si la activas) y su apartado en Biblioteca." = "Titel, deren Album so heißt, erscheinen nicht als normales Album: Sie haben eine eigene Kachel in Alben (falls aktiviert) und einen eigenen Bereich in der Mediathek.";
 "Las colaboraciones («Bruno Mars, Anderson .Paak», «Ye feat. …») se separan en cada artista. Aquí pones los nombres que llevan coma o «&» y son un solo artista, como «Tyler, The Creator»." = "Kollaborationen („Bruno Mars, Anderson .Paak“, „Ye feat. …“) werden in einzelne Künstler aufgeteilt. Hier trägst du Namen mit Komma oder „&“ ein, die ein einziger Künstler sind, z. B. „Tyler, The Creator“.";
+"Las compras funcionarán cuando la app esté en la App Store." = "Käufe funktionieren, sobald die App im App Store ist.";
 "Lavanda" = "Lavendel";
 "Le has dado al play" = "Du hast Play gedrückt";
 "Letra encontrada. Revísala y pulsa Guardar." = "Songtext gefunden. Prüfe ihn und tippe auf Sichern.";
@@ -290,13 +306,16 @@
 "Lista inteligente" = "Intelligente Playlist";
 "Listas" = "Playlists";
 "Listas inteligentes" = "Intelligente Playlists";
+"Listas inteligentes, varias colas, playlists que se ordenan solas y editar muchas etiquetas a la vez." = "Intelligente Listen, mehrere Warteschlangen, selbstsortierende Playlists und viele Tags auf einmal bearbeiten.";
 "Listas y playlists" = "Listen und Playlists";
+"Lo de ver la app sin Plus solo te sale a ti, para probarla como la verá la gente." = "Nur du siehst die Option, die App ohne Plus anzusehen, um sie wie andere zu testen.";
 "Lo que más escuchas" = "Dein Favorit";
 "Lo que más pones" = "Am meisten gehört";
 "Lo que más suena es" = "Am meisten läuft";
 "Lo que más: %@" = "Am meisten: %@";
 "Lo que ocultes no sale en ningún sitio de la app, pero no se borra. También puedes ocultar una canción desde su menú ⋯." = "Was du ausblendest, erscheint nirgends in der App, wird aber nicht gelöscht. Du kannst einen Titel auch über sein ⋯-Menü ausblenden.";
 "Lo último que pusiste" = "Zuletzt gespielt";
+"Los códigos funcionarán cuando la app esté en la App Store." = "Codes funktionieren, sobald die App im App Store ist.";
 "Los últimos 15 segundos la música se va apagando en vez de cortarse de golpe." = "In den letzten 15 Sekunden wird die Musik ausgeblendet, statt abrupt zu stoppen.";
 "Manualmente" = "Manuell";
 "Marcar" = "Markieren";
@@ -308,6 +327,7 @@
 "Menos de 128 kbps" = "Unter 128 kbps";
 "Menos de 300 px" = "Unter 300 px";
 "Menos reproducidas primero" = "Am wenigsten gespielt zuerst";
+"Mensual" = "Monatlich";
 "Menta" = "Minze";
 "Mes" = "Monat";
 "Meses" = "Monate";
@@ -329,6 +349,7 @@
 "Mostrar la letra" = "Songtext zeigen";
 "Mostrar los nombres" = "Beschriftungen zeigen";
 "Mostrar primero" = "Zuerst zeigen";
+"My Music Plus, redes sociales y contacto." = "My Music Plus, Social Media und Kontakt.";
 "Más" = "Mehr";
 "Más antiguas primero" = "Älteste zuerst";
 "Más cortas primero" = "Kürzeste zuerst";
@@ -352,6 +373,8 @@
 "No la he encontrado en internet." = "Online nicht gefunden.";
 "No podrás entrar en %@" = "Du kannst %@ nicht mehr öffnen";
 "No reproducidas" = "Nie gespielt";
+"No se ha encontrado ninguna compra con tu cuenta de Apple." = "Für deinen Apple Account wurden keine Käufe gefunden.";
+"No se ha podido completar la compra. Inténtalo otra vez." = "Der Kauf konnte nicht abgeschlossen werden. Versuche es erneut.";
 "No separar" = "Nicht trennen";
 "No suena nada" = "Keine Wiedergabe";
 "No tienen imagen" = "Ohne Bild";
@@ -374,11 +397,13 @@
 "Ocultas (%lld)" = "Ausgeblendet (%lld)";
 "Ordenar" = "Sortieren";
 "Ordenar por" = "Sortieren nach";
+"Organización avanzada" = "Erweiterte Organisation";
 "Original" = "Original";
 "Oscuro" = "Dunkel";
 "Oscuro, verde, botón blanco grande" = "Dunkel, grün, großer weißer Button";
 "Oscuro, verde, carátulas grandes" = "Dunkel, grün, große Cover";
 "Para descubrir" = "Zum Entdecken";
+"Para siempre" = "Für immer";
 "Para ti" = "Für dich";
 "Parar dentro de…" = "Stoppen in …";
 "Parar después de esta canción" = "Nach diesem Titel stoppen";
@@ -419,6 +444,7 @@
 "REPRODUCIENDO DESDE" = "WIEDERGABE AUS";
 "Recientes" = "Zuletzt";
 "Recién añadidos" = "Neu hinzugefügt";
+"Redes y contacto" = "Social Media und Kontakt";
 "Reglas" = "Regeln";
 "Reintentar las no encontradas" = "Nicht gefundene erneut versuchen";
 "Reproducciones" = "Wiedergaben";
@@ -431,6 +457,7 @@
 "Reproducir o pausar" = "Abspielen oder pausieren";
 "Reproductor" = "Player";
 "Resolución de la carátula. Por debajo de 300 px se ve borrosa en la pantalla de Sonando; a partir de 600 px se ve bien." = "Cover-Auflösung. Unter 300 px wirkt es in „Läuft“ unscharf; ab 600 px sieht es gut aus.";
+"Restaurar compras" = "Käufe wiederherstellen";
 "Restaurar la lista original" = "Ursprüngliche Liste wiederherstellen";
 "Rojo" = "Rot";
 "Rosa" = "Pink";
@@ -448,6 +475,7 @@
 "Si subes mucho las bandas y se oye distorsionado, baja un poco el preamplificador." = "Wenn du die Bänder stark anhebst und es verzerrt klingt, senke den Vorverstärker etwas.";
 "Siempre" = "Immer";
 "Siguiente canción" = "Nächster Titel";
+"Sin Plus puedes guardar hasta 3." = "Ohne Plus kannst du bis zu 3 speichern.";
 "Sin año" = "Ohne Jahr";
 "Sin cambios" = "Keine Änderungen";
 "Sin carátula" = "Kein Cover";
@@ -463,6 +491,7 @@
 "Sonando ahora" = "Läuft gerade";
 "Sonando · %lld canciones" = "Wiedergabe · %lld Titel";
 "Sonido" = "Klang";
+"Sonido a tu gusto" = "Klang nach deinem Geschmack";
 "Subir o bajar el tono" = "Tonhöhe erhöhen oder senken";
 "Tamaño" = "Größe";
 "Tarjetas" = "Karten";
@@ -487,7 +516,9 @@
 "Todo" = "Alle";
 "Todo %@" = "Ganz %@";
 "Todo en aleatorio" = "Alles zufällig";
+"Todos los diseños" = "Alle Designs";
 "Todos los álbumes" = "Alle Alben";
+"Todos tus resúmenes" = "Alle deine Rückblicke";
 "Tono" = "Tonhöhe";
 "Tras %lld canciones" = "Nach %lld Titeln";
 "Tu artista favorito" = "Dein Lieblingskünstler";
@@ -495,6 +526,7 @@
 "Tu biblioteca" = "Deine Bibliothek";
 "Tu canción del momento" = "Dein Song des Moments";
 "Tu canción nº 1" = "Dein Titel Nr. 1";
+"Tu música, del todo a tu manera." = "Deine Musik, ganz nach deiner Art.";
 "Tu música, en resumen" = "Deine Musik im Rückblick";
 "Tu playlist más escuchada" = "Deine meistgehörte Playlist";
 "Tu resumen" = "Dein Rückblick";
@@ -508,6 +540,7 @@
 "Tus álbumes más escuchados" = "Deine meistgehörten Alben";
 "Título" = "Titel";
 "Títulos grandes" = "Große Titel";
+"Un solo pago" = "Einmalzahlung";
 "Una canción cuenta como escuchada cuando oyes al menos la mitad (o 4 minutos si es muy larga)." = "Ein Titel zählt als gehört, wenn du mindestens die Hälfte hörst (oder 4 Minuten, wenn er sehr lang ist).";
 "Una canción cuenta cuando escuchas al menos la mitad." = "Ein Titel zählt, wenn du mindestens die Hälfte hörst.";
 "Vaciar" = "Leeren";
@@ -516,10 +549,14 @@
 "Veces escuchada" = "Wiedergaben";
 "Velocidad" = "Tempo";
 "Velocidad y tono" = "Tempo und Tonhöhe";
+"Ver Plus" = "Plus ansehen";
+"Ver la app como sin Plus" = "App wie ohne Plus ansehen";
 "Ver la carátula en grande" = "Cover groß anzeigen";
 "Ver mi resumen" = "Meinen Rückblick ansehen";
 "Ver otra vez" = "Nochmal ansehen";
+"Ver qué incluye" = "Was ist enthalten?";
 "Verde" = "Grün";
+"Versión %@" = "Version %@";
 "Vinilo" = "Vinyl";
 "Voces" = "Stimmen";
 "Volumen" = "Lautstärke";
@@ -528,8 +565,10 @@
 "Volver a leer las etiquetas de todas las canciones" = "Tags aller Titel neu lesen";
 "Volver a lo normal" = "Zurücksetzen";
 "Volver al diseño original" = "Originaldesign wiederherstellen";
+"Vuelve a cualquier semana, mes o año pasado, con sus canciones." = "Kehre zu jeder vergangenen Woche, jedem Monat oder Jahr samt Titeln zurück.";
 "Vuelve a escuchar" = "Nochmal hören";
 "Y ahora, los álbumes" = "Und jetzt die Alben";
+"Ya tienes Plus. ¡Gracias!" = "Du hast Plus. Danke!";
 "Z → A" = "Z → A";
 "canciones" = "Titel";
 "contiene" = "enthält";
@@ -546,6 +585,7 @@
 "semitonos" = "Halbtöne";
 "sí" = "ja";
 "veces" = "Mal";
+"¡Listo! Ya tienes Plus." = "Fertig! Du hast jetzt Plus.";
 "¿Borrar esta canción del iPhone?" = "Diesen Titel vom iPhone löschen?";
 "¿Borrar «%@»?" = "„%@“ löschen?";
 "Álbum" = "Album";
