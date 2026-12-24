@@ -7,7 +7,12 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15
+    # Se pide a la vez en varios tipos de Mac gratis: sirve el primero que quede libre
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel, macos-26]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
 
@@ -46,5 +51,5 @@ jobs:
       - name: Subir .ipa
         uses: actions/upload-artifact@v4
         with:
-          name: MiMusica-ipa
+          name: MiMusica-ipa-${{ matrix.os }}
           path: MiMusica.ipa
