@@ -13,26 +13,32 @@ struct CompleteDataView: View {
         @Bindable var photos = photos
 
         Form {
-            Section {
-                Toggle(isOn: $photos.autoDownload) {
-                    SettingLabel(title: "Fotos de artistas", icon: "person.crop.circle.fill", color: .indigo)
+            if OnlineImages.available {
+                Section {
+                    Toggle(isOn: $photos.autoDownload) {
+                        SettingLabel(title: "Fotos de artistas", icon: "person.crop.circle.fill", color: .indigo)
+                    }
+                } footer: {
+                    Text("Busca la foto de cada artista en Deezer cuando lo ves en Artistas (si hay internet). Si sale una equivocada, en la página del artista puedes elegir otra o quitarla.")
                 }
-                .reportsScrollTop()
-            } footer: {
-                Text("Busca la foto de cada artista en Deezer cuando lo ves en Artistas (si hay internet). Si sale una equivocada, en la página del artista puedes elegir otra o quitarla.")
             }
 
             Section {
-                row("Letras", icon: "quote.bubble.fill", color: .pink,
-                    count: missing.lyrics, isOn: $filler.options.lyrics)
+                if OnlineLyrics.bulk {
+                    row("Letras", icon: "quote.bubble.fill", color: .pink,
+                        count: missing.lyrics, isOn: $filler.options.lyrics)
+                }
                 row("Año", icon: "calendar", color: .orange,
                     count: missing.year, isOn: $filler.options.year)
+                    .reportsScrollTop()
                 row("Género", icon: "guitars.fill", color: .purple,
                     count: missing.genre, isOn: $filler.options.genre)
                 row("Nº de pista", icon: "number", color: .blue,
                     count: missing.track, isOn: $filler.options.track)
-                row("Carátula", icon: "photo.fill", color: .green,
-                    count: missing.artwork, isOn: $filler.options.artwork)
+                if OnlineImages.available {
+                    row("Carátula", icon: "photo.fill", color: .green,
+                        count: missing.artwork, isOn: $filler.options.artwork)
+                }
             } header: {
                 Text("Qué buscar")
             } footer: {
@@ -76,8 +82,10 @@ struct CompleteDataView: View {
                     Text("Deja la app abierta mientras busca. Con muchos álbumes puede tardar un rato (iTunes solo deja unas 20 consultas por minuto).")
                 } else if filler.finished {
                     Text(summaryText)
-                } else {
+                } else if OnlineLyrics.bulk {
                     Text("Datos de iTunes y letras de LRCLIB: gratis, sin cuenta y sin anuncios. Sin internet la app funciona igual.")
+                } else {
+                    Text("Datos de iTunes: gratis, sin cuenta y sin anuncios. Las letras se buscan en cada canción.")
                 }
             }
         }
@@ -93,7 +101,7 @@ struct CompleteDataView: View {
 
     private var anythingSelected: Bool {
         let o = filler.options
-        return o.lyrics || o.year || o.genre || o.track || o.artwork
+        return (OnlineLyrics.bulk && o.lyrics) || o.year || o.genre || o.track || (OnlineImages.available && o.artwork)
     }
 
     private var summaryText: String {

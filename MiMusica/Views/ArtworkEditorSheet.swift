@@ -46,12 +46,17 @@ struct ArtworkEditorSheet: View {
                         working = true
                         message = nil
                         await library.deleteArtwork(for: ids)
+                        guard OnlineImages.available else {
+                            working = false
+                            dismiss()
+                            return
+                        }
                         let found = await OnlineFiller.shared.findArtwork(for: songs, library: library)
                         message = found ? loc("Carátula nueva puesta.") : loc("No he encontrado otra en internet. Puedes elegir una foto.")
                         working = false
                     }
                 } label: {
-                    Label("Borrar carátula y buscar otra", systemImage: "trash")
+                    Label(OnlineImages.available ? LocalizedStringKey("Borrar carátula y buscar otra") : LocalizedStringKey("Borrar carátula"), systemImage: "trash")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)

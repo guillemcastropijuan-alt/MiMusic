@@ -89,6 +89,7 @@
 "Barra para bajar rápido en Álbumes" = "Schnell-Scrollleiste in Alben";
 "Biblioteca" = "Mediathek";
 "Borrar" = "Löschen";
+"Borrar carátula" = "Cover löschen";
 "Borrar carátula y buscar otra" = "Cover löschen und ein anderes suchen";
 "Borrar del iPhone" = "Vom iPhone löschen";
 "Borrar letra y buscar otra" = "Songtext löschen und neu suchen";
@@ -101,7 +102,6 @@
 "Busca en internet la misma carátula que ya tienen, pero en grande (1000 px), y solo la cambia si es igual. Si no la encuentra, deja la que hay." = "Sucht online dasselbe Cover in groß (1000 px) und ersetzt es nur, wenn es übereinstimmt. Findet es nichts, bleibt das aktuelle.";
 "Busca en tu música" = "Durchsuche deine Musik";
 "Busca la foto de cada artista en Deezer cuando lo ves en Artistas (si hay internet). Si sale una equivocada, en la página del artista puedes elegir otra o quitarla." = "Sucht das Foto jedes Künstlers auf Deezer, wenn du ihn unter Künstler siehst (mit Internet). Ist eines falsch, kannst du auf der Künstlerseite ein anderes wählen oder es entfernen.";
-"Busca la misma carátula en grande (en Apple Music y, si no está, en Album of the Year) y solo la cambia si es igual. Si no la encuentra, deja la que hay." = "Sucht dasselbe Cover in groß (bei Apple Music und sonst bei Album of the Year) und ersetzt es nur, wenn es übereinstimmt. Findet es nichts, bleibt das aktuelle.";
 "Busca letras, años, géneros, nº de pista y carátulas que falten. Solo cuando tú lo pidas." = "Sucht fehlende Songtexte, Jahre, Genres, Titelnummern und Cover. Nur wenn du es willst.";
 "Buscando… %lld de %lld" = "Suche… %lld von %lld";
 "Buscar" = "Suchen";
@@ -165,12 +165,16 @@
 "Con Plus puedes volver a cualquier semana, mes o año y escuchar sus canciones." = "Mit Plus kannst du zu jeder Woche, jedem Monat oder Jahr zurückkehren und die Titel hören.";
 "Con prueba gratis" = "Mit kostenloser Testphase";
 "Condiciones de uso" = "Nutzungsbedingungen";
+"Política de privacidad" = "Datenschutzerklärung";
 "Condición" = "Bedingung";
 "Coral" = "Koralle";
 "Correo" = "E-Mail";
 "Crear" = "Erstellen";
 "Crear tarjetas para compartir" = "Karten zum Teilen erstellen";
 "Cristal, barra flotante, rojo" = "Glas, schwebende Leiste, rot";
+"Borrar letra" = "Songtext löschen";
+"Letras de LRCLIB" = "Songtexte von LRCLIB";
+"Datos de iTunes: gratis, sin cuenta y sin anuncios. Las letras se buscan en cada canción." = "Daten von iTunes: kostenlos, ohne Konto und ohne Werbung. Songtexte suchst du bei jedem Titel einzeln.";
 "Datos de iTunes y letras de LRCLIB: gratis, sin cuenta y sin anuncios. Sin internet la app funciona igual." = "Daten von iTunes und Songtexte von LRCLIB: kostenlos, ohne Konto und ohne Werbung. Ohne Internet funktioniert die App genauso.";
 "De menos a más" = "Aufsteigend";
 "De más a menos" = "Absteigend";

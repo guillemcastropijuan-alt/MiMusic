@@ -89,6 +89,7 @@
 "Barra para bajar rápido en Álbumes" = "Barra de rolagem rápida em Álbuns";
 "Biblioteca" = "Biblioteca";
 "Borrar" = "Apagar";
+"Borrar carátula" = "Apagar capa";
 "Borrar carátula y buscar otra" = "Apagar capa e procurar outra";
 "Borrar del iPhone" = "Apagar do iPhone";
 "Borrar letra y buscar otra" = "Apagar letra e procurar outra";
@@ -101,7 +102,6 @@
 "Busca en internet la misma carátula que ya tienen, pero en grande (1000 px), y solo la cambia si es igual. Si no la encuentra, deja la que hay." = "Busca na internet a mesma capa que já têm, mas em tamanho grande (1000 px), e só troca se for igual. Se não encontrar, mantém a atual.";
 "Busca en tu música" = "Pesquise na sua música";
 "Busca la foto de cada artista en Deezer cuando lo ves en Artistas (si hay internet). Si sale una equivocada, en la página del artista puedes elegir otra o quitarla." = "Procura a foto de cada artista no Deezer quando você o vê em Artistas (se houver internet). Se aparecer uma errada, na página do artista você pode escolher outra ou removê-la.";
-"Busca la misma carátula en grande (en Apple Music y, si no está, en Album of the Year) y solo la cambia si es igual. Si no la encuentra, deja la que hay." = "Procura a mesma capa em tamanho grande (no Apple Music e, se não estiver, no Album of the Year) e só troca se for igual. Se não encontrar, mantém a atual.";
 "Busca letras, años, géneros, nº de pista y carátulas que falten. Solo cuando tú lo pidas." = "Procura letras, anos, gêneros, nº de faixa e capas que faltam. Só quando você pedir.";
 "Buscando… %lld de %lld" = "Buscando… %lld de %lld";
 "Buscar" = "Pesquisar";
@@ -165,12 +165,16 @@
 "Con Plus puedes volver a cualquier semana, mes o año y escuchar sus canciones." = "Com o Plus, você pode voltar a qualquer semana, mês ou ano e ouvir suas músicas.";
 "Con prueba gratis" = "Com teste grátis";
 "Condiciones de uso" = "Termos de uso";
+"Política de privacidad" = "Política de privacidade";
 "Condición" = "Condição";
 "Coral" = "Coral";
 "Correo" = "E-mail";
 "Crear" = "Criar";
 "Crear tarjetas para compartir" = "Criar cartões para compartilhar";
 "Cristal, barra flotante, rojo" = "Vidro, barra flutuante, vermelho";
+"Borrar letra" = "Apagar letra";
+"Letras de LRCLIB" = "Letras do LRCLIB";
+"Datos de iTunes: gratis, sin cuenta y sin anuncios. Las letras se buscan en cada canción." = "Dados do iTunes: grátis, sem conta e sem anúncios. As letras são buscadas em cada música.";
 "Datos de iTunes y letras de LRCLIB: gratis, sin cuenta y sin anuncios. Sin internet la app funciona igual." = "Dados do iTunes e letras do LRCLIB: grátis, sem conta e sem anúncios. Sem internet o app funciona igual.";
 "De menos a más" = "Do menor para o maior";
 "De más a menos" = "Do maior para o menor";

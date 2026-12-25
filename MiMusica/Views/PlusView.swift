@@ -57,6 +57,7 @@ struct PlusView: View {
                     VStack(spacing: 6) {
                         Text("La opción mensual se renueva sola hasta que la canceles en los ajustes de tu cuenta de Apple. La de por vida se paga una sola vez.")
                         Link("Condiciones de uso", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
+                        Link("Política de privacidad", destination: URL(string: AboutView.privacyURL)!)
                     }
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -159,6 +160,7 @@ struct AboutView: View {
         ("X", "@mymusicoffline", "at", "https://x.com/mymusicoffline"),
     ]
     private static let email = "nouapps.studio@gmail.com"
+    static let privacyURL = "https://nouappsbcn.github.io/mymusic/privacy.html"
 
     private var version: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"

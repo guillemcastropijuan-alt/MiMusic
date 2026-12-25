@@ -71,21 +71,26 @@ struct LyricsPanel: View {
                     if notFound {
                         Text("No la he encontrado en internet.").font(.subheadline).foregroundStyle(.secondary)
                     }
-                    Button {
-                        Task { await searchOnline() }
-                    } label: {
-                        if searching {
-                            ProgressView()
-                        } else {
-                            Label("Buscar en internet", systemImage: "magnifyingglass")
+                    if OnlineLyrics.search {
+                        Button {
+                            Task { await searchOnline() }
+                        } label: {
+                            if searching {
+                                ProgressView()
+                            } else {
+                                Label("Buscar en internet", systemImage: "magnifyingglass")
+                            }
                         }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(searching)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(searching)
                     Button { showEditor = true } label: {
                         Label("Escribirla yo", systemImage: "square.and.pencil")
                     }
                     .buttonStyle(.bordered)
+                    if OnlineLyrics.search {
+                        Text("Letras de LRCLIB").font(.caption).foregroundStyle(.secondary)
+                    }
                 }
             }
         }
@@ -106,7 +111,7 @@ struct LyricsPanel: View {
                     Button(role: .destructive) {
                         Task { await deleteAndSearchAgain() }
                     } label: {
-                        Label("Borrar letra y buscar otra", systemImage: "trash")
+                        Label(OnlineLyrics.search ? LocalizedStringKey("Borrar letra y buscar otra") : LocalizedStringKey("Borrar letra"), systemImage: "trash")
                     }
                 } label: {
                     Image(systemName: "ellipsis")
@@ -160,6 +165,10 @@ struct LyricsPanel: View {
         let old = lyrics.map { LyricsStore.plainText($0.text) }
         LyricsStore.delete(for: song.id)
         lyrics = nil
+        guard OnlineLyrics.search else {
+            reloadToken += 1
+            return
+        }
         searching = true
         if let text = await LyricsStore.fetchOnline(for: song), LyricsStore.plainText(text) != old {
             LyricsStore.saveCustom(text, for: song.id)
@@ -472,22 +481,24 @@ struct LyricsEditorSheet: View {
                     }
                 }
                 ToolbarItemGroup(placement: .bottomBar) {
-                    Button {
-                        Task {
-                            searching = true
-                            if let found = await LyricsStore.fetchOnline(for: song) {
-                                text = found
-                                message = "Letra encontrada. Revísala y pulsa Guardar."
-                            } else {
-                                message = "No la he encontrado en internet."
+                    if OnlineLyrics.search {
+                        Button {
+                            Task {
+                                searching = true
+                                if let found = await LyricsStore.fetchOnline(for: song) {
+                                    text = found
+                                    message = "Letra encontrada. Revísala y pulsa Guardar."
+                                } else {
+                                    message = "No la he encontrado en internet."
+                                }
+                                searching = false
                             }
-                            searching = false
+                        } label: {
+                            Label("Buscar", systemImage: "magnifyingglass")
                         }
-                    } label: {
-                        Label("Buscar", systemImage: "magnifyingglass")
+                        .disabled(searching)
+                        Spacer()
                     }
-                    .disabled(searching)
-                    Spacer()
                     Button {
                         if let pasted = UIPasteboard.general.string { text = pasted }
                     } label: {

@@ -89,6 +89,7 @@
 "Barra para bajar rápido en Álbumes" = "专辑中的快速滚动条";
 "Biblioteca" = "资料库";
 "Borrar" = "删除";
+"Borrar carátula" = "删除封面";
 "Borrar carátula y buscar otra" = "删除封面并查找其他";
 "Borrar del iPhone" = "从 iPhone 删除";
 "Borrar letra y buscar otra" = "删除歌词并查找其他";
@@ -101,7 +102,6 @@
 "Busca en internet la misma carátula que ya tienen, pero en grande (1000 px), y solo la cambia si es igual. Si no la encuentra, deja la que hay." = "在网上查找相同封面的大图（1000 px），只有完全一致时才替换。找不到则保留现有封面。";
 "Busca en tu música" = "搜索你的音乐";
 "Busca la foto de cada artista en Deezer cuando lo ves en Artistas (si hay internet). Si sale una equivocada, en la página del artista puedes elegir otra o quitarla." = "在“艺人”中看到艺人时，会在 Deezer 上查找其照片（需联网）。如果照片不对，可以在艺人页面另选或移除。";
-"Busca la misma carátula en grande (en Apple Music y, si no está, en Album of the Year) y solo la cambia si es igual. Si no la encuentra, deja la que hay." = "查找同一封面的大图（先在 Apple Music，找不到再在 Album of the Year），只有一致时才替换。找不到则保留现有封面。";
 "Busca letras, años, géneros, nº de pista y carátulas que falten. Solo cuando tú lo pidas." = "查找缺少的歌词、年份、流派、曲目号和封面。仅在你要求时进行。";
 "Buscando… %lld de %lld" = "正在查找… %lld/%lld";
 "Buscar" = "搜索";
@@ -165,12 +165,16 @@
 "Con Plus puedes volver a cualquier semana, mes o año y escuchar sus canciones." = "使用 Plus，你可以重温任意一周、一月或一年并播放其中的歌曲。";
 "Con prueba gratis" = "含免费试用";
 "Condiciones de uso" = "使用条款";
+"Política de privacidad" = "隐私政策";
 "Condición" = "条件";
 "Coral" = "珊瑚色";
 "Correo" = "邮箱";
 "Crear" = "创建";
 "Crear tarjetas para compartir" = "创建分享卡片";
 "Cristal, barra flotante, rojo" = "玻璃、悬浮栏、红色";
+"Borrar letra" = "删除歌词";
+"Letras de LRCLIB" = "歌词来自 LRCLIB";
+"Datos de iTunes: gratis, sin cuenta y sin anuncios. Las letras se buscan en cada canción." = "数据来自 iTunes：免费、无需账号、无广告。歌词需在每首歌中单独查找。";
 "Datos de iTunes y letras de LRCLIB: gratis, sin cuenta y sin anuncios. Sin internet la app funciona igual." = "数据来自 iTunes，歌词来自 LRCLIB：免费、无需账号、无广告。没有网络 App 也能照常使用。";
 "De menos a más" = "从少到多";
 "De más a menos" = "从多到少";

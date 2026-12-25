@@ -124,7 +124,9 @@ final class OnlineFiller {
     // MARK: - Proceso
 
     private func run(library: LibraryStore) async {
-        let o = options
+        var o = options
+        if !OnlineImages.available { o.artwork = false }
+        if !OnlineLyrics.bulk { o.lyrics = false }
         let songs = library.songs
         let unknownAlbum = "Álbum desconocido"
 
@@ -285,7 +287,7 @@ final class OnlineFiller {
     // MARK: - Carátulas
 
     private func downloadArtwork(_ small: String?) async -> URL? {
-        guard let small,
+        guard OnlineImages.available, let small,
               let url = URL(string: small.replacingOccurrences(of: "100x100bb", with: "600x600bb")),
               let (data, response) = try? await URLSession.shared.data(from: url),
               (response as? HTTPURLResponse)?.statusCode == 200,
@@ -321,7 +323,7 @@ final class OnlineFiller {
 
     /// Busca otra carátula para estas canciones (un álbum o una canción), sin repetir las borradas
     func findArtwork(for songs: [Song], library: LibraryStore) async -> Bool {
-        guard let first = songs.first else { return false }
+        guard OnlineImages.available, let first = songs.first else { return false }
         let isLoose = first.album == "Álbum desconocido" || library.isSingle(first)
         var candidates: [String] = []
         if !isLoose {
@@ -468,10 +470,10 @@ enum Match {
 extension OnlineFiller {
     /// Busca la MISMA carátula que ya tiene este grupo de canciones (un álbum), pero en
     /// grande, y la cambia. Solo la cambia si la nueva se parece de verdad a la que hay
-    /// (así nunca te pone otra portada distinta). Primero en Apple; si no, en Album of the Year.
+    /// (así nunca te pone otra portada distinta).
     /// Devuelve cuántas canciones ha mejorado.
     func upgradeArtwork(for songs: [Song], library: LibraryStore) async -> Int {
-        guard let first = songs.first,
+        guard OnlineImages.available, let first = songs.first,
               let current = UIImage(contentsOfFile: Paths.artworkFile(for: first.id).path),
               let reference = ArtworkFingerprint(current) else { return 0 }
         var candidates: [String] = []
@@ -493,12 +495,7 @@ extension OnlineFiller {
         for small in candidates where seen.insert(small).inserted && urls.count < 4 {
             if let u = URL(string: small.replacingOccurrences(of: "100x100bb", with: "1000x1000bb")) { urls.append(u) }
         }
-        if let n = await tryCandidates(urls, songs: songs, reference: reference, library: library) { return n }
-        if !isLoose {
-            let aoty = await AlbumOfTheYear.covers(artist: artist, album: Match.cleanAlbum(first.album))
-            if let n = await tryCandidates(aoty, songs: songs, reference: reference, library: library) { return n }
-        }
-        return 0
+        return await tryCandidates(urls, songs: songs, reference: reference, library: library) ?? 0
     }
 
     /// Descarga cada opción y se queda con la primera que sea la misma portada (y grande)
@@ -506,8 +503,7 @@ extension OnlineFiller {
                                library: LibraryStore) async -> Int? {
         guard let first = songs.first else { return nil }
         for url in urls {
-            var req = URLRequest(url: url, timeoutInterval: 20)
-            req.setValue(AlbumOfTheYear.userAgent, forHTTPHeaderField: "User-Agent")
+            let req = URLRequest(url: url, timeoutInterval: 20)
             guard let (data, response) = try? await URLSession.shared.data(for: req),
                   (response as? HTTPURLResponse)?.statusCode == 200,
                   let big = UIImage(data: data),
@@ -530,50 +526,6 @@ extension OnlineFiller {
             return changed.count
         }
         return nil
-    }
-}
-
-/// Portadas de albumoftheyear.org: busca el álbum y coge la imagen grande de su página
-enum AlbumOfTheYear {
-    static let userAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"
-
-    private static func html(_ url: URL) async -> String? {
-        var req = URLRequest(url: url, timeoutInterval: 20)
-        req.setValue(userAgent, forHTTPHeaderField: "User-Agent")
-        req.setValue("text/html", forHTTPHeaderField: "Accept")
-        guard let (data, response) = try? await URLSession.shared.data(for: req),
-              (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
-        return String(data: data, encoding: .utf8)
-    }
-
-    private static func matches(_ pattern: String, in text: String) -> [String] {
-        guard let re = try? NSRegularExpression(pattern: pattern) else { return [] }
-        let range = NSRange(text.startIndex..., in: text)
-        return re.matches(in: text, range: range).compactMap { m in
-            Range(m.range(at: 1), in: text).map { String(text[$0]) }
-        }
-    }
-
-    static func covers(artist: String, album: String) async -> [URL] {
-        var comps = URLComponents(string: "https://www.albumoftheyear.org/search/albums/")
-        comps?.queryItems = [URLQueryItem(name: "q", value: "\(artist) \(album)")]
-        guard let searchURL = comps?.url, let page = await html(searchURL) else { return [] }
-        var links: [String] = []
-        for l in matches(#"href="(/album/\d+-[^"]+\.php)""#, in: page) where !links.contains(l) {
-            links.append(l)
-            if links.count == 2 { break }
-        }
-        var out: [URL] = []
-        for link in links {
-            guard let url = URL(string: "https://www.albumoftheyear.org" + link),
-                  let albumPage = await html(url) else { continue }
-            if let og = matches(#"property="og:image" content="([^"]+)""#, in: albumPage).first
-                ?? matches(#"content="([^"]+)" property="og:image""#, in: albumPage).first,
-               let u = URL(string: og) {
-                out.append(u)
-            }
-        }
-        return out
     }
 }
 

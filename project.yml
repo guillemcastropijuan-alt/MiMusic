@@ -8,7 +8,12 @@ targets:
   MiMusica:
     type: application
     platform: iOS
-    sources: [MiMusica, Shared]
+    sources:
+      - path: MiMusica
+        excludes: [PrivacyInfo.xcprivacy]
+      - path: MiMusica/PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: Shared
     scheme: {}
     dependencies:
       - target: MiMusicaWidget
@@ -28,6 +33,7 @@ targets:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
+        # Para la App Store: cambia esto a false y quita PERSONAL más abajo
         MMCreatorBuild: true
         # Con Xcode 26, que las barras sigan como están diseñadas
         UIDesignRequiresCompatibility: true
@@ -40,6 +46,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.guillem.mimusica
         SWIFT_OBJC_BRIDGING_HEADER: MiMusica/ObjC/MiMusica-Bridging-Header.h
+        # PERSONAL: fotos de artistas y carátulas de internet (no se pueden publicar)
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) PERSONAL
         MARKETING_VERSION: "1.0"
         CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "1"
@@ -51,7 +59,12 @@ targets:
   MiMusicaWidget:
     type: app-extension
     platform: iOS
-    sources: [MiMusicaWidget, Shared]
+    sources:
+      - path: MiMusicaWidget
+        excludes: [PrivacyInfo.xcprivacy]
+      - path: MiMusicaWidget/PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: Shared
     info:
       path: MiMusicaWidget/Info.plist
       properties:

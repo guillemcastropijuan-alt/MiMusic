@@ -109,6 +109,7 @@ enum LyricsStore {
     }
 
     static func fetchOnline(for song: Song) async -> String? {
+        guard OnlineLyrics.search else { return nil }
         let base = "https://lrclib.net/api/"
         let artist = song.artist == "Artista desconocido" ? "" : song.artist
 
@@ -147,7 +148,7 @@ enum LyricsStore {
 
     private static func request<T: Decodable>(_ url: URL) async -> T? {
         var req = URLRequest(url: url, timeoutInterval: 15)
-        req.setValue("MiMusica/1.0 (app personal)", forHTTPHeaderField: "User-Agent")
+        req.setValue("MyMusic/1.0 (https://nouappsbcn.github.io/mymusic)", forHTTPHeaderField: "User-Agent")
         guard let (data, response) = try? await URLSession.shared.data(for: req),
               (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
         return try? JSONDecoder().decode(T.self, from: data)

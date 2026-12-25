@@ -63,7 +63,7 @@ struct QualityView: View {
                          ? loc("Calidad estimada por los kbps del archivo (tamaño ÷ duración). Por debajo de 128 kbps se nota peor; 320 kbps o sin pérdida (FLAC, ALAC, WAV) es lo mejor.")
                          : loc("Resolución de la carátula. Por debajo de 300 px se ve borrosa en la pantalla de Sonando; a partir de 600 px se ve bien."))
                 }
-                if mode == 1 {
+                if mode == 1, OnlineImages.available {
                     let low = (art[.low] ?? []) + (art[.medium] ?? [])
                     if !low.isEmpty || upgradeResult != nil {
                         Section {
@@ -84,7 +84,7 @@ struct QualityView: View {
                                 Text(verbatim: upgradeResult).font(.footnote).foregroundStyle(.secondary)
                             }
                         } footer: {
-                            Text("Busca la misma carátula en grande (en Apple Music y, si no está, en Album of the Year) y solo la cambia si es igual. Si no la encuentra, deja la que hay.")
+                            Text("Busca en internet la misma carátula que ya tienen, pero en grande (1000 px), y solo la cambia si es igual. Si no la encuentra, deja la que hay.")
                         }
                     }
                 }

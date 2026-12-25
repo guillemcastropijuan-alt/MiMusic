@@ -107,9 +107,11 @@ struct ArtistDetailView: View {
             photoTarget = name
             showPhotoPicker = true
         } label: { Label("Elegir foto", systemImage: "photo") }
-        Button {
-            ArtistPhotoStore.shared.searchAgain(for: name)
-        } label: { Label("Buscar en internet", systemImage: "arrow.clockwise") }
+        if OnlineImages.available {
+            Button {
+                ArtistPhotoStore.shared.searchAgain(for: name)
+            } label: { Label("Buscar en internet", systemImage: "arrow.clockwise") }
+        }
         Button(role: .destructive) {
             ArtistPhotoStore.shared.remove(for: name)
         } label: { Label("Quitar foto", systemImage: "trash") }

@@ -89,6 +89,7 @@
 "Barra para bajar rápido en Álbumes" = "앨범의 빠른 스크롤 막대";
 "Biblioteca" = "보관함";
 "Borrar" = "삭제";
+"Borrar carátula" = "앨범 아트 삭제";
 "Borrar carátula y buscar otra" = "앨범 아트 삭제 후 다른 것 찾기";
 "Borrar del iPhone" = "iPhone에서 삭제";
 "Borrar letra y buscar otra" = "가사 삭제 후 다른 가사 찾기";
@@ -101,7 +102,6 @@
 "Busca en internet la misma carátula que ya tienen, pero en grande (1000 px), y solo la cambia si es igual. Si no la encuentra, deja la que hay." = "이미 있는 것과 같은 앨범 아트를 큰 크기(1000px)로 온라인에서 찾아, 같을 때만 바꿉니다. 찾지 못하면 그대로 둡니다.";
 "Busca en tu música" = "내 음악 검색";
 "Busca la foto de cada artista en Deezer cuando lo ves en Artistas (si hay internet). Si sale una equivocada, en la página del artista puedes elegir otra o quitarla." = "아티스트에서 볼 때 Deezer에서 각 아티스트의 사진을 찾습니다(인터넷 연결 시). 잘못된 사진이 나오면 아티스트 페이지에서 다른 사진을 고르거나 지울 수 있습니다.";
-"Busca la misma carátula en grande (en Apple Music y, si no está, en Album of the Year) y solo la cambia si es igual. Si no la encuentra, deja la que hay." = "같은 앨범 아트를 큰 크기로 찾아(Apple Music에서, 없으면 Album of the Year에서) 같을 때만 바꿉니다. 찾지 못하면 그대로 둡니다.";
 "Busca letras, años, géneros, nº de pista y carátulas que falten. Solo cuando tú lo pidas." = "빠진 가사, 연도, 장르, 트랙 번호, 앨범 아트를 찾습니다. 요청할 때만 합니다.";
 "Buscando… %lld de %lld" = "찾는 중… %lld/%lld";
 "Buscar" = "검색";
@@ -165,12 +165,16 @@
 "Con Plus puedes volver a cualquier semana, mes o año y escuchar sus canciones." = "Plus가 있으면 어느 주, 달, 해든 돌아가 그때의 노래를 들을 수 있습니다.";
 "Con prueba gratis" = "무료 체험 포함";
 "Condiciones de uso" = "이용 약관";
+"Política de privacidad" = "개인정보 처리방침";
 "Condición" = "조건";
 "Coral" = "코랄";
 "Correo" = "이메일";
 "Crear" = "만들기";
 "Crear tarjetas para compartir" = "공유 카드 만들기";
 "Cristal, barra flotante, rojo" = "유리, 떠 있는 막대, 빨강";
+"Borrar letra" = "가사 삭제";
+"Letras de LRCLIB" = "LRCLIB 가사";
+"Datos de iTunes: gratis, sin cuenta y sin anuncios. Las letras se buscan en cada canción." = "iTunes 데이터: 무료, 계정 없음, 광고 없음. 가사는 곡마다 따로 검색합니다.";
 "Datos de iTunes y letras de LRCLIB: gratis, sin cuenta y sin anuncios. Sin internet la app funciona igual." = "iTunes 데이터와 LRCLIB 가사: 무료, 계정 없음, 광고 없음. 인터넷이 없어도 앱은 똑같이 작동합니다.";
 "De menos a más" = "적은 순";
 "De más a menos" = "많은 순";

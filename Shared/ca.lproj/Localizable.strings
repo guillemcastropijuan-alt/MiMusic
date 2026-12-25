@@ -90,6 +90,7 @@
 "Barra para bajar rápido en Álbumes" = "Barra per baixar ràpid a Àlbums";
 "Biblioteca" = "Biblioteca";
 "Borrar" = "Esborra";
+"Borrar carátula" = "Esborra la caràtula";
 "Borrar carátula y buscar otra" = "Esborra la caràtula i busca'n una altra";
 "Borrar del iPhone" = "Esborra de l'iPhone";
 "Borrar letra y buscar otra" = "Esborra la lletra i cerca'n una altra";
@@ -102,7 +103,6 @@
 "Busca en internet la misma carátula que ya tienen, pero en grande (1000 px), y solo la cambia si es igual. Si no la encuentra, deja la que hay." = "Cerca a internet la mateixa caràtula que ja tenen, però en gran (1000 px), i només la canvia si és igual. Si no la troba, deixa la que hi ha.";
 "Busca en tu música" = "Cerca a la teva música";
 "Busca la foto de cada artista en Deezer cuando lo ves en Artistas (si hay internet). Si sale una equivocada, en la página del artista puedes elegir otra o quitarla." = "Cerca la foto de cada artista a Deezer quan el veus a Artistes (si hi ha internet). Si en surt una d'equivocada, a la pàgina de l'artista en pots triar una altra o treure-la.";
-"Busca la misma carátula en grande (en Apple Music y, si no está, en Album of the Year) y solo la cambia si es igual. Si no la encuentra, deja la que hay." = "Cerca la mateixa caràtula en gran (a Apple Music i, si no hi és, a Album of the Year) i només la canvia si és igual. Si no la troba, deixa la que hi ha.";
 "Busca letras, años, géneros, nº de pista y carátulas que falten. Solo cuando tú lo pidas." = "Cerca lletres, anys, gèneres, núm. de pista i caràtules que faltin. Només quan ho demanis.";
 "Buscando… %lld de %lld" = "Cercant… %lld de %lld";
 "Buscar" = "Cerca";
@@ -166,12 +166,16 @@
 "Con Plus puedes volver a cualquier semana, mes o año y escuchar sus canciones." = "Amb Plus pots tornar a qualsevol setmana, mes o any i escoltar-ne les cançons.";
 "Con prueba gratis" = "Amb prova gratuïta";
 "Condiciones de uso" = "Condicions d'ús";
+"Política de privacidad" = "Política de privacitat";
 "Condición" = "Condició";
 "Coral" = "Corall";
 "Correo" = "Correu";
 "Crear" = "Crea";
 "Crear tarjetas para compartir" = "Crea targetes per compartir";
 "Cristal, barra flotante, rojo" = "Vidre, barra flotant, vermell";
+"Borrar letra" = "Esborra la lletra";
+"Letras de LRCLIB" = "Lletres de LRCLIB";
+"Datos de iTunes: gratis, sin cuenta y sin anuncios. Las letras se buscan en cada canción." = "Dades d'iTunes: gratis, sense compte i sense anuncis. Les lletres es busquen a cada cançó.";
 "Datos de iTunes y letras de LRCLIB: gratis, sin cuenta y sin anuncios. Sin internet la app funciona igual." = "Dades d'iTunes i lletres de LRCLIB: gratis, sense compte i sense anuncis. Sense internet l'app funciona igual.";
 "De menos a más" = "De menys a més";
 "De más a menos" = "De més a menys";

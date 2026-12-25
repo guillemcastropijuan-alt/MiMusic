@@ -5,6 +5,7 @@ import CryptoKit
 
 /// Fotos de artistas: se guardan en el móvil. Si hay internet (y está activado)
 /// se buscan solas en Deezer (gratis, sin cuenta); también puedes elegir una tú.
+/// La búsqueda en Deezer solo está en la versión personal (ver OnlineImages).
 @MainActor
 @Observable
 final class ArtistPhotoStore {
@@ -58,7 +59,7 @@ final class ArtistPhotoStore {
     /// Pide la foto si no la hay (solo si está activada la descarga automática)
     func request(_ name: String) {
         let k = Self.key(name)
-        guard autoDownload, !k.isEmpty, name != "Artista desconocido",
+        guard OnlineImages.available, autoDownload, !k.isEmpty, name != "Artista desconocido",
               memory[k] == nil, !inFlight.contains(k), !notFound.contains(k), !removed.contains(k),
               !FileManager.default.fileExists(atPath: Self.file(for: name).path) else { return }
         inFlight.insert(k)
@@ -150,6 +151,7 @@ enum Deezer {
     }
 
     static func photo(for name: String) async -> PhotoResult {
+        #if PERSONAL
         var comps = URLComponents(string: "https://api.deezer.com/search/artist")
         comps?.queryItems = [URLQueryItem(name: "q", value: name), URLQueryItem(name: "limit", value: "10")]
         guard let url = comps?.url else { return .notFound }
@@ -168,5 +170,8 @@ enum Deezer {
         guard let (img, r2) = try? await URLSession.shared.data(from: picURL),
               (r2 as? HTTPURLResponse)?.statusCode == 200 else { return .networkError }
         return UIImage(data: img) == nil ? .notFound : .found(img)
+        #else
+        return .notFound
+        #endif
     }
 }
