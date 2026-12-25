@@ -59,7 +59,7 @@ struct QueueView: View {
                                         } label: {
                                             let isActive = record.id == player.activeQueueID
                                             Text("\(i + 1). \(record.name)")
-                                            Text(verbatim: isActive ? loc("Sonando · %lld canciones", queue.count) : loc("%lld canciones", record.songIDs.count))
+                                            Text(verbatim: isActive ? loc("Sonando · %lld canciones", queue.count) : songsText(record.songIDs.count))
                                         }
                                     }
                                 }
@@ -89,7 +89,7 @@ struct QueueView: View {
                     let byID = Dictionary(library.allSongs.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
                     let songs = record.songIDs.compactMap { byID[$0] }
                     HStack {
-                        Text(verbatim: loc("%lld canciones", songs.count) + " · " + loc("No está sonando"))
+                        Text(verbatim: songsText(songs.count) + " · " + loc("No está sonando"))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                         Spacer()

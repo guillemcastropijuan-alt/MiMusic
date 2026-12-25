@@ -144,7 +144,7 @@ struct StatsView: View {
                                 ArtistPhotoCircle(name: artist.name, size: 40)
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(artist.name).font(.body.weight(.medium)).lineLimit(1)
-                                    Text("\(artist.songs) canciones").font(.caption).foregroundStyle(.secondary)
+                                    Text(verbatim: songsText(artist.songs)).font(.caption).foregroundStyle(.secondary)
                                 }
                                 Spacer()
                                 Text("\(artist.minutes) min").font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
@@ -328,7 +328,7 @@ private struct PeriodLabel: View {
         HStack {
             Text(ui: title)
             Spacer()
-            Text("\(count) escuchas")
+            Text(verbatim: playsText(count))
                 .font(.subheadline.monospacedDigit())
                 .foregroundStyle(.secondary)
         }
@@ -348,7 +348,7 @@ private struct PeriodRow: View {
                 Text(ui: title).fontWeight(bold ? .semibold : .regular)
                 if locked { Image(systemName: "lock.fill").font(.caption).foregroundStyle(.secondary) }
                 Spacer()
-                Text("\(count) escuchas")
+                Text(verbatim: playsText(count))
                     .font(.subheadline.monospacedDigit())
                     .foregroundStyle(.secondary)
             }

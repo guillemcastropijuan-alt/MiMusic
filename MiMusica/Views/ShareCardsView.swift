@@ -222,11 +222,12 @@ struct ShareCard: View {
                     Text(verbatim: top.song.title)
                         .font(.system(size: 17, weight: .heavy, design: .rounded))
                         .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                     Text(verbatim: top.song.artist)
                         .font(.system(size: 13, weight: .medium))
                         .opacity(0.8)
                         .lineLimit(1)
-                    Text(verbatim: loc("%lld veces", top.count))
+                    Text(verbatim: timesText(top.count))
                         .font(.system(size: 12, weight: .bold).monospacedDigit())
                         .padding(.horizontal, 8).padding(.vertical, 3)
                         .background(.white.opacity(0.22), in: Capsule())
@@ -246,7 +247,8 @@ struct ShareCard: View {
                     Text(verbatim: top.name)
                         .font(.system(size: 19, weight: .heavy, design: .rounded))
                         .lineLimit(1)
-                    Text(verbatim: loc("%lld canciones", top.songs))
+                        .minimumScaleFactor(0.7)
+                    Text(verbatim: songsText(top.songs))
                         .font(.system(size: 13, weight: .medium))
                         .opacity(0.8)
                     Text(verbatim: "\(top.minutes) min")
@@ -283,7 +285,7 @@ struct ShareCard: View {
                     } subtitle: {
                         item.song.artist
                     } trailing: {
-                        loc("%lld veces", item.count)
+                        timesText(item.count)
                     }
                 }
             } else {
@@ -293,7 +295,7 @@ struct ShareCard: View {
                     } title: {
                         artist.name
                     } subtitle: {
-                        loc("%lld canciones", artist.songs)
+                        songsText(artist.songs)
                     } trailing: {
                         "\(artist.minutes) min"
                     }
@@ -316,7 +318,7 @@ struct ShareCard: View {
                 .opacity(0.9)
             art()
             VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: title()).font(.system(size: 12.5, weight: .bold)).lineLimit(1)
+                Text(verbatim: title()).font(.system(size: 12.5, weight: .bold)).lineLimit(1).minimumScaleFactor(0.75)
                 Text(verbatim: subtitle()).font(.system(size: 10.5)).opacity(0.72).lineLimit(1)
             }
             Spacer(minLength: 4)

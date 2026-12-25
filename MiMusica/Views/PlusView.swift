@@ -160,6 +160,7 @@ struct AboutView: View {
         ("X", "@mymusicoffline", "at", "https://x.com/mymusicoffline"),
     ]
     private static let email = "nouapps.studio@gmail.com"
+    private static let webURL = "https://nouappsbcn.github.io/mymusic/"
     static let privacyURL = "https://nouappsbcn.github.io/mymusic/privacy.html"
 
     private var version: String {
@@ -170,11 +171,10 @@ struct AboutView: View {
         Form {
             Section {
                 VStack(spacing: 6) {
-                    Image(systemName: "music.note")
-                        .font(.system(size: 34, weight: .bold))
-                        .foregroundStyle(.white)
+                    Image("Logo")
+                        .resizable()
                         .frame(width: 76, height: 76)
-                        .background(Color.brand.gradient, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: 17, style: .continuous))
                     Text(verbatim: "My Music").font(.title2.bold())
                     Text(verbatim: loc("Versión %@", version)).font(.footnote).foregroundStyle(.secondary)
                 }
@@ -208,10 +208,12 @@ struct AboutView: View {
             }
 
             Section("Redes y contacto") {
+                link(title: "Web y ayuda", value: "nouappsbcn.github.io/mymusic", icon: "globe", color: .purple, url: Self.webURL)
                 ForEach(Self.networks, id: \.url) { n in
                     link(title: n.name, value: n.handle, icon: n.icon, color: .black, url: n.url)
                 }
                 link(title: "Correo", value: Self.email, icon: "envelope.fill", color: .blue, url: "mailto:" + Self.email)
+                link(title: "Política de privacidad", value: "", icon: "hand.raised.fill", color: .green, url: Self.privacyURL)
             }
 
             Section {

@@ -342,13 +342,13 @@ struct WrappedStoryView: View {
                 HeroSlide(kicker: loc("Tu canción del momento"), rank: 1,
                           image: { SpinningArtwork(song: top.song, size: 250) },
                           title: top.song.title, subtitle: top.song.artist,
-                          pills: [loc("%lld veces", top.count)], confetti: true)
+                          pills: [timesText(top.count)], confetti: true)
             }
         case .topSongs:
             RankingSlide(title: loc("Canciones más escuchadas"), playingID: playingID,
                          rows: summary.topSongs.prefix(5).map {
                              RankingSlide.Row(id: $0.id, title: $0.song.title, subtitle: $0.song.artist,
-                                              trailing: loc("%lld veces", $0.count), song: $0.song, artist: nil)
+                                              trailing: timesText($0.count), song: $0.song, artist: nil)
                          })
         case .artistsIntro:
             VStack(spacing: 20) {
@@ -374,7 +374,7 @@ struct WrappedStoryView: View {
         case .topArtists:
             RankingSlide(title: loc("Artistas más escuchados"), playingArtist: song?.artist,
                          rows: summary.topArtists.prefix(5).map {
-                             RankingSlide.Row(id: $0.id, title: $0.name, subtitle: loc("%lld canciones", $0.songs),
+                             RankingSlide.Row(id: $0.id, title: $0.name, subtitle: songsText($0.songs),
                                               trailing: "\($0.minutes) min", song: nil, artist: $0.name)
                          })
         case .albumsIntro:
@@ -414,7 +414,7 @@ struct WrappedStoryView: View {
                           },
                           title: pl.playlist.name,
                           subtitle: pl.songs.first.map { loc("La que más: %@", $0.title) },
-                          pills: [loc("%lld escuchas", pl.plays), loc("%lld canciones", pl.playlist.songIDs.count)],
+                          pills: [playsText(pl.plays), songsText(pl.playlist.songIDs.count)],
                           confetti: false)
             }
         case .genre:
@@ -426,7 +426,7 @@ struct WrappedStoryView: View {
                         GlowText(g.name, size: 60)
                             .minimumScaleFactor(0.5).lineLimit(2)
                     }
-                    Appear(delay: 1.2) { Pill(text: loc("%lld veces", g.plays)) }
+                    Appear(delay: 1.2) { Pill(text: timesText(g.plays)) }
                     Spacer()
                 }
             }
@@ -783,7 +783,7 @@ private struct AlbumsSlide: View {
                             .opacity(0.95)
                         }
                         Spacer(minLength: 6)
-                        Text(verbatim: loc("%lld veces", a.plays))
+                        Text(verbatim: timesText(a.plays))
                             .font(.caption.weight(.semibold).monospacedDigit())
                             .fixedSize()
                     }
@@ -836,7 +836,7 @@ private struct AlbumSlide: View {
                 }
                 Appear(delay: 1.1) {
                     HStack(spacing: 10) {
-                        Pill(text: loc("%lld veces", album.plays))
+                        Pill(text: timesText(album.plays))
                         Pill(text: "\(album.minutes) min")
                     }
                 }
@@ -854,7 +854,7 @@ private struct AlbumSlide: View {
                                         .symbolEffect(.variableColor.iterative)
                                 }
                                 Spacer(minLength: 6)
-                                Text(verbatim: loc("%lld veces", item.count))
+                                Text(verbatim: timesText(item.count))
                                     .font(.caption.weight(.semibold).monospacedDigit())
                                     .opacity(0.85)
                                     .fixedSize()
@@ -912,7 +912,7 @@ private struct ArtistSlide: View {
                 Appear(delay: 1.1) {
                     HStack(spacing: 10) {
                         Pill(text: "\(artist.minutes) min")
-                        Pill(text: loc("%lld canciones", artist.songs))
+                        Pill(text: songsText(artist.songs))
                     }
                 }
                 // Su top 5, fila a fila
@@ -931,7 +931,7 @@ private struct ArtistSlide: View {
                                         .symbolEffect(.variableColor.iterative)
                                 }
                                 Spacer(minLength: 6)
-                                Text(verbatim: loc("%lld veces", item.count))
+                                Text(verbatim: timesText(item.count))
                                     .font(.caption.weight(.semibold).monospacedDigit())
                                     .opacity(0.85)
                                     .fixedSize()
@@ -1059,7 +1059,7 @@ private struct RankingSlide: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 10) {
             Spacer()
             Appear(delay: 0.1) {
                 Text(verbatim: title)
@@ -1079,7 +1079,7 @@ private struct RankingSlide: View {
                         }
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(spacing: 6) {
-                                Text(verbatim: row.title).font(.headline).lineLimit(1)
+                                Text(verbatim: row.title).font(.headline).lineLimit(2).minimumScaleFactor(0.75)
                                 // La que está sonando de fondo
                                 if isPlaying(row) {
                                     Image(systemName: "speaker.wave.2.fill")
@@ -1094,6 +1094,10 @@ private struct RankingSlide: View {
                             .font(.subheadline.weight(.semibold).monospacedDigit())
                             .fixedSize()
                     }
+                    .padding(.horizontal, 10).padding(.vertical, 8)
+                    // Con fondo, para que las notas que flotan detrás no pisen los números
+                    .background(.ultraThinMaterial.opacity(i == 0 ? 0.9 : 0.6),
+                                in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
             }
             Spacer()

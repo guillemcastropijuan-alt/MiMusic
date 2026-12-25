@@ -125,7 +125,7 @@ struct AlbumGrid: View {
                         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                         .shadow(color: .black.opacity(0.15), radius: 6, y: 3)
                         Text(library.singlesName).font(.footnote.weight(.semibold)).lineLimit(1)
-                        Text("\(singles.count) canciones").font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                        Text(verbatim: songsText(singles.count)).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                     }
                 }
                 .buttonStyle(.plain)
@@ -307,7 +307,7 @@ struct AlbumDetailView: View {
     }
 
     private func meta(_ album: Album, genre: String?, minutes: Int) -> String {
-        [album.year.map { String($0) }, genre, loc("%lld canciones", album.songs.count), loc("%lld min", minutes)]
+        [album.year.map { String($0) }, genre, songsText(album.songs.count), loc("%lld min", minutes)]
             .compactMap { $0 }.joined(separator: " · ")
     }
 
@@ -343,7 +343,7 @@ struct AlbumDetailView: View {
                     .multilineTextAlignment(.center)
             }
             Text([album.year.map { String($0) }, genre,
-                  loc("%lld canciones", album.songs.count), loc("%lld min", totalMinutes)]
+                  songsText(album.songs.count), loc("%lld min", totalMinutes)]
                 .compactMap { $0 }.joined(separator: " · "))
                 .font(.footnote)
                 .foregroundStyle(.secondary)

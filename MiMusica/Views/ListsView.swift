@@ -105,7 +105,7 @@ struct ListsView: View {
                             PlaylistCoverView(playlist: playlist, size: 48)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(playlist.name).font(.body.weight(.medium))
-                                Text("\(library.songs(in: playlist).count) canciones")
+                                Text(verbatim: songsText(library.songs(in: playlist).count))
                                     .font(.caption).foregroundStyle(.secondary)
                             }
                         }

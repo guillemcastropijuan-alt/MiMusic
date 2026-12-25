@@ -159,7 +159,7 @@ struct SpotifyLibraryView: View {
                     if filter == nil || filter == .playlists {
                         NavigationLink { LibraryDestinationView(destination: .favorites) } label: {
                             row(title: loc("Canciones que te gustan"),
-                                subtitle: "📌 " + loc("Playlist") + " · " + loc("%lld canciones", library.favoriteSongs.count)) {
+                                subtitle: "📌 " + loc("Playlist") + " · " + songsText(library.favoriteSongs.count)) {
                                 LinearGradient(colors: [Color(red: 0.27, green: 0.17, blue: 0.85), Color(red: 0.55, green: 0.8, blue: 0.78)],
                                                startPoint: .topLeading, endPoint: .bottomTrailing)
                                     .overlay(Image(systemName: "heart.fill").font(.title3).foregroundStyle(.white))
@@ -168,7 +168,7 @@ struct SpotifyLibraryView: View {
                         ForEach(library.playlists) { playlist in
                             NavigationLink { PlaylistDetailView(playlistID: playlist.id) } label: {
                                 row(title: playlist.name,
-                                    subtitle: loc("Playlist") + " · " + loc("%lld canciones", library.songs(in: playlist).count)) {
+                                    subtitle: loc("Playlist") + " · " + songsText(library.songs(in: playlist).count)) {
                                     PlaylistCoverView(playlist: playlist, size: 60)
                                 }
                             }
@@ -295,7 +295,7 @@ struct AppleLibraryView: View {
                                         PlaylistCoverView(playlist: playlist, size: 150)
                                         Text(playlist.name).font(.subheadline).lineLimit(1).minimumScaleFactor(0.8)
                                             .frame(maxWidth: .infinity, alignment: .leading)
-                                        Text(verbatim: loc("%lld canciones", library.songs(in: playlist).count))
+                                        Text(verbatim: songsText(library.songs(in: playlist).count))
                                             .font(.caption).foregroundStyle(.secondary)
                                     }
                                     .frame(width: 150)

@@ -18,7 +18,7 @@ struct ArtworkEditorSheet: View {
                 ArtworkView(song: songs.first, size: 200, cornerRadius: 16)
                     .shadow(radius: 12)
                     .padding(.top, 20)
-                Text(verbatim: songs.count == 1 ? (songs.first?.title ?? "") : loc("%lld canciones", songs.count))
+                Text(verbatim: songs.count == 1 ? (songs.first?.title ?? "") : songsText(songs.count))
                     .font(.headline)
                 PhotosPicker(selection: $item, matching: .images) {
                     Label("Elegir foto", systemImage: "photo")

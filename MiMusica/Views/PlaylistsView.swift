@@ -50,7 +50,7 @@ struct PlaylistDetailView: View {
                         .font(skin == .spotify ? .title.weight(.heavy)
                               : skin == .vinyl ? .system(.title, design: .rounded).weight(.heavy) : .title2.bold())
                         .multilineTextAlignment(skin == .spotify ? .leading : .center)
-                    Text("\(songs.count) canciones · \(Int(songs.reduce(0) { $0 + $1.duration } / 60)) min")
+                    Text(verbatim: songsText(songs.count) + " · " + loc("%lld min", Int(songs.reduce(0) { $0 + $1.duration } / 60)))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                     if songs.isEmpty {

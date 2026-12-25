@@ -69,7 +69,7 @@ struct ArtistsView: View {
         let albums = artist.albums.count
         let songs = artist.songs.count
         let a = albums == 1 ? loc("1 álbum") : loc("%lld álbumes", albums)
-        let c = songs == 1 ? loc("1 canción") : loc("%lld canciones", songs)
+        let c = songsText(songs)
         return a + " · " + c
     }
 }
@@ -121,7 +121,7 @@ struct ArtistDetailView: View {
 
     private func counts(_ artist: ArtistEntry) -> String {
         (artist.albums.count == 1 ? loc("1 álbum") : loc("%lld álbumes", artist.albums.count))
-            + " · " + (artist.songs.count == 1 ? loc("1 canción") : loc("%lld canciones", artist.songs.count))
+            + " · " + (songsText(artist.songs.count))
     }
 
     @ViewBuilder
@@ -202,7 +202,7 @@ struct ArtistDetailView: View {
                 .minimumScaleFactor(0.6)
                 .lineLimit(2)
             Text(verbatim: (artist.albums.count == 1 ? loc("1 álbum") : loc("%lld álbumes", artist.albums.count))
-                 + " · " + (artist.songs.count == 1 ? loc("1 canción") : loc("%lld canciones", artist.songs.count)))
+                 + " · " + (songsText(artist.songs.count)))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             PlayShuffleButtons(songs: artist.songs, name: artist.name)

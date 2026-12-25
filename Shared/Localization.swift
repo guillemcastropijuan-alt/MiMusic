@@ -15,6 +15,13 @@ func loc(_ key: String, _ args: CVarArg...) -> String {
     String(format: loc(key), locale: appLocale, arguments: args)
 }
 
+/// "1 canción" / "12 canciones"
+func songsText(_ n: Int) -> String { n == 1 ? loc("1 canción") : loc("%lld canciones", n) }
+/// "1 vez" / "12 veces"
+func timesText(_ n: Int) -> String { n == 1 ? loc("1 vez") : loc("%lld veces", n) }
+/// "1 escucha" / "12 escuchas"
+func playsText(_ n: Int) -> String { n == 1 ? loc("1 escucha") : loc("%lld escuchas", n) }
+
 /// Idioma con el que se ha abierto la app (para fechas y números)
 var appLocale: Locale {
     Locale(identifier: Bundle.main.preferredLocalizations.first ?? "es")

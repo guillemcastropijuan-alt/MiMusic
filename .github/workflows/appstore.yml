@@ -1,0 +1,16 @@
+name: Comprobar version App Store
+# Solo comprueba que compila como irá a la App Store (sin PERSONAL). No crea IPA.
+on:
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: macos-26-intel
+    steps:
+      - uses: actions/checkout@v5
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - name: Compilar sin PERSONAL
+        run: |
+          xcodebuild -project MiMusica.xcodeproj -scheme MiMusica -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO SWIFT_ACTIVE_COMPILATION_CONDITIONS="" build
